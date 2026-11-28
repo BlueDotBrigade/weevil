@@ -43,7 +43,7 @@
 			_tableOfContents = new TableOfContents();
 		}
 
-		public string Name => GetType().AssemblyQualifiedName;
+		public string Name => GetType().AssemblyQualifiedName ?? string.Empty;
 
 		public IRecordParser GetRecordParser()
 		{

@@ -17,7 +17,7 @@
 		private readonly IFile _file;
 		private readonly string _filePath;
 
-		private WeevilSidecar _sidecar;
+		private WeevilSidecar? _sidecar;
 
 		public SidecarLoader(string filePath)
 		{
@@ -39,7 +39,7 @@
 			{
 				if (_file.Exists(_filePath))
 				{
-					sidecarData = TypeFactory.LoadFromXml<WeevilSidecar>(_filePath);
+					sidecarData = TypeFactory.LoadFromXml<WeevilSidecar>(_filePath) ?? throw new SerializationException("The sidecar's root element is empty.");
 					canLoad = true;
 				}
 			}
@@ -54,9 +54,14 @@
 			return canLoad;
 		}
 
-		public void Load(AnnotationStore annotations, Dictionary<string, string> fileParserConfiguration, out string sourceFileRemarks, List<string> inclusiveFilterHistory, List<string> exclusiveFilterHistory, List<Section> tableOfContents, List<Region> regions, List<Bookmark> bookmarks)
+		public void Load(AnnotationStore? annotations, Dictionary<string, string> fileParserConfiguration, out string? sourceFileRemarks, List<string> inclusiveFilterHistory, List<string> exclusiveFilterHistory, List<Section> tableOfContents, List<Region> regions, List<Bookmark> bookmarks)
 		{
-			sourceFileRemarks = _sidecar?.CommonData?.UserRemarks;
+			if (_sidecar is null)
+			{
+				throw new InvalidOperationException("The sidecar must be loaded before its data can be read.");
+			}
+
+			sourceFileRemarks = _sidecar.CommonData.UserRemarks;
 
 			// Every entry is loaded, including lines not in memory: an open from a start line, or a cleared line (#1013).
 			if (annotations != null && _sidecar.CommonData.Records != null)
@@ -72,22 +77,19 @@
 				fileParserConfiguration.AddRange(_sidecar.CommonData.Context);
 			}
 
-			if (_sidecar.CommonData != null)
+			if (_sidecar.CommonData.FilterHistory != null)
 			{
-				if (_sidecar?.CommonData.FilterHistory != null)
+				if (_sidecar.CommonData.FilterHistory.InclusiveFilters != null)
 				{
-					if (_sidecar?.CommonData.FilterHistory.InclusiveFilters != null)
-					{
-						inclusiveFilterHistory.AddRange(_sidecar.CommonData.FilterHistory.InclusiveFilters
-							.OrderBy(x => x.SortOrder).Select(x => x.Value));
-					}
+					inclusiveFilterHistory.AddRange(_sidecar.CommonData.FilterHistory.InclusiveFilters
+						.OrderBy(x => x.SortOrder).Select(x => x.Value));
+				}
 
-					if (_sidecar?.CommonData.FilterHistory.ExclusiveFilters != null)
-					{
-						exclusiveFilterHistory.AddRange(_sidecar.CommonData.FilterHistory.ExclusiveFilters
-							.OrderBy(x => x.SortOrder).Select(x => x.Value));
+				if (_sidecar.CommonData.FilterHistory.ExclusiveFilters != null)
+				{
+					exclusiveFilterHistory.AddRange(_sidecar.CommonData.FilterHistory.ExclusiveFilters
+						.OrderBy(x => x.SortOrder).Select(x => x.Value));
 
-					}
 				}
 			}
 
@@ -180,7 +182,7 @@
 		/// <summary>
 		/// Returns a copy of the location, with the byte offset of its line when that is known.
 		/// </summary>
-		private static RelatesTo Locate(RelatesTo location, Func<int, long> byteOffsetOfLine)
+		private static RelatesTo Locate(RelatesTo location, Func<int, long>? byteOffsetOfLine)
 		{
 			var byteOffset = byteOffsetOfLine?.Invoke(location.LineNumber) ?? -1;
 

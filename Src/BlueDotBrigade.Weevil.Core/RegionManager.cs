@@ -30,7 +30,7 @@ namespace BlueDotBrigade.Weevil
 		/// <param name="writeLock">The lock that serializes writes, shared by every store of the session.</param>
 		internal RegionManager(object writeLock)
 		{
-			_writeLock = writeLock ?? throw new ArgumentNullException(nameof(writeLock));
+			_writeLock = writeLock;
 		}
 
 		public ImmutableArray<Region> Regions => _regions;
@@ -171,7 +171,7 @@ namespace BlueDotBrigade.Weevil
 
 		public bool TryGetRegionName(int lineNumber, out string regionName)
 		{
-			Region region = _regions.FirstOrDefault(r => r.Contains(lineNumber));
+			Region? region = _regions.FirstOrDefault(r => r.Contains(lineNumber));
 
 			if (region == null)
 			{
@@ -187,7 +187,7 @@ namespace BlueDotBrigade.Weevil
 
 		public bool TryStartsWith(int lineNumber, out string regionName)
 		{
-			Region region = _regions.FirstOrDefault(r => r.Minimum.LineNumber == lineNumber);
+			Region? region = _regions.FirstOrDefault(r => r.Minimum.LineNumber == lineNumber);
 
 			if (region == null)
 			{
@@ -203,7 +203,7 @@ namespace BlueDotBrigade.Weevil
 
 		public bool TryEndsWith(int lineNumber, out string regionName)
 		{
-			Region region = _regions.FirstOrDefault(r => r.Maximum.LineNumber == lineNumber);
+			Region? region = _regions.FirstOrDefault(r => r.Maximum.LineNumber == lineNumber);
 
 			if (region == null)
 			{
@@ -235,7 +235,7 @@ namespace BlueDotBrigade.Weevil
 			lock (_writeLock)
 			{
 				ImmutableArray<Region> regions = _regions;
-				Region region = regions.FirstOrDefault(r => r.Contains(lineNumber));
+				Region? region = regions.FirstOrDefault(r => r.Contains(lineNumber));
 
 				if (region != null)
 				{

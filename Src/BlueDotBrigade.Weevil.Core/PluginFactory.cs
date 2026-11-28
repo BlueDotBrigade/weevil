@@ -17,14 +17,14 @@
 		/// <summary>
 		/// The plugins, loaded the first time this factory is asked for one.
 		/// </summary>
-		private IReadOnlyList<IPlugin> _plugins;
+		private IReadOnlyList<IPlugin>? _plugins;
 
-		private object _pluginsLock;
+		private object? _pluginsLock;
 
 		static PluginFactory()
 		{
 			var executingAssemblyPath = System.Reflection.Assembly.GetExecutingAssembly().Location;
-			var executingAssemblyDirectory = Path.GetDirectoryName(executingAssemblyPath);
+			var executingAssemblyDirectory = Path.GetDirectoryName(executingAssemblyPath) ?? throw new InvalidOperationException("The folder of Weevil's assemblies could not be found.");
 			_pluginDirectoryPath = Path.Combine(executingAssemblyDirectory, PluginDirectory);
 		}
 
@@ -83,7 +83,7 @@
 
 			foreach (var file in Directory.EnumerateFiles(folder, "*.dll").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
 			{
-				AssemblyCatalog catalog = null;
+				AssemblyCatalog? catalog = null;
 
 				try
 				{
@@ -153,7 +153,7 @@
 			// Once, even when two threads ask at the same time, as the Open As dialog may.
 			LazyInitializer.EnsureInitialized(ref _plugins, ref _pluginsLock, LoadPlugins);
 
-			IPlugin compatiblePlugin = null;
+			IPlugin? compatiblePlugin = null;
 
 			foreach (IPlugin plugin in _plugins)
 			{
@@ -172,7 +172,8 @@
 				Log.Default.Write(notFoundSeverity, $"A compatible plugin could not be found for the input file. SourceFilePath={sourceFilePath}");
 			}
 
-			return compatiblePlugin;
+			// The default plugin, the last, reads any log.
+			return compatiblePlugin ?? throw new InvalidOperationException("No plugin can read the log.");
 		}
 
 		private static IReadOnlyList<IPlugin> LoadPlugins()

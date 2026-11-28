@@ -68,16 +68,16 @@
 			/// <summary>
 			/// The name of the region whose line numbers will be loaded, in place of <see cref="_range"/>: otherwise <see langword="null"/>.
 			/// </summary>
-			private string _regionName;
+			private string? _regionName;
 
 			/// <summary>
 			/// The name of the level-1 section whose line numbers will be loaded, in place of <see cref="_range"/>: otherwise <see langword="null"/>.
 			/// </summary>
-			private string _sectionName;
+			private string? _sectionName;
 
-			private Session _session;
+			private Session? _session;
 
-			private RecordState _recordState;
+			private RecordState? _recordState;
 
 			/// <summary>
 			/// Records semantic usage metrics. Defaults to a no-op recorder when the host does not supply one.
@@ -87,7 +87,7 @@
 			private StorageMode _storageMode = DefaultStorageMode;
 
 			// The log as the analyst knows it, when the file read is a copy: otherwise null (#1312).
-			private string _displayPath;
+			private string? _displayPath;
 
 			internal CoreEngineBuilder(string sourceFilePath) : this(sourceFilePath, FirstRecordLineNumber)
 			{
@@ -132,7 +132,7 @@
 				return this;
 			}
 
-			public CoreEngineBuilder UsingDisplayPath(string displayPath)
+			public CoreEngineBuilder UsingDisplayPath(string? displayPath)
 			{
 				_displayPath = string.IsNullOrWhiteSpace(displayPath) ? null : displayPath;
 
@@ -305,8 +305,8 @@
 				Encoding sourceFileEncoding;
 				var loadingStopwatch = new Stopwatch();
 
-				SidecarManager sidecarManager = null;
-				ICoreExtension coreExtension = null;
+				SidecarManager sidecarManager;
+				ICoreExtension coreExtension;
 				LineIndex lineIndex;
 				LogFileSource source;
 				LogPart part;
@@ -518,7 +518,7 @@
 				if (_sectionName is not null)
 				{
 					LogPart section = FindSection(sidecarManager);
-					return LogPart.ForSection(section.SectionName, GetLineNumberRange(section.Lines));
+					return LogPart.ForSection(section.SectionName ?? string.Empty, GetLineNumberRange(section.Lines));
 				}
 
 				return LogPart.ForLines(GetLineNumberRange(_range));
@@ -538,7 +538,7 @@
 				List<LogPart> sections = GetSections(_session is null
 					? new TableOfContents(sidecarManager.LoadSections()).Sections
 					: _session.TableOfContents.Sections);
-				LogPart section = sections.FirstOrDefault(s => string.Equals(s.SectionName, _sectionName, StringComparison.OrdinalIgnoreCase));
+				LogPart? section = sections.FirstOrDefault(s => string.Equals(s.SectionName, _sectionName, StringComparison.OrdinalIgnoreCase));
 
 				if (section is null)
 				{
@@ -595,7 +595,7 @@
 				IReadOnlyList<Region> regions = _session is null
 					? sidecarManager.LoadRegions()
 					: _session.Regions.Regions;
-				Region region = regions.FirstOrDefault(r => string.Equals(r.Name, _regionName, StringComparison.OrdinalIgnoreCase));
+				Region? region = regions.FirstOrDefault(r => string.Equals(r.Name, _regionName, StringComparison.OrdinalIgnoreCase));
 
 				if (region is null)
 				{

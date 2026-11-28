@@ -27,6 +27,8 @@ namespace BlueDotBrigade.Weevil
 		public static T RunOnce<T>(this IEngine engine, Func<T> work, Action<string> warn)
 		{
 			ArgumentNullException.ThrowIfNull(warn);
+			ArgumentNullException.ThrowIfNull(engine);
+			ArgumentNullException.ThrowIfNull(work);
 
 			return RunOnce(engine, work, isResultComplete: true, warn);
 		}
@@ -40,14 +42,14 @@ namespace BlueDotBrigade.Weevil
 		/// </exception>
 		public static T RunOnce<T>(this IEngine engine, Func<T> work)
 		{
-			return RunOnce(engine, work, isResultComplete: false, warn: null);
-		}
-
-		private static T RunOnce<T>(IEngine engine, Func<T> work, bool isResultComplete, Action<string> warn)
-		{
 			ArgumentNullException.ThrowIfNull(engine);
 			ArgumentNullException.ThrowIfNull(work);
 
+			return RunOnce(engine, work, isResultComplete: false, warn: null);
+		}
+
+		private static T RunOnce<T>(IEngine engine, Func<T> work, bool isResultComplete, Action<string>? warn)
+		{
 			T result;
 
 			try
@@ -69,13 +71,13 @@ namespace BlueDotBrigade.Weevil
 				}
 
 				Log.Default.Write(LogSeverityType.Warning, $"{RenamedOrReplaced} The results are kept. Path={engine.SourceFilePath}");
-				warn($"{RenamedOrReplaced} The results come from the log as Weevil read it.");
+				warn?.Invoke($"{RenamedOrReplaced} The results come from the log as Weevil read it.");
 			}
 
 			return result;
 		}
 
-		private static LogFileChangedException Stop(IEngine engine, Exception readFailure)
+		private static LogFileChangedException Stop(IEngine engine, Exception? readFailure)
 		{
 			var message = $"{RenamedOrReplaced} The command stops. Path={engine.SourceFilePath}";
 

@@ -19,9 +19,9 @@ namespace BlueDotBrigade.Weevil.Analysis
 	internal abstract class RegularExpressionAnalyzer : IRecordAnalyzer
 	{
 		private readonly FilterStrategy _filterStrategy;
-		private readonly IFilterAliasExpander _aliasExpander;
+		private readonly IFilterAliasExpander? _aliasExpander;
 
-		protected RegularExpressionAnalyzer(FilterStrategy filterStrategy, IFilterAliasExpander aliasExpander)
+		protected RegularExpressionAnalyzer(FilterStrategy filterStrategy, IFilterAliasExpander? aliasExpander)
 		{
 			_filterStrategy = filterStrategy;
 			_aliasExpander = aliasExpander;

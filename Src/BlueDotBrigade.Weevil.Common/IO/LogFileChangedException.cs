@@ -22,7 +22,7 @@ namespace BlueDotBrigade.Weevil.IO
 		{
 		}
 
-		public LogFileChangedException(string message, Exception innerException)
+		public LogFileChangedException(string message, Exception? innerException)
 			: base(message, innerException)
 		{
 		}

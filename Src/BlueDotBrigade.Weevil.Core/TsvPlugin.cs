@@ -11,7 +11,7 @@
 	internal class TsvPlugin : IPlugin
 	{
 		/// <inheritdoc />
-		public string Name => GetType().Assembly.FullName;
+		public string Name => GetType().Assembly.FullName ?? string.Empty;
 
 		/// <inheritdoc />
 		public bool CheckCompatibility(string sourceFilePath)
@@ -25,7 +25,7 @@
 				var streamReader = new StreamReader(log);
 				IRecordParser recordParser = coreExtension.GetRecordParser();
 
-				var content = streamReader.ReadLine();
+				var content = streamReader.ReadLine() ?? string.Empty;
 				if (recordParser.TryParse(0, content, out IRecord record))
 				{
 					isCompatible = true;

@@ -2,6 +2,7 @@ namespace BlueDotBrigade.Weevil
 {
 	using System.Collections.Generic;
 	using System.Collections.Immutable;
+	using System.Diagnostics.CodeAnalysis;
 	using System.Threading;
 	using BlueDotBrigade.Weevil.Data;
 	using BlueDotBrigade.Weevil.Filter;
@@ -47,6 +48,7 @@ namespace BlueDotBrigade.Weevil
 		/// <summary>
 		/// The user's remarks about the log as a whole.
 		/// </summary>
+		[AllowNull]
 		public string Remarks
 		{
 			get => Volatile.Read(ref _remarks);
@@ -75,7 +77,7 @@ namespace BlueDotBrigade.Weevil
 		/// Replaces the remarks, table of contents, regions, bookmarks and filter histories with those read from the sidecar, in one write.
 		/// </summary>
 		public void Load(
-			string remarks,
+			string? remarks,
 			TableOfContents tableOfContents,
 			ImmutableArray<Region> regions,
 			ImmutableArray<Bookmark> bookmarks,

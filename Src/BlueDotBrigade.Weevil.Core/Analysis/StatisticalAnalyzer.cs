@@ -22,7 +22,7 @@ namespace BlueDotBrigade.Weevil.Analysis
 		private readonly IReadOnlyList<ICalculator> _calculators;
 		private readonly IDictionary<string, double> _results;
 
-		public StatisticalAnalyzer(FilterStrategy filterStrategy, IFilterAliasExpander aliasExpander = null)
+		public StatisticalAnalyzer(FilterStrategy filterStrategy, IFilterAliasExpander? aliasExpander = null)
 			: base(filterStrategy, aliasExpander)
 		{
 			_calculators = new List<ICalculator>
@@ -116,7 +116,7 @@ namespace BlueDotBrigade.Weevil.Analysis
 			}
 
 			var data = _calculators
-				.ToDictionary(c => c.Name, c => (object)c.Calculate(values));
+				.ToDictionary(c => c.Name, c => (object?)c.Calculate(values));
 
 			var rangeCalc = new RangeCalculator();
 			data["Range"] = rangeCalc.Calculate(timestamps);

@@ -22,6 +22,7 @@ namespace BlueDotBrigade.Weevil.Configuration.Sidecar
 			var sidecarData = new SidecarData
 			{
 				Records = RecordList.Empty,
+				Annotations = new AnnotationStore(),
 				Context = new ContextDictionary(),
 				FilterTraits = null,
 				SourceFileRemarks = string.Empty,
@@ -51,6 +52,7 @@ namespace BlueDotBrigade.Weevil.Configuration.Sidecar
 				var sidecarData = new SidecarData
 				{
 					Records = RecordList.Empty,
+					Annotations = new AnnotationStore(),
 					Context = new ContextDictionary(),
 					FilterTraits = null,
 					SourceFileRemarks = "Test remarks",

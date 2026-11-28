@@ -54,10 +54,10 @@
 			LogLevel logLevel = ResolveLogLevel(severity);
 			IEnumerable<KeyValuePair<string, object>> properties = metadata ?? NoMetadata;
 			
-			LogEventInfo logEvent = LogWriter
+			LogEventInfo? logEvent = LogWriter
 				.ForLogEvent(logLevel)
 				.Message(message)
-				.Properties(properties)
+				.Properties((IEnumerable<KeyValuePair<string, object?>>)properties)
 				.LogEvent;
 
 			if (logEvent == null)
@@ -88,11 +88,11 @@
 			LogLevel logLevel = ResolveLogLevel(severity);
 			IEnumerable<KeyValuePair<string, object>> properties = metadata ?? NoMetadata;
 			
-			LogEventInfo logEvent = LogWriter
+			LogEventInfo? logEvent = LogWriter
 				.ForLogEvent(logLevel)
 				.Exception(exception)
 				.Message(message)
-				.Properties(properties)
+				.Properties((IEnumerable<KeyValuePair<string, object?>>)properties)
 				.LogEvent;
 
 			if (logEvent == null)

@@ -6,11 +6,11 @@
 
 	public class EngineBuilder : IEngineBuilder
 	{
-		private readonly CoreEngine.CoreEngineBuilder _coreEngineBuilder = null;
+		private readonly CoreEngine.CoreEngineBuilder _coreEngineBuilder;
 
 		private readonly string _sourceFilePath;
 
-		private Engine _replaced;
+		private Engine? _replaced;
 
 		public EngineBuilder(string sourceFilePath)
 		{
@@ -89,7 +89,7 @@
 		{
 			// Taken before the log is read, so a log another Weevil has open is refused before anything reads it or writes its saved index (#1254).
 			// The engine replaced may already hold it, as when the GUI opens again the log it has open.
-			LogLock logLock = _replaced?.IsLocking(_sourceFilePath) == true
+			LogLock? logLock = _replaced?.IsLocking(_sourceFilePath) == true
 				? null
 				: LogLock.Acquire(_sourceFilePath);
 

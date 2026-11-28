@@ -9,7 +9,7 @@ namespace BlueDotBrigade.Weevil.Data
 		/// </summary>
 		public const int ManyLines = -1;
 
-		public AnnotationChangedEventArgs(int lineNumber, object source)
+		public AnnotationChangedEventArgs(int lineNumber, object? source)
 		{
 			this.LineNumber = lineNumber;
 			this.Source = source;
@@ -20,6 +20,6 @@ namespace BlueDotBrigade.Weevil.Data
 		/// <summary>
 		/// The object that made the change, or <see langword="null"/> when the caller did not say.
 		/// </summary>
-		public object Source { get; }
+		public object? Source { get; }
 	}
 }

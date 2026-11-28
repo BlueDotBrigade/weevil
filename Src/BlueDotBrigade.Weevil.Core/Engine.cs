@@ -21,9 +21,9 @@
 		private CoreEngine _coreEngine;
 
 		// Keeps another Weevil from opening the log, until disposed (#1254): null when none could be created, and for the Surrogate.
-		private IO.LogLock _lock;
+		private IO.LogLock? _lock;
 
-		internal Engine(CoreEngine coreEngine, IO.LogLock logLock)
+		internal Engine(CoreEngine coreEngine, IO.LogLock? logLock)
 		{
 			_coreEngine = coreEngine;
 			_lock = logLock;
@@ -31,10 +31,10 @@
 		}
 
 		/// <inheritdoc />
-		public event EventHandler<ResultsChangedEventArgs> FilterResultsChanged;
+		public event EventHandler<ResultsChangedEventArgs>? FilterResultsChanged;
 
 		/// <inheritdoc />
-		public event EventHandler<HistoryChangedEventArgs> FilterHistoryChanged;
+		public event EventHandler<HistoryChangedEventArgs>? FilterHistoryChanged;
 
 		[SuppressMessage("Performance", "CA1810:Initialize reference type static fields inline", Justification = "Method required to build complex instance.")]
 		static Engine()
@@ -201,9 +201,9 @@
 		/// <summary>
 		/// Hands this engine's lock to the engine that replaces it, when both read <paramref name="filePath"/>: otherwise <see langword="null"/>.
 		/// </summary>
-		internal IO.LogLock TakeLock(string filePath)
+		internal IO.LogLock? TakeLock(string filePath)
 		{
-			IO.LogLock logLock = Volatile.Read(ref _lock);
+			IO.LogLock? logLock = Volatile.Read(ref _lock);
 
 			return logLock?.IsFor(filePath) == true && Interlocked.CompareExchange(ref _lock, null, logLock) == logLock
 				? logLock
@@ -297,7 +297,7 @@
 			Replace(builder.Build());
 
 			// Only for the same log: in a log that changed or grew, they belong to other records, so the filter measures as it did before.
-			ElapsedTimes comparedElapsedTimes = _coreEngine.HasReadSameLogAs(released)
+			ElapsedTimes? comparedElapsedTimes = _coreEngine.HasReadSameLogAs(released)
 				? released.Filter.ComparedElapsedTimes
 				: null;
 
@@ -384,12 +384,12 @@
 			coreEngine.Filter.HistoryChanged -= OnFilterHistoryChanged;
 		}
 
-		private void OnFilterResultsChanged(object sender, ResultsChangedEventArgs e)
+		private void OnFilterResultsChanged(object? sender, ResultsChangedEventArgs e)
 		{
 			FilterResultsChanged?.Invoke(sender, e);
 		}
 
-		private void OnFilterHistoryChanged(object sender, HistoryChangedEventArgs e)
+		private void OnFilterHistoryChanged(object? sender, HistoryChangedEventArgs e)
 		{
 			// The sender stays the history list, which callers use to tell the include history from the exclude history.
 			FilterHistoryChanged?.Invoke(sender, e);

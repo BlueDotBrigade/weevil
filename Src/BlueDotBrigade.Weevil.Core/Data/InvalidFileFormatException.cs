@@ -37,7 +37,7 @@
 		protected InvalidFileFormatException(SerializationInfo info, StreamingContext context)
 			: base(info, context)
 		{
-			this.Path = info.GetString(nameof(this.Path));
+			this.Path = info.GetString(nameof(this.Path)) ?? string.Empty;
 		}
 
 		public string Path { get; }

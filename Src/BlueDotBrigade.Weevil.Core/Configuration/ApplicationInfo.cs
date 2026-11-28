@@ -28,16 +28,16 @@
 			LatestRelease = "0.0.0.0",
 		};
 
-		private string _installerUrl;
+		private string _installerUrl = string.Empty;
 
 		[DataMember]
-		public string ChangeLogUrl { get; set; }
+		public string ChangeLogUrl { get; set; } = string.Empty;
 
 		[DataMember]
-		public string CodeName { get; set; }
+		public string CodeName { get; set; } = string.Empty;
 
 		[DataMember]
-		public string Description { get; set; }
+		public string Description { get; set; } = string.Empty;
 
 		/// <summary>
 		/// Indicates where the application can be downloaded from.
@@ -50,7 +50,7 @@
 		}
 
 		[DataMember]
-		public string LatestRelease { get; set; }
+		public string LatestRelease { get; set; } = string.Empty;
 
 		[IgnoreDataMember]
 		public Version LatestReleaseVersion => Version.Parse(this.LatestRelease);

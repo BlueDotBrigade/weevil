@@ -9,7 +9,7 @@
 			// nothing to do
 		}
 
-		public string Name { get; set; }
+		public string? Name { get; set; }
 		public int LineNumber { get; set; }
 
 

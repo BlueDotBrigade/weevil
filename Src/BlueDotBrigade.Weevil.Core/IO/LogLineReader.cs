@@ -60,7 +60,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// saved for the log before it (#1023). By default, where reading starts.
 		/// </param>
 		/// <param name="displayPath">The log as the analyst knows it, when the file is a copy: see <see cref="LogFileSource.Path"/> (#1312).</param>
-		public LogLineReader(Stream log, long startOffset = 0, int chunkSize = DefaultChunkSize, StorageMode storageMode = StorageMode.Ram, long checksumStartOffset = -1, string displayPath = null)
+		public LogLineReader(Stream log, long startOffset = 0, int chunkSize = DefaultChunkSize, StorageMode storageMode = StorageMode.Ram, long checksumStartOffset = -1, string? displayPath = null)
 		{
 			_log = log ?? throw new ArgumentNullException(nameof(log));
 			_chunkSize = chunkSize > 0 ? chunkSize : throw new ArgumentOutOfRangeException(nameof(chunkSize), chunkSize, "Value is expected to be greater than zero.");

@@ -2,6 +2,7 @@ namespace BlueDotBrigade.Weevil.IO
 {
 	using System;
 	using System.Collections.Generic;
+	using System.Diagnostics.CodeAnalysis;
 	using System.IO;
 	using System.Text;
 	using BlueDotBrigade.Weevil.Data;
@@ -31,7 +32,7 @@ namespace BlueDotBrigade.Weevil.IO
 
 		private static readonly byte[] Signature = "WIDX"u8.ToArray();
 
-		private IndexFile(SavedParse parse, long tableOffset)
+		private IndexFile(SavedParse? parse, long tableOffset)
 		{
 			this.Parse = parse;
 			this.TableOffset = tableOffset;
@@ -43,7 +44,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <remarks>
 		/// It describes the log as it was parsed, so it may cover less of the log than the line index, or more, for a log written to while it was parsed after being indexed.
 		/// </remarks>
-		public SavedParse Parse { get; }
+		public SavedParse? Parse { get; }
 
 		/// <summary>
 		/// The file holds the record table that <see cref="Parse"/> made.
@@ -64,10 +65,8 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <param name="destination">A stream that can seek, such as a file.</param>
 		/// <param name="parse">What parsed the log, or <see langword="null"/>.</param>
 		/// <param name="table">The record table that <paramref name="parse"/> made, or <see langword="null"/>.</param>
-		public static void Write(Stream destination, LineIndex lines, SavedParse parse = null, RecordTable table = null)
+		public static void Write(Stream destination, LineIndex lines, SavedParse? parse = null, RecordTable? table = null)
 		{
-			ArgumentNullException.ThrowIfNull(lines);
-
 			if (table != null && parse == null)
 			{
 				throw new InvalidOperationException("A record table is saved only with the parse that made it.");
@@ -114,7 +113,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// </remarks>
 		/// <param name="lines">The line index, as saved.</param>
 		/// <param name="file">What else the file holds.</param>
-		public static bool TryRead(Stream indexFile, long logLength, out LineIndex lines, out IndexFile file)
+		public static bool TryRead(Stream indexFile, long logLength, [NotNullWhen(true)] out LineIndex? lines, [NotNullWhen(true)] out IndexFile? file)
 		{
 			lines = null;
 			file = null;
@@ -124,12 +123,12 @@ namespace BlueDotBrigade.Weevil.IO
 				if (!TryReadSignature(indexFile) ||
 				    !TryReadHeader(indexFile, out IndexHeader header) ||
 				    header.IndexedLength > logLength ||
-				    !TryReadCheckpoints(indexFile, header.CheckpointCount, out List<long> checkpoints))
+				    !TryReadCheckpoints(indexFile, header.CheckpointCount, out List<long>? checkpoints))
 				{
 					return false;
 				}
 
-				SavedParse parse = null;
+				SavedParse? parse = null;
 
 				if (header.HasParse && !TryReadParse(indexFile, logLength, out parse))
 				{
@@ -180,7 +179,7 @@ namespace BlueDotBrigade.Weevil.IO
 
 			try
 			{
-				if (!TryReadSignature(indexFile) || !IndexSection.TryRead(indexFile, IndexSectionKind.Header, out IndexSection.Reader section))
+				if (!TryReadSignature(indexFile) || !IndexSection.TryRead(indexFile, IndexSectionKind.Header, out IndexSection.Reader? section))
 				{
 					return false;
 				}
@@ -213,7 +212,7 @@ namespace BlueDotBrigade.Weevil.IO
 		{
 			header = default;
 
-			if (!IndexSection.TryRead(indexFile, IndexSectionKind.Header, out IndexSection.Reader section))
+			if (!IndexSection.TryRead(indexFile, IndexSectionKind.Header, out IndexSection.Reader? section))
 			{
 				return false;
 			}
@@ -226,11 +225,11 @@ namespace BlueDotBrigade.Weevil.IO
 			}
 		}
 
-		private static bool TryReadCheckpoints(Stream indexFile, int count, out List<long> checkpoints)
+		private static bool TryReadCheckpoints(Stream indexFile, int count, [NotNullWhen(true)] out List<long>? checkpoints)
 		{
 			checkpoints = null;
 
-			if (!IndexSection.TryRead(indexFile, IndexSectionKind.Checkpoints, out IndexSection.Reader section))
+			if (!IndexSection.TryRead(indexFile, IndexSectionKind.Checkpoints, out IndexSection.Reader? section))
 			{
 				return false;
 			}
@@ -254,11 +253,11 @@ namespace BlueDotBrigade.Weevil.IO
 			}
 		}
 
-		private static bool TryReadParse(Stream indexFile, long logLength, out SavedParse parse)
+		private static bool TryReadParse(Stream indexFile, long logLength, [NotNullWhen(true)] out SavedParse? parse)
 		{
 			parse = null;
 
-			if (!IndexSection.TryRead(indexFile, IndexSectionKind.Parse, out IndexSection.Reader section))
+			if (!IndexSection.TryRead(indexFile, IndexSectionKind.Parse, out IndexSection.Reader? section))
 			{
 				return false;
 			}
@@ -273,7 +272,7 @@ namespace BlueDotBrigade.Weevil.IO
 
 		private static bool TryReadEnd(Stream indexFile)
 		{
-			if (!IndexSection.TryRead(indexFile, IndexSectionKind.End, out IndexSection.Reader section))
+			if (!IndexSection.TryRead(indexFile, IndexSectionKind.End, out IndexSection.Reader? section))
 			{
 				return false;
 			}

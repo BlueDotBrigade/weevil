@@ -139,7 +139,7 @@
 				return current;
 			}
 
-			GregorianCalendar gregorian = current.OptionalCalendars.OfType<GregorianCalendar>().FirstOrDefault();
+			GregorianCalendar? gregorian = current.OptionalCalendars.OfType<GregorianCalendar>().FirstOrDefault();
 
 			if (gregorian is null)
 			{

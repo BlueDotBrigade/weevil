@@ -15,7 +15,7 @@
 	/// </summary>
 	internal class MatchingRecordRunsAnalyzer : RegularExpressionAnalyzer
 	{
-		public MatchingRecordRunsAnalyzer(FilterStrategy filterStrategy, IFilterAliasExpander aliasExpander = null)
+		public MatchingRecordRunsAnalyzer(FilterStrategy filterStrategy, IFilterAliasExpander? aliasExpander = null)
 			: base(filterStrategy, aliasExpander)
 		{
 		}
@@ -40,8 +40,8 @@
 			var flaggedRecords = 0;
 			var blockCount = 0;
 
-			IRecord firstMatch = null;
-			IRecord lastMatch = null;
+			IRecord? firstMatch = null;
+			IRecord? lastMatch = null;
 			var content = new ContentBuffer();
 
 			// IExpression.IsMatch takes a record, and a moniker reads the record rather than its text,
@@ -81,7 +81,7 @@
 					{
 						Log.Default.Write($"Detected a block of repeating records. StartsAt={firstMatch.LineNumber}, EndsAt={lastMatch.LineNumber}");
 
-						FlagBlock();
+						FlagBlock(firstMatch, lastMatch);
 					}
 
 					firstMatch = null;
@@ -93,12 +93,12 @@
 			{
 				Log.Default.Write($"Detected the last block of repeating records. StartsAt={firstMatch.LineNumber}, EndsAt={lastMatch.LineNumber}");
 
-				FlagBlock();
+				FlagBlock(firstMatch, lastMatch);
 			}
 
 			return new Results(flaggedRecords);
 
-			void FlagBlock()
+			void FlagBlock(IRecord firstMatch, IRecord lastMatch)
 			{
 				blockCount++;
 

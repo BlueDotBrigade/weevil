@@ -40,11 +40,11 @@ namespace BlueDotBrigade.Weevil.Data
 		/// <param name="writeLock">The lock that serializes writes. A session shares one lock among all its stores (#1107).</param>
 		public AnnotationStore(int lineCount, object writeLock)
 		{
-			_padlock = writeLock ?? throw new ArgumentNullException(nameof(writeLock));
+			_padlock = writeLock;
 			_lines = new byte[System.Math.Max(lineCount, 0) + 1];
 		}
 
-		public event EventHandler<AnnotationChangedEventArgs> Changed;
+		public event EventHandler<AnnotationChangedEventArgs>? Changed;
 
 		public string GetComment(int lineNumber)
 		{
@@ -63,7 +63,7 @@ namespace BlueDotBrigade.Weevil.Data
 		}
 
 		/// <inheritdoc />
-		public void SetComment(int lineNumber, string comment, object source = null)
+		public void SetComment(int lineNumber, string comment, object? source = null)
 		{
 			bool hasChanged;
 
@@ -79,7 +79,7 @@ namespace BlueDotBrigade.Weevil.Data
 		}
 
 		/// <inheritdoc />
-		public void AppendComment(int lineNumber, string comment, object source = null)
+		public void AppendComment(int lineNumber, string comment, object? source = null)
 		{
 			comment ??= string.Empty;
 			bool hasChanged;
@@ -97,7 +97,7 @@ namespace BlueDotBrigade.Weevil.Data
 		}
 
 		/// <inheritdoc />
-		public void SetComment(IEnumerable<int> lineNumbers, string comment, object source = null)
+		public void SetComment(IEnumerable<int> lineNumbers, string comment, object? source = null)
 		{
 			comment ??= string.Empty;
 			var hasChanged = false;
@@ -147,7 +147,7 @@ namespace BlueDotBrigade.Weevil.Data
 		}
 
 		/// <inheritdoc />
-		public void SetPinned(int lineNumber, bool isPinned, object source = null)
+		public void SetPinned(int lineNumber, bool isPinned, object? source = null)
 		{
 			ThrowIfNegative(lineNumber);
 
@@ -168,7 +168,7 @@ namespace BlueDotBrigade.Weevil.Data
 		}
 
 		/// <inheritdoc />
-		public void SetPinned(IEnumerable<int> lineNumbers, bool isPinned, object source = null)
+		public void SetPinned(IEnumerable<int> lineNumbers, bool isPinned, object? source = null)
 		{
 			var hasChanged = false;
 
@@ -199,7 +199,7 @@ namespace BlueDotBrigade.Weevil.Data
 		}
 
 		/// <inheritdoc />
-		public void RemoveComments(IEnumerable<int> lineNumbers, object source = null)
+		public void RemoveComments(IEnumerable<int> lineNumbers, object? source = null)
 		{
 			var hasChanged = false;
 
@@ -233,7 +233,7 @@ namespace BlueDotBrigade.Weevil.Data
 			}
 		}
 
-		private void RaiseChangedForManyLines(bool hasChanged, object source)
+		private void RaiseChangedForManyLines(bool hasChanged, object? source)
 		{
 			if (hasChanged)
 			{
@@ -244,7 +244,7 @@ namespace BlueDotBrigade.Weevil.Data
 		/// <summary>
 		/// Restores a saved comment and pin exactly as saved, without the comment rules.
 		/// </summary>
-		public void Load(int lineNumber, string comment, bool isPinned)
+		public void Load(int lineNumber, string? comment, bool isPinned)
 		{
 			lock (_padlock)
 			{

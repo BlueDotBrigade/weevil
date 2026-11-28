@@ -35,7 +35,7 @@
 		private readonly IO.StorageMode _storageMode;
 
 		// The file the records were read from: on disk, they read their content back through it. Null for the engine without records that Reload uses.
-		private readonly IO.LogFileSource _source;
+		private readonly IO.LogFileSource? _source;
 
 		private FilterStrategy _latestFilterStrategy;
 		private RecordList _latestFilterResults;
@@ -69,7 +69,7 @@
 		/// <summary>
 		/// Stops the newest filter run, which Abort and the next filter cancel (#1248).
 		/// </summary>
-		private CancellationTokenSource _newestRun;
+		private CancellationTokenSource? _newestRun;
 
 		/// <summary>
 		/// The thread whose filter has its turn, or 0: a handler of that filter's events that applies a filter is refused, rather than waiting for itself (#1248).
@@ -96,9 +96,9 @@
 			RecordState recordState,
 			FilterHistory includeHistory,
 			FilterHistory excludeHistory,
-			ITelemetryMetricRecorder telemetryRecorder = null,
+			ITelemetryMetricRecorder? telemetryRecorder = null,
 			IO.StorageMode storageMode = IO.StorageMode.Ram,
-			IO.LogFileSource source = null)
+			IO.LogFileSource? source = null)
 		{
 			_coreExtension = coreExtension;
 			_telemetryRecorder = telemetryRecorder ?? NullTelemetryMetricRecorder.Instance;
@@ -112,15 +112,15 @@
 			_bookmarkManager = bookmarkManager;
 
 			_metricCollectors = metricCollectors;
-			_recordState = recordState ?? throw new ArgumentNullException(nameof(recordState));
+			_recordState = recordState;
 
 			_latestFilterStrategy = FilterStrategy.KeepAllRecords;
 			_latestFilterResults = scope.Records;
 
 			_currentFilter = new Filter(FilterType.PlainText, FilterCriteria.None);
 
-			_includeHistory = includeHistory ?? throw new ArgumentNullException(nameof(includeHistory));
-			_excludeHistory = excludeHistory ?? throw new ArgumentNullException(nameof(excludeHistory));
+			_includeHistory = includeHistory;
+			_excludeHistory = excludeHistory;
 
 			_filterExecutionTime = TimeSpan.Zero;
 		}
@@ -150,8 +150,8 @@
 
 		public IFilterAliasExpander AliasExpander => _filterAliasExpander;
 
-		public event EventHandler<ResultsChangedEventArgs> ResultsChanged;
-		public event EventHandler<HistoryChangedEventArgs> HistoryChanged;
+		public event EventHandler<ResultsChangedEventArgs>? ResultsChanged;
+		public event EventHandler<HistoryChangedEventArgs>? HistoryChanged;
 		#endregion
 
 		#region Private Methods
@@ -203,7 +203,7 @@
 								 Partitioner.Create((IEnumerable<(int Start, int End)>)ranges, EnumerablePartitionerOptions.NoBuffering),
 								 parallelOptions,
 						  // FMR Part1: initialize thread local storage
-						  () => new FilterMapReduceState(buffers.TryTake(out ContentBuffer buffer) ? buffer : new ContentBuffer()),
+						  () => new FilterMapReduceState(buffers.TryTake(out ContentBuffer? buffer) ? buffer : new ContentBuffer()),
 
 						  // FMR Part2: define task to perform
 						  (range, parallelLoopState, results) =>
@@ -347,7 +347,7 @@
 
 		protected virtual void RaiseFilterChanged(ResultsChangedEventArgs e)
 		{
-			EventHandler<ResultsChangedEventArgs> threadSafeHandler = ResultsChanged;
+			EventHandler<ResultsChangedEventArgs>? threadSafeHandler = ResultsChanged;
 
 			if (threadSafeHandler != null)
 			{
@@ -364,7 +364,7 @@
 
 		protected virtual void RaiseHistoryChanged(HistoryChangedEventArgs e)
 		{
-			EventHandler<HistoryChangedEventArgs> threadSafeHandler = HistoryChanged;
+			EventHandler<HistoryChangedEventArgs>? threadSafeHandler = HistoryChanged;
 
 			if (threadSafeHandler != null)
 			{
@@ -423,10 +423,8 @@
 		/// The elapsed times that @Elapsed compares: by default, those of the results shown before this filter (#1016).
 		/// The filter keeps them until the next one, and they keep those results.
 		/// </param>
-		internal IFilter ApplyInternal(FilterType filterType, IFilterCriteria criteria, ElapsedTimes previousElapsedTimes = null)
+		internal IFilter ApplyInternal(FilterType filterType, IFilterCriteria criteria, ElapsedTimes? previousElapsedTimes = null)
 		{
-			ArgumentNullException.ThrowIfNull(criteria);
-
 			if (Volatile.Read(ref _turnThreadId) == Environment.CurrentManagedThreadId)
 			{
 				throw new InvalidOperationException("A filter cannot be applied while handling the events of the filter being applied, because it would wait for that filter to end.");
@@ -461,7 +459,7 @@
 			}
 		}
 
-		private void Run(FilterType filterType, IFilterCriteria criteria, ElapsedTimes previousElapsedTimes, CancellationTokenSource run, Stopwatch stopwatch)
+		private void Run(FilterType filterType, IFilterCriteria criteria, ElapsedTimes? previousElapsedTimes, CancellationTokenSource run, Stopwatch stopwatch)
 		{
 			try
 			{

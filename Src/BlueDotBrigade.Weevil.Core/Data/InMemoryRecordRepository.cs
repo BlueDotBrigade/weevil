@@ -260,7 +260,7 @@
 		}
 
 		/// <returns>The positions of the records kept, or <see langword="null"/> to keep every record.</returns>
-		private static List<int> ClearBeyondRegions(RecordList allRecords, ImmutableArray<Region> regions)
+		private static List<int>? ClearBeyondRegions(RecordList allRecords, ImmutableArray<Region> regions)
 		{
 			// Have any regions of interest been defined?
 			// ... If not, then return everything.
@@ -308,7 +308,7 @@
 			}
 
 			// Null keeps every record.
-			List<int> keptPositions = null;
+			List<int>? keptPositions = null;
 
 			try
 			{

@@ -52,7 +52,7 @@
 					Log.Default.Write("Application start analysis is starting...");
 
 					var startCount = 0;
-					var outputPath = Path.Combine(Path.GetDirectoryName(_sourceFilePath), string.Format(_outputFileFormat, startCount));
+					var outputPath = Path.Combine(Path.GetDirectoryName(_sourceFilePath) ?? string.Empty, string.Format(_outputFileFormat, startCount));
 
 					var newLog = new StringBuilder();
 
@@ -80,7 +80,7 @@
 							}
 
 							startCount++;
-							outputPath = Path.Combine(Path.GetDirectoryName(_sourceFilePath), string.Format(_outputFileFormat, startCount));
+							outputPath = Path.Combine(Path.GetDirectoryName(_sourceFilePath) ?? string.Empty, string.Format(_outputFileFormat, startCount));
 						}
 
 						newLog.Append(content).AppendLine();

@@ -14,7 +14,7 @@ namespace BlueDotBrigade.Weevil.Analysis
 	/// </summary>
 	internal class DetectDataAnalyzer : RegularExpressionAnalyzer
 	{
-		public DetectDataAnalyzer(FilterStrategy filterStrategy, IFilterAliasExpander aliasExpander = null)
+		public DetectDataAnalyzer(FilterStrategy filterStrategy, IFilterAliasExpander? aliasExpander = null)
 			: base(filterStrategy, aliasExpander)
 		{
 		}

@@ -31,7 +31,7 @@
 			RecordList allRecords,
 			Session session,
 			RecordState state,
-			ITelemetryMetricRecorder telemetryRecorder = null)
+			ITelemetryMetricRecorder? telemetryRecorder = null)
 		{
 			_sourceFilePath = sourceFilePath;
 			_coreCoreExtension = coreExtension;

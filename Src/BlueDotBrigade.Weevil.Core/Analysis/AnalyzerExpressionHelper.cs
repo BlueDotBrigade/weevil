@@ -21,7 +21,7 @@ namespace BlueDotBrigade.Weevil.Analysis
 		/// <returns>An immutable array of <see cref="IExpression"/> objects parsed from the input.</returns>
 		public static ImmutableArray<IExpression> ParseAllExpressions(
 			string rawInput,
-			IFilterAliasExpander aliasExpander,
+			IFilterAliasExpander? aliasExpander,
 			ExpressionBuilder expressionBuilder)
 		{
 			var results = new List<IExpression>();

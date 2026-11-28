@@ -6,6 +6,6 @@
 	{
 		public DateTime SavedAt { get; set; }
 
-		public Version SchemaVersion { get; set; }
+		public Version? SchemaVersion { get; set; }
 	}
 }

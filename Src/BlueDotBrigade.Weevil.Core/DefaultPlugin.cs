@@ -8,7 +8,7 @@
 	internal class DefaultPlugin : IPlugin
 	{
 		/// <inheritdoc />
-		public string Name => GetType().Assembly.FullName;
+		public string Name => GetType().Assembly.FullName ?? string.Empty;
 
 		/// <inheritdoc />
 		public bool CheckCompatibility(string sourceFilePath)

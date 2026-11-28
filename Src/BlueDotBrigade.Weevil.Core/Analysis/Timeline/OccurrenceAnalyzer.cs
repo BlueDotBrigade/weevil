@@ -20,7 +20,7 @@
 		/// <param name="analysisType">
 		/// <see cref="AnalysisType.FirstOccurrence"/> reads the records from the first, and <see cref="AnalysisType.LastOccurrence"/> from the last.
 		/// </param>
-		public OccurrenceAnalyzer(AnalysisType analysisType, FilterStrategy filterStrategy, IFilterAliasExpander aliasExpander = null)
+		public OccurrenceAnalyzer(AnalysisType analysisType, FilterStrategy filterStrategy, IFilterAliasExpander? aliasExpander = null)
 			: base(filterStrategy, aliasExpander)
 		{
 			if (analysisType != AnalysisType.FirstOccurrence && analysisType != AnalysisType.LastOccurrence)

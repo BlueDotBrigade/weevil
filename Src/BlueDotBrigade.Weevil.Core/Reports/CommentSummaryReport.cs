@@ -16,13 +16,13 @@
 		public CommentSummaryReport(RecordList records, IRecordState state)
 		{
 			_records = records;
-			_state = state ?? throw new ArgumentNullException(nameof(state));
+			_state = state;
 		}
 
 		public void Generate(params object[] userParameters)
 		{
 			var destinationFolder = userParameters.Length == 1
-				? userParameters[0].ToString()
+				? userParameters[0].ToString() ?? throw new ArgumentException("The path to the destination folder was expected.", nameof(userParameters))
 				: throw new ArgumentException("The path to the destination folder was expected.", nameof(userParameters));
 
 			var destinationFilePath = Path.Combine(destinationFolder, DefaultFileName);

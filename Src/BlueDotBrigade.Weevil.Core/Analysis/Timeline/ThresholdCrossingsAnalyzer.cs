@@ -12,7 +12,7 @@ namespace BlueDotBrigade.Weevil.Analysis.Timeline
 
 	internal class ThresholdCrossingsAnalyzer : RegularExpressionAnalyzer
 	{
-		public ThresholdCrossingsAnalyzer(FilterStrategy filterStrategy, IFilterAliasExpander aliasExpander = null)
+		public ThresholdCrossingsAnalyzer(FilterStrategy filterStrategy, IFilterAliasExpander? aliasExpander = null)
 			: base(filterStrategy, aliasExpander)
 		{
 		}

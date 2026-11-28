@@ -3,6 +3,7 @@ namespace BlueDotBrigade.Weevil.IO
 	using System;
 	using System.Collections.Generic;
 	using System.Diagnostics;
+	using System.Diagnostics.CodeAnalysis;
 	using System.IO;
 	using System.Runtime.CompilerServices;
 	using BlueDotBrigade.Weevil.Data;
@@ -103,7 +104,7 @@ namespace BlueDotBrigade.Weevil.IO
 			var stopwatch = Stopwatch.StartNew();
 			var hasChanged = true;
 
-			if (TryRead(logFilePath, indexFilePath, log, out LineIndex lineIndex, out IndexFile loaded, out var isLogUnreadable))
+			if (TryRead(logFilePath, indexFilePath, log, out LineIndex? lineIndex, out IndexFile? loaded, out var isLogUnreadable))
 			{
 				hasChanged = lineIndex.IndexedLength < log.Length;
 
@@ -152,11 +153,11 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <see langword="null"/> for a log read from a stream that is not a file, which only RAM mode accepts.
 		/// </param>
 		/// <param name="displayPath">The log as the analyst knows it, when it is a copy: see <see cref="LogFileSource.Path"/> (#1312).</param>
-		public RecordList ReadAllRecords(Stream log, IPlugin plugin, ICoreExtension coreExtension, StorageMode storageMode, string displayPath, out LogFileSource source)
+		public RecordList ReadAllRecords(Stream log, IPlugin plugin, ICoreExtension coreExtension, StorageMode storageMode, string? displayPath, out LogFileSource? source)
 		{
-			TableLoad savedTable = TryReopen(log, plugin, coreExtension, storageMode, displayPath, out RecordTable table, out source);
+			TableLoad savedTable = TryReopen(log, plugin, coreExtension, storageMode, displayPath, out RecordTable? table, out source);
 
-			if (savedTable == TableLoad.Loaded)
+			if (savedTable == TableLoad.Loaded && table is not null)
 			{
 				return new TableRecordList(table);
 			}
@@ -222,17 +223,18 @@ namespace BlueDotBrigade.Weevil.IO
 		/// </remarks>
 		/// <param name="table">The table to read the records from, when <see cref="TableLoad.Loaded"/>.</param>
 		[MethodImpl(MethodImplOptions.NoInlining)]
-		private TableLoad TryReopen(Stream log, IPlugin plugin, ICoreExtension coreExtension, StorageMode storageMode, string displayPath, out RecordTable table, out LogFileSource source)
+		private TableLoad TryReopen(Stream log, IPlugin plugin, ICoreExtension coreExtension, StorageMode storageMode, string? displayPath, out RecordTable? table, out LogFileSource? source)
 		{
-			TableLoad savedTable = TryLoadTable(log, plugin, storageMode, displayPath, out RecordTable saved, out source);
+			TableLoad savedTable = TryLoadTable(log, plugin, storageMode, displayPath, out RecordTable? saved, out source);
 
-			if (savedTable != TableLoad.Loaded || _loaded.Parse.EndOffset == log.Length)
+			// A loaded table always has the parse that made it.
+			if (savedTable != TableLoad.Loaded || saved is null || _loaded.Parse is null || _loaded.Parse.EndOffset == log.Length)
 			{
 				table = saved;
 				return savedTable;
 			}
 
-			if (!GrownLogParser.TryParse(log, _logFilePath, saved, _loaded.Parse, coreExtension.GetRecordParser(), storageMode, this.LineIndex.Encoding.ToEncoding(), displayPath, out table, out LogFileSource parsed))
+			if (!GrownLogParser.TryParse(log, _logFilePath, saved, _loaded.Parse, coreExtension.GetRecordParser(), storageMode, this.LineIndex.Encoding.ToEncoding(), displayPath, out table, out LogFileSource? parsed))
 			{
 				source = null;
 				return TableLoad.NotLoaded;
@@ -254,12 +256,12 @@ namespace BlueDotBrigade.Weevil.IO
 		/// For a log that grew since, the table holds only its old part, up to <see cref="SavedParse.EndOffset"/>: see <see cref="GrownLogParser"/>.
 		/// </remarks>
 		/// <param name="source">The source made from the saved checksums, in both modes: on disk, the records read their content back through it.</param>
-		private TableLoad TryLoadTable(Stream log, IPlugin plugin, StorageMode storageMode, string displayPath, out RecordTable table, out LogFileSource source)
+		private TableLoad TryLoadTable(Stream log, IPlugin plugin, StorageMode storageMode, string? displayPath, out RecordTable? table, out LogFileSource? source)
 		{
 			table = null;
 			source = null;
 
-			SavedParse parse = _loaded.Parse;
+			SavedParse? parse = _loaded.Parse;
 			var logLength = log.Length;
 
 			if (parse is null || !_loaded.HasTable || !parse.IsSameParser(plugin, storageMode, this.LineIndex.Encoding.IsQuickToDecode) || parse.EndOffset > logLength)
@@ -276,7 +278,7 @@ namespace BlueDotBrigade.Weevil.IO
 				using var indexFile = new System.IO.FileStream(_indexFilePath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
 
 				// Read again, from the file now open: another instance of Weevil may have replaced the index since it was loaded.
-				if (!IndexFile.TryRead(indexFile, logLength, out LineIndex savedLines, out IndexFile saved) ||
+				if (!IndexFile.TryRead(indexFile, logLength, out LineIndex? savedLines, out IndexFile? saved) ||
 				    !saved.HasTable ||
 				    !parse.IsSameAs(saved.Parse) ||
 				    !ReadLog(() => savedLines.Matches(log)))
@@ -301,7 +303,7 @@ namespace BlueDotBrigade.Weevil.IO
 			{
 				Log.Default.Write(
 					LogSeverityType.Warning,
-					exception.InnerException,
+					exception.InnerException ?? exception,
 					$"{LogUnreadableMessage} LogFilePath={_logFilePath}");
 				table = null;
 				source = null;
@@ -372,7 +374,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <param name="isLogUnreadable">
 		/// <see langword="true"/> when the log, not the saved index, could not be read while they were compared: the saved index may still match the log, so it must not be overwritten (#1323).
 		/// </param>
-		private static bool TryRead(string logFilePath, string indexFilePath, Stream log, out LineIndex lineIndex, out IndexFile file, out bool isLogUnreadable)
+		private static bool TryRead(string logFilePath, string indexFilePath, Stream log, [NotNullWhen(true)] out LineIndex? lineIndex, [NotNullWhen(true)] out IndexFile? file, out bool isLogUnreadable)
 		{
 			lineIndex = null;
 			file = null;
@@ -387,7 +389,7 @@ namespace BlueDotBrigade.Weevil.IO
 			{
 				using var indexFile = new System.IO.FileStream(indexFilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
 
-				if (IndexFile.TryRead(indexFile, ReadLog(() => log.Length), out LineIndex saved, out file) && ReadLog(() => saved.Matches(log)))
+				if (IndexFile.TryRead(indexFile, ReadLog(() => log.Length), out LineIndex? saved, out file) && ReadLog(() => saved.Matches(log)))
 				{
 					lineIndex = saved;
 					return true;
@@ -401,7 +403,7 @@ namespace BlueDotBrigade.Weevil.IO
 			{
 				Log.Default.Write(
 					LogSeverityType.Warning,
-					exception.InnerException,
+					exception.InnerException ?? exception,
 					$"{LogUnreadableForLineIndexMessage} LogFilePath={logFilePath} IndexFilePath={indexFilePath}");
 				lineIndex = null;
 				isLogUnreadable = true;
@@ -436,7 +438,7 @@ namespace BlueDotBrigade.Weevil.IO
 			}
 		}
 
-		private static void TrySave(string logFilePath, string indexFilePath, LineIndex lineIndex, SavedParse parse, RecordTable table = null)
+		private static void TrySave(string logFilePath, string indexFilePath, LineIndex lineIndex, SavedParse? parse, RecordTable? table = null)
 		{
 			if (FileHelper.IsInTemporaryDirectory(logFilePath))
 			{

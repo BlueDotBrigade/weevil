@@ -1,6 +1,7 @@
 ﻿namespace BlueDotBrigade.Weevil
 {
 	using System.Collections.Immutable;
+	using System.Diagnostics.CodeAnalysis;
 
 	public interface IBookmarkManager
 	{
@@ -16,8 +17,8 @@
 
 		public bool TryGetBookmarkName(int lineNumber, out string bookmarkName);
 
-		public bool TryGetBookmarkById(int id, out Bookmark bookmark);
+		public bool TryGetBookmarkById(int id, [MaybeNullWhen(false)] out Bookmark bookmark);
 
-		public bool TryGetBookmark(int lineNumber, out Bookmark bookmark);
+		public bool TryGetBookmark(int lineNumber, [MaybeNullWhen(false)] out Bookmark bookmark);
 	}
 }
