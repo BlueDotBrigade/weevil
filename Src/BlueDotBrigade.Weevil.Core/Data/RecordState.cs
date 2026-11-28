@@ -23,8 +23,8 @@ namespace BlueDotBrigade.Weevil.Data
 
 		public RecordState(AnnotationStore annotations, FlagSet flags)
 		{
-			this.Annotations = annotations ?? throw new ArgumentNullException(nameof(annotations));
-			this.Flags = flags ?? throw new ArgumentNullException(nameof(flags));
+			this.Annotations = annotations;
+			this.Flags = flags;
 		}
 
 		/// <summary>
@@ -43,7 +43,7 @@ namespace BlueDotBrigade.Weevil.Data
 		public ElapsedTimes ElapsedTimes
 		{
 			get => Volatile.Read(ref _elapsedTimes);
-			set => Volatile.Write(ref _elapsedTimes, value ?? throw new ArgumentNullException(nameof(value)));
+			set => Volatile.Write(ref _elapsedTimes, value);
 		}
 
 		public string GetComment(IRecord record) => this.Annotations.GetComment(record.LineNumber);

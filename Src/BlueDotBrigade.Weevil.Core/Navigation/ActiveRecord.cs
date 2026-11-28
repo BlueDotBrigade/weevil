@@ -21,8 +21,6 @@
 
 		public ActiveRecord(RecordList dataSource)
 		{
-			ArgumentNullException.ThrowIfNull(dataSource);
-
 			_dataSource = dataSource;
 			_activeIndex = UnknownIndex;
 			_activeRecord = Data.Record.Dummy;
@@ -70,15 +68,6 @@
 
 		public void UpdateDataSource(RecordList newRecordCollection)
 		{
-			if (newRecordCollection is null)
-			{
-				_activeIndex = UnknownIndex;
-				_activeRecord = Data.Record.Dummy;
-				_dataSource = RecordList.Empty;
-
-				throw new ArgumentNullException(nameof(newRecordCollection));
-			}
-
 			// Is collection empty?
 			if (newRecordCollection.Count == 0)
 			{

@@ -15,8 +15,8 @@ namespace BlueDotBrigade.Weevil.Data
 		/// <param name="positions">Positions in <paramref name="records"/>, in the order this list returns them.</param>
 		public PositionRecordList(RecordList records, int[] positions)
 		{
-			_records = records ?? throw new ArgumentNullException(nameof(records));
-			_positions = positions ?? throw new ArgumentNullException(nameof(positions));
+			_records = records;
+			_positions = positions;
 		}
 
 		public override int Count => _positions.Length;

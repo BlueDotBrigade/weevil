@@ -55,8 +55,6 @@ namespace BlueDotBrigade.Weevil.Data
 		/// </remarks>
 		public void SetFlagged(RecordList records, bool isFlagged)
 		{
-			ArgumentNullException.ThrowIfNull(records);
-
 			var count = records.Count;
 
 			lock (_padlock)

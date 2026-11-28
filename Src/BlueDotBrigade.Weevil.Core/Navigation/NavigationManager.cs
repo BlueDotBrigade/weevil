@@ -180,8 +180,6 @@
 
 		public IRecord PreviousContent(string text, bool isCaseSensitive, bool useRegex, CancellationToken cancellationToken)
 		{
-			ArgumentNullException.ThrowIfNull(text);
-
 			_telemetryRecorder.Increment(TelemetryMetrics.NavigationFindPreviousContent);
 
 			return Search(nameof(PreviousContent), useRegex, () => this
@@ -196,8 +194,6 @@
 
 		public IRecord NextContent(string text, bool isCaseSensitive, bool useRegex, CancellationToken cancellationToken)
 		{
-			ArgumentNullException.ThrowIfNull(text);
-
 			_telemetryRecorder.Increment(TelemetryMetrics.NavigationFindNextContent);
 
 			return Search(nameof(NextContent), useRegex, () => this
@@ -235,8 +231,6 @@
 
 		public IRecord PreviousCommentWithText(string text, bool isCaseSensitive, bool useRegex = false)
 		{
-			ArgumentNullException.ThrowIfNull(text);
-
 			return Search(nameof(PreviousCommentWithText), useRegex, () => this
 				.Using<ICommentNavigator>()
 				.FindPrevious(text, isCaseSensitive, useRegex));
@@ -244,8 +238,6 @@
 
 		public IRecord NextCommentWithText(string text, bool isCaseSensitive, bool useRegex = false)
 		{
-			ArgumentNullException.ThrowIfNull(text);
-
 			return Search(nameof(NextCommentWithText), useRegex, () => this
 				.Using<ICommentNavigator>()
 				.FindNext(text, isCaseSensitive, useRegex));

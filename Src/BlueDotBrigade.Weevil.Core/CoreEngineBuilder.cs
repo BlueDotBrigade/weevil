@@ -185,8 +185,6 @@
 			/// </summary>
 			public CoreEngineBuilder UsingStateOf(CoreEngine previous)
 			{
-				ArgumentNullException.ThrowIfNull(previous);
-
 				_session = previous.Session;
 				_recordState = previous.RecordState;
 				_telemetryRecorder = previous._telemetryRecorder;

@@ -11,7 +11,7 @@
 
 		public FilterAliasExpander(IDictionary<string, string> filterAliases)
 		{
-			_filterAliases = filterAliases ?? throw new ArgumentNullException(nameof(filterAliases));
+			_filterAliases = filterAliases;
 		}
 		/// <summary>
 		/// Replaces known aliases with their fully qualified representation.

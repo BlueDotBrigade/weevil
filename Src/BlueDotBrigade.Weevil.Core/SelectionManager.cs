@@ -52,7 +52,7 @@
 			RecordState state,
 			Action reapplyCurrentFilter)
 		{
-			_state = state ?? throw new ArgumentNullException(nameof(state));
+			_state = state;
 
 			_selection = new PositionRanges();
 			_selectionPadlock = new object();

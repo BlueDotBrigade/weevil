@@ -59,8 +59,6 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <param name="destination">A stream that can seek, such as a file, positioned where the section starts.</param>
 		public static void Write(Stream destination, IndexSectionKind kind, Action<BinaryWriter>? writeBytes)
 		{
-			ArgumentNullException.ThrowIfNull(destination);
-
 			if (!destination.CanSeek)
 			{
 				throw new ArgumentException("A saved index is written to a stream that can seek.", nameof(destination));
