@@ -99,7 +99,7 @@
 			TaskScheduler.UnobservedTaskException += OnUnhandledTaskException;
 		}
 
-		private static void OnUnhandledTaskException(object sender, UnobservedTaskExceptionEventArgs e)
+		private static void OnUnhandledTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
 		{
 			Log.Default.Write(LogSeverityType.Error, e.Exception.Message);
 			Environment.Exit(e.Exception.HResult);
