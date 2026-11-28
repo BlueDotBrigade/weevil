@@ -308,7 +308,7 @@
 				SidecarManager sidecarManager;
 				ICoreExtension coreExtension;
 				LineIndex lineIndex;
-				LogFileSource source;
+				LogFileSource? source;
 				LogPart part;
 
 				var maxRecords = _maxRecords;

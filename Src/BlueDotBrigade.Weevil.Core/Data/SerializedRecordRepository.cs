@@ -68,7 +68,7 @@
 		/// <remarks>
 		/// <see langword="null"/> for a log read from a stream that is not a file, which only RAM mode accepts.
 		/// </remarks>
-		internal LogFileSource Source { get; private set; }
+		internal LogFileSource? Source { get; private set; }
 
 		public IRecord GetNext()
 		{

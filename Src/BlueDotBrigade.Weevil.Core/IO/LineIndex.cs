@@ -30,8 +30,8 @@ namespace BlueDotBrigade.Weevil.IO
 		private readonly List<long> _checkpoints;
 
 		private ScanState _endState;
-		private byte[] _headHash;
-		private byte[] _tailHash;
+		private byte[] _headHash = Array.Empty<byte>();
+		private byte[] _tailHash = Array.Empty<byte>();
 
 		private LineIndex(int checkpointInterval, List<long> checkpoints)
 		{

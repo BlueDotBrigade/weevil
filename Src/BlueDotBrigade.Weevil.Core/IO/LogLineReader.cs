@@ -1,6 +1,7 @@
 namespace BlueDotBrigade.Weevil.IO
 {
 	using System;
+	using System.Diagnostics.CodeAnalysis;
 	using System.IO;
 	using System.Text;
 	using BlueDotBrigade.Weevil.Data;
@@ -49,7 +50,7 @@ namespace BlueDotBrigade.Weevil.IO
 
 		// Computes the checksums of every byte read: for the chunks on file to read back through, and in both modes for the saved index (#1023).
 		// Null for a log read from a stream that is not a file, which only RAM mode accepts.
-		private readonly LogFileSourceBuilder _sourceBuilder;
+		private readonly LogFileSourceBuilder? _sourceBuilder;
 
 		/// <param name="log">The log, which must be able to seek. In disk mode, a <see cref="FileStream"/>.</param>
 		/// <param name="startOffset">Where to start reading: the start of a line, or 0 for the top of the file.</param>
@@ -62,7 +63,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <param name="displayPath">The log as the analyst knows it, when the file is a copy: see <see cref="LogFileSource.Path"/> (#1312).</param>
 		public LogLineReader(Stream log, long startOffset = 0, int chunkSize = DefaultChunkSize, StorageMode storageMode = StorageMode.Ram, long checksumStartOffset = -1, string? displayPath = null)
 		{
-			_log = log ?? throw new ArgumentNullException(nameof(log));
+			_log = log;
 			_chunkSize = chunkSize > 0 ? chunkSize : throw new ArgumentOutOfRangeException(nameof(chunkSize), chunkSize, "Value is expected to be greater than zero.");
 
 			// The byte order mark is only at the top of the file, so it is read there even when reading starts further in.
@@ -125,7 +126,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <param name="length">The length of the line in bytes, without its line break.</param>
 		/// <param name="text">The line, decoded.</param>
 		/// <returns><see langword="false"/> at the end of the file.</returns>
-		public bool TryReadLine(out long offset, out int length, out string text)
+		public bool TryReadLine(out long offset, out int length, [NotNullWhen(true)] out string? text)
 		{
 			while (true)
 			{
@@ -203,7 +204,8 @@ namespace BlueDotBrigade.Weevil.IO
 		{
 			ContentChunk chunk;
 
-			if (_storageMode == StorageMode.Disk)
+			// Disk mode reads only a file, which has a source builder.
+			if (_storageMode == StorageMode.Disk && _sourceBuilder is not null)
 			{
 				// Its bytes have been appended to the source already, when they were read.
 				chunk = new ContentChunk(_sourceBuilder.Source, _chunkStart, (int)(endOffset - _chunkStart), this.Encoding);
@@ -228,7 +230,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// In disk mode, the chunks on file read back through it. In both modes, it holds the checksums the saved index keeps (#1023).
 		/// </remarks>
 		/// <returns>The source, or <see langword="null"/> when the log is not a file.</returns>
-		public LogFileSource BuildSource()
+		public LogFileSource? BuildSource()
 		{
 			return _sourceBuilder?.Build();
 		}
