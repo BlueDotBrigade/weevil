@@ -2,6 +2,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 {
 	using System;
 	using System.Collections.Generic;
+	using System.Diagnostics;
 	using System.IO;
 	using System.Linq;
 	using BlueDotBrigade.Weevil.Diagnostics;
@@ -28,6 +29,8 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// </remarks>
 		internal static SidecarParts ReadParts(IContainerReader reader, string copiesFolder, BrowserItem file)
 		{
+			Debug.Assert(!file.Location.IsComputer, "A file is never This PC.");
+
 			if (!file.Location.IsInArchive)
 			{
 				return ReadParts(file.Location.FileSystemPath);
@@ -84,12 +87,14 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// only its first <see cref="PluginCheckBytes"/> are read from the zip, into a temporary file of the same name: the log is not extracted.
 		/// A log stored online only uses Weevil's options, since reading any of it would download it.
 		/// </remarks>
-		internal static IOpenAsOptionsProvider FindOptionsProvider(PluginFactory plugins, IReadOnlyList<IOpenAsOptionsProvider> providers, IContainerReader reader, BrowserItem file)
+		internal static IOpenAsOptionsProvider? FindOptionsProvider(PluginFactory plugins, IReadOnlyList<IOpenAsOptionsProvider> providers, IContainerReader reader, BrowserItem file)
 		{
 			if (providers.Count == 0 || file.IsOnlineOnly)
 			{
 				return null;
 			}
+
+			Debug.Assert(!file.Location.IsComputer, "A file is never This PC.");
 
 			var pluginName = file.Location.IsInArchive
 				? FindZippedLogsPlugin(plugins, reader, file)
@@ -104,7 +109,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// The name of the plugin of a log in a zip, found from the log's first <see cref="PluginCheckBytes"/>, or <see langword="null"/> for a name
 		/// that would leave the folder, such as C:other.log, which extracting the log refuses too.
 		/// </summary>
-		private static string FindZippedLogsPlugin(PluginFactory plugins, IContainerReader reader, BrowserItem file)
+		private static string? FindZippedLogsPlugin(PluginFactory plugins, IContainerReader reader, BrowserItem file)
 		{
 			DirectoryInfo folder = Directory.CreateTempSubdirectory("Weevil.OpenAs.");
 

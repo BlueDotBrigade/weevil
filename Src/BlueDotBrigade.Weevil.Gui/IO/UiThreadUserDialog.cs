@@ -23,20 +23,20 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// <param name="promptClosed">Runs on the UI thread after each prompt is closed.</param>
 		public UiThreadUserDialog(IUserDialog dialog, IUiDispatcher uiDispatcher, Action promptOpening, Action promptClosed)
 		{
-			_dialog = dialog ?? throw new ArgumentNullException(nameof(dialog));
-			_uiDispatcher = uiDispatcher ?? throw new ArgumentNullException(nameof(uiDispatcher));
-			_promptOpening = promptOpening ?? throw new ArgumentNullException(nameof(promptOpening));
-			_promptClosed = promptClosed ?? throw new ArgumentNullException(nameof(promptClosed));
+			_dialog = dialog;
+			_uiDispatcher = uiDispatcher;
+			_promptOpening = promptOpening;
+			_promptClosed = promptClosed;
 		}
 
 		public string ShowUserPrompt(string title, string prompt)
 		{
-			return Show(() => _dialog.ShowUserPrompt(title, prompt));
+			return Show(() => _dialog.ShowUserPrompt(title, prompt)) ?? string.Empty;
 		}
 
 		public string ShowUserPrompt(string title, string prompt, string defaultValue)
 		{
-			return Show(() => _dialog.ShowUserPrompt(title, prompt, defaultValue));
+			return Show(() => _dialog.ShowUserPrompt(title, prompt, defaultValue)) ?? string.Empty;
 		}
 
 		public bool TryShowFind(
@@ -118,9 +118,10 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 			return answer.IsAccepted;
 		}
 
-		private T Show<T>(Func<T> prompt)
+		/// <returns>The answer, or the default when the dispatcher didn't run the prompt, as when it has shut down.</returns>
+		private T? Show<T>(Func<T> prompt)
 		{
-			T answer = default;
+			T? answer = default;
 
 			_uiDispatcher.Invoke(() =>
 			{

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Collections.Specialized;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -48,12 +49,15 @@ internal class DialogBoxService : IDialogBoxService
 	internal const string WpfPluginFolder = "Wpf";
 
 	// Rolled logs, such as app.log.1, are logs too. Weevil's sidecar and index are not (decision 9 of the #1157 plan).
+	// The dialog's reader is read once the dialog exists, before anything is selected.
+	private const string NoReader = "The Open As dialog has no reader yet.";
+
 	private static readonly FileTypeFilter LogFiles = new FileTypeFilter(
 		"Log files (*.log, *.log.1, *.txt, *.tsv, *.csv)",
 		new[] { "*.log", "*.log.*", "*.txt", "*.tsv", "*.csv" },
 		new[] { "*.xml", "*.idx" });
 
-	private DashboardDialog _activeDashboard;
+	private DashboardDialog? _activeDashboard;
 
 	/// <summary>
 	/// Used to display dialog boxes (e.g. error messages) to the user.
@@ -63,19 +67,19 @@ internal class DialogBoxService : IDialogBoxService
 		// nothing to do
 	}
 
-	public bool TryShowOpenAs(string location, Action<string> checkBeforeOpening, out OpenAsChoice choice)
+	public bool TryShowOpenAs(string? location, Action<string> checkBeforeOpening, [NotNullWhen(true)] out OpenAsChoice? choice)
 	{
 		// The folders the analyst visited, most recent first, kept between runs (#1218): with nothing else to show, the dialog shows the most recent one it can find (#1217).
 		IReadOnlyList<string> recentFolders = Settings.Default.RecentFolders?.Cast<string>().ToList() ?? new List<string>();
 
 		// Read on the UI thread once the dialog exists; the parts are listed off it.
-		IContainerReader reader = null;
-		var options = new OpenAsOptionsViewModel(OpenAsAdvice.Read, file => OpenAsLookup.ReadParts(reader, ExtractedLog.DefaultCopiesFolder, file));
+		IContainerReader? reader = null;
+		var options = new OpenAsOptionsViewModel(OpenAsAdvice.Read, file => OpenAsLookup.ReadParts(reader ?? throw new InvalidOperationException(NoReader), ExtractedLog.DefaultCopiesFolder, file));
 
 		// Weevil's options, unless the selected log's plugin shows its own (#1216). The providers are loaded once, off the UI thread, at the first selection.
 		var plugins = new PluginFactory();
 		var providers = new Lazy<IReadOnlyList<IOpenAsOptionsProvider>>(() => PluginFactory.LoadExports<IOpenAsOptionsProvider>(Path.Combine(PluginFactory.DirectoryPath, WpfPluginFolder)));
-		using var host = new OpenAsOptionsHost(options, new OpenAsOptionsView { DataContext = options }, file => OpenAsLookup.FindOptionsProvider(plugins, providers.Value, reader, file));
+		using var host = new OpenAsOptionsHost(options, new OpenAsOptionsView { DataContext = options }, file => OpenAsLookup.FindOptionsProvider(plugins, providers.Value, reader ?? throw new InvalidOperationException(NoReader), file));
 		var dialog = new BlueDotBrigade.Weevil.Windows.Dialogs.OpenAsDialog
 		{
 			Owner = Application.Current?.MainWindow,
@@ -115,24 +119,24 @@ internal class DialogBoxService : IDialogBoxService
 		Settings.Default.RecentFolders = visited;
 
 		// Weevil's advice is logged only when its options were shown.
-		choice = isAccepted
+		choice = isAccepted && dialog.Result is { } result
 			? new OpenAsChoice(
-				dialog.Result.LocalPath,
-				dialog.Result.ExtractedFolder,
+				result.LocalPath,
+				result.ExtractedFolder,
 				host.Options.StorageMode,
 				ReferenceEquals(host.Options, options) ? options.Advice : null,
-				dialog.Result.Item.Location.IsInArchive ? dialog.Result.Item.Location.ToString() : null,
+				result.Item.Location.IsInArchive ? result.Item.Location.ToString() : null,
 				host.Options.Part,
 				host.Options.Context)
 			: null;
 
-		return isAccepted;
+		return choice is not null;
 	}
 
 	/// <summary>
 	/// Writes what the Open As dialog reports to Weevil's log: the dialog is generic, so it has no log of its own (#1333).
 	/// </summary>
-	private static void WriteOpenAsLog(System.Diagnostics.TraceEventType level, string message, Exception exception)
+	private static void WriteOpenAsLog(System.Diagnostics.TraceEventType level, string message, Exception? exception)
 	{
 		LogSeverityType severity = level switch
 		{

@@ -42,7 +42,7 @@
 			_dispatcherTimer.Tick -= OnDispatcherTimerTick;
 		}
 
-		private void OnDispatcherTimerTick(object sender, EventArgs e)
+		private void OnDispatcherTimerTick(object? sender, EventArgs e)
 		{
 			if (_stopwatch.Elapsed > TooSlowThreshold)
 			{

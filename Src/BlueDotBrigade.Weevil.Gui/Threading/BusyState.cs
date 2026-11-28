@@ -20,7 +20,7 @@
 		/// <summary>
 		/// Raised when an operation begins or ends, and when the one running changes what it shows, on the thread that changed it.
 		/// </summary>
-		public event EventHandler Changed;
+		public event EventHandler? Changed;
 
 		public bool IsBusy => _current != null;
 

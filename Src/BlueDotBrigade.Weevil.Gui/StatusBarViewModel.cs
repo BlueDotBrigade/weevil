@@ -84,7 +84,7 @@
 		}
 
 		#region Event Handlers
-		private void OnTimerElapsed(object sender, ElapsedEventArgs e)
+		private void OnTimerElapsed(object? sender, ElapsedEventArgs e)
 		{
 			if (_filterChangedStopwatch.Elapsed >= DisplayMetricsDuration)
 			{

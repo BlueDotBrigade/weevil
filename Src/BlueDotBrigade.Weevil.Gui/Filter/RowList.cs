@@ -49,7 +49,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		/// <summary>
 		/// Raised by <see cref="RefreshSelection"/> with the rows still held whose selection changed.
 		/// </summary>
-		public event EventHandler<IReadOnlyList<RowViewModel>> SelectionRefreshed;
+		public event EventHandler<IReadOnlyList<RowViewModel>>? SelectionRefreshed;
 
 		public int Count => _results.Count;
 

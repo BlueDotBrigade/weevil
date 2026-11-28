@@ -30,9 +30,9 @@ namespace BlueDotBrigade.Weevil.Windows.IO
 		StorageMode StorageMode { get; }
 
 		/// <summary>
-		/// The part of the log to open: <see cref="LogPart.Whole"/> for the whole log.
+		/// The part of the log to open: <see cref="LogPart.Whole"/> for the whole log. It may be <see langword="null"/> while <see cref="CanOpen"/> is <see langword="false"/>.
 		/// </summary>
-		LogPart Part { get; }
+		LogPart? Part { get; }
 
 		/// <summary>
 		/// What the plugin needs to read the log, such as a file format's version, given to <see cref="IEngineBuilder.UsingContext"/>. Empty for none.
@@ -48,6 +48,6 @@ namespace BlueDotBrigade.Weevil.Windows.IO
 		/// It may be called again before an earlier call ends, when the analyst selects another log, so ignore what an earlier call finds.
 		/// Options are not told when other options replace them.
 		/// </remarks>
-		Task SelectAsync(BrowserItem file);
+		Task SelectAsync(BrowserItem? file);
 	}
 }

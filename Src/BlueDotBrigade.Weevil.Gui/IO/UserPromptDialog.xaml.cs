@@ -47,21 +47,21 @@
             }
         }
 
-		public event PropertyChangedEventHandler PropertyChanged;
+		public event PropertyChangedEventHandler? PropertyChanged;
 
 		protected void RaisePropertyChanged(string name)
 		{
-			PropertyChangedEventHandler handler = this.PropertyChanged;
+			PropertyChangedEventHandler? handler = this.PropertyChanged;
 
 			if (handler != null)
 			{
-				this.PropertyChanged(this, new PropertyChangedEventArgs(name));
+				handler(this, new PropertyChangedEventArgs(name));
 			}
 		}
 
-		private string _validationMessage;
+		private string? _validationMessage;
 
-		public string ValidationMessage
+		public string? ValidationMessage
 		{
 			get => _validationMessage;
 			private set
@@ -99,7 +99,7 @@
 
         private void OnOkClicked(object sender, RoutedEventArgs e)
         {
-			ValidationResult validationResult = _validator?.Validate(this);
+			ValidationResult? validationResult = _validator?.Validate(this);
 			if (validationResult != null && !validationResult.IsValid)
 			{
 				this.ValidationMessage = validationResult.Errors[0].ErrorMessage;

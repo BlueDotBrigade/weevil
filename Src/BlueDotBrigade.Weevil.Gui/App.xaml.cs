@@ -78,7 +78,7 @@
 		}
 
 		[SecurityCritical]
-		private void OnUnhandledTplException(object sender, UnobservedTaskExceptionEventArgs e)
+		private void OnUnhandledTplException(object? sender, UnobservedTaskExceptionEventArgs e)
 		{
 			var errorMessage = string.Format("An unhandled TPL exception is forcing the application to terminate unexpectedly.");
 

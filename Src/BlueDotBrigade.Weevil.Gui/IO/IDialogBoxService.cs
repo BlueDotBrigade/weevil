@@ -2,6 +2,7 @@
 {
 	using System;
 	using System.Collections.Immutable;
+	using System.Diagnostics.CodeAnalysis;
 	using BlueDotBrigade.Weevil.Analysis;
 	using BlueDotBrigade.Weevil.Data;
 	using BlueDotBrigade.Weevil.IO;
@@ -21,7 +22,7 @@
 		/// </param>
 		/// <param name="choice">The log chosen and its mode, or <see langword="null"/> when the user cancelled.</param>
 		/// <returns><see langword="false"/> when the user cancelled: nothing opens, and nothing was extracted.</returns>
-		bool TryShowOpenAs(string location, Action<string> checkBeforeOpening, out OpenAsChoice choice);
+		bool TryShowOpenAs(string? location, Action<string> checkBeforeOpening, [NotNullWhen(true)] out OpenAsChoice? choice);
 
 		string ShowSaveFile(string targetDirectory, string targetFileName);
 

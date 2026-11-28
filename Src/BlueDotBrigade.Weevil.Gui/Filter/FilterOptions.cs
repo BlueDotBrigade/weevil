@@ -28,7 +28,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			this.FilterExpressionType = FilterType.RegularExpression;
 		}
 
-		public event PropertyChangedEventHandler PropertyChanged;
+		public event PropertyChangedEventHandler? PropertyChanged;
 
 		public bool IncludeDebugRecords
 		{

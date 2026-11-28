@@ -70,7 +70,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			RowFontSizeSlider.Value = Settings.Default.RowFontSize;
 		}
 
-		private void OnWindowClosing(object sender, System.ComponentModel.CancelEventArgs e)
+		private void OnWindowClosing(object? sender, System.ComponentModel.CancelEventArgs e)
 		{
 			if (this.ViewModel != null)
 			{
@@ -110,17 +110,17 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			}
 		}
 
-		private void OnFileOpened(object sender, EventArgs e)
+		private void OnFileOpened(object? sender, EventArgs e)
 		{
 			_isLogFileOpening = true;
 		}
 
-		private void OnRegionsChanged(object sender, EventArgs e)
+		private void OnRegionsChanged(object? sender, EventArgs e)
 		{
 			RefreshRows();
 		}
 
-		private void OnBookmarksChanged(object sender, EventArgs e)
+		private void OnBookmarksChanged(object? sender, EventArgs e)
 		{
 			RefreshRows();
 		}
@@ -143,7 +143,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			}
 		}
 
-		private void OnResultsChanged(object sender, EventArgs e)
+		private void OnResultsChanged(object? sender, EventArgs e)
 		{
 			// Keep the caret's row in view, as Weevil 2.12 did, even when the filter started from the filter box.
 			ScrollToRow(this.ViewModel?.CaretPosition ?? -1);
@@ -208,7 +208,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			}
 		}
 
-		private void OnScrollRequested(object sender, int position)
+		private void OnScrollRequested(object? sender, int position)
 		{
 			FocusRow(position);
 		}

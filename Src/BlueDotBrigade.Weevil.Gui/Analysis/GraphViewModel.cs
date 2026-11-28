@@ -508,7 +508,7 @@
 			}
 		}
 
-		public event PropertyChangedEventHandler PropertyChanged;
+		public event PropertyChangedEventHandler? PropertyChanged;
 
 		protected virtual void RaisePropertyChanged([CallerMemberName] string propertyName = null)
 		{

@@ -31,12 +31,12 @@
 			this.Closed += OnWindowClosed;
 		}
 
-		private void OnWindowClosed(object sender, EventArgs e)
+		private void OnWindowClosed(object? sender, EventArgs e)
 		{
 			_viewModel.PropertyChanged -= OnViewModelPropertyChanged;
 		}
 
-		private void OnViewModelPropertyChanged(object sender, PropertyChangedEventArgs e)
+		private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
 		{
 			if (e.PropertyName == nameof(GraphViewModel.WindowTitle))
 			{

@@ -6,6 +6,7 @@
 	using System.Collections.ObjectModel;
 	using System.ComponentModel;
 	using System.Diagnostics;
+	using System.Diagnostics.CodeAnalysis;
 	using System.Globalization;
 	using System.IO;
 	using System.Linq;
@@ -95,17 +96,17 @@
 		private IEngine _engine;
 
 		// The file the open log was read from: for a log opened from a zip, its copy, which the engine names by the zip (#1312).
-		private string _openLogFilePath;
+		private string? _openLogFilePath;
 
 		/// <summary>
 		/// The copy the open log was extracted to, when it came from a zip.
 		/// </summary>
-		private ExtractedLog _openExtractedLog;
+		private ExtractedLog? _openExtractedLog;
 
 		/// <summary>
 		/// The copy a log is being opened from, until the open has finished.
 		/// </summary>
-		private ExtractedLog _extractedLogBeingOpened;
+		private ExtractedLog? _extractedLogBeingOpened;
 		private RowSelection _rowSelection;
 
 		private readonly DragAndDropViewModel _dragAndDrop;
@@ -125,7 +126,7 @@
 		// The operation the filters running share: a new filter replaces the one running, and the operation ends once the last has ended (#1248).
 		// Read and written on the UI thread.
 		[NotObservable]
-		private BusyState.Operation _filterOperation;
+		private BusyState.Operation? _filterOperation;
 
 		// Each open and each Reload starts a new generation of the log, so a failed read is handled once per log, and a read of an older one is ignored (#1028).
 		// Not a property, so it can be passed to `Interlocked` and `Volatile`.
@@ -231,7 +232,7 @@
 					var webRequest = new HttpRequestMessage(HttpMethod.Get, NewReleaseUrl);
 					HttpResponseMessage response = client.Send(webRequest);
 
-					result = TypeFactory.LoadFromXml<ApplicationInfo>(response.Content.ReadAsStream());
+					result = TypeFactory.LoadFromXml<ApplicationInfo>(response.Content.ReadAsStream()) ?? ApplicationInfo.NotSpecified;
 				}
 			}
 			catch (Exception e)
@@ -271,12 +272,12 @@
 
 		#region Properties
 
-		public IList<IRecord> VisibleItems { get; private set; }
+		public IList<IRecord>? VisibleItems { get; private set; }
 
 		/// <summary>
 		/// The grid's rows for <see cref="VisibleItems"/> (#1015).
 		/// </summary>
-		public RowList Rows { get; private set; }
+		public RowList? Rows { get; private set; }
 
 		public Version WeevilVersion { get; private set; }
 
@@ -497,24 +498,24 @@
 		///		<item>applying a filter</item>
 		/// </list>
 		/// </summary>
-		public event EventHandler ResultsChanged;
+		public event EventHandler? ResultsChanged;
 
 		/// <summary>
 		/// Indicates that a region of interest has been added, removed, or modified.
 		/// </summary>
-		public event EventHandler RegionsChanged;
+		public event EventHandler? RegionsChanged;
 
 		/// <summary>
 		/// Indicates that a bookmark has been added or removed.
 		/// </summary>
-		public event EventHandler BookmarksChanged;
+		public event EventHandler? BookmarksChanged;
 
-		public event EventHandler FileOpened;
+		public event EventHandler? FileOpened;
 
 		/// <summary>
 		/// Asks the view to scroll to the row at the given position and give it keyboard focus.
 		/// </summary>
-		public event EventHandler<int> ScrollRequested;
+		public event EventHandler<int>? ScrollRequested;
 		#endregion
 
 		#region Event Handlers
@@ -535,7 +536,7 @@
 			}
 		}
 
-		internal void OnFileDropped(object sender, DroppedFileEventArgs e)
+		internal void OnFileDropped(object? sender, DroppedFileEventArgs e)
 		{
 			// An analysis, a filter or an open is in progress (#996).
 			if (!this.CanOpenLogFile)
@@ -547,7 +548,7 @@
 			_uiDispatcher.BeginInvoke(() => _ = ShowOpenAsAsync(e.FilePath), DispatcherPriority.Normal);
 		}
 
-		private void OnFilterOptionsChanged(object sender, EventArgs e)
+		private void OnFilterOptionsChanged(object? sender, EventArgs e)
 		{
 			// Update the backing field for FilterExpressionType
 			this._filterExpressionType = this.FilterOptionsViewModel.Options.FilterExpressionType;
@@ -563,7 +564,7 @@
 		/// <remarks>
 		/// Raised here, because Metalama can't see a change inside <see cref="BusyState"/>.
 		/// </remarks>
-		private void OnBusyChanged(object sender, EventArgs e)
+		private void OnBusyChanged(object? sender, EventArgs e)
 		{
 			OnPropertyChanged(nameof(this.CanOpenLogFile));
 			OnPropertyChanged(nameof(this.IsMenuEnabled));
@@ -592,7 +593,7 @@
 		/// A file to select in its folder, such as a log or a zip dropped on Weevil, or a folder or zip to show.
 		/// When <see langword="null"/>, the last folder used.
 		/// </param>
-		public async Task ShowOpenAsAsync(string location)
+		public async Task ShowOpenAsAsync(string? location)
 		{
 			// A log in a zip is extracted, with its sidecar and index, when the analyst opens it.
 			// Nothing else runs while the dialog is shown, and the open that follows ends the operation once the records are shown.
@@ -603,10 +604,10 @@
 				return;
 			}
 
-			var isAccepted = _dialogBox.TryShowOpenAs(location, ThrowIfOpenElsewhere, out OpenAsChoice choice);
-			LogOpenAs(choice?.Advice, isAccepted ? choice.StorageMode : null);
+			var isAccepted = _dialogBox.TryShowOpenAs(location, ThrowIfOpenElsewhere, out OpenAsChoice? choice);
+			LogOpenAs(choice?.Advice, isAccepted ? choice?.StorageMode : null);
 
-			if (!isAccepted)
+			if (!isAccepted || choice is null)
 			{
 				return;
 			}
@@ -622,7 +623,7 @@
 		/// <remarks>
 		/// A log opened from a zip is named by its zip, read like a folder (#1312), so its folder is the zip, or a folder in it.
 		/// </remarks>
-		private string GetOpenLogFolder()
+		private string? GetOpenLogFolder()
 		{
 			return Engine.IsRealInstance(_engine) ? Path.GetDirectoryName(_engine.SourceFilePath) : null;
 		}
@@ -653,7 +654,7 @@
 		/// <param name="operation">The open's operation, which ends once the records are shown.</param>
 		/// <param name="part">The part of the log to open: the whole log when <see langword="null"/> (#1214).</param>
 		/// <param name="context">What the log's plugin needs to read it, from its own Open As options (#1216): none when <see langword="null"/>.</param>
-		private async Task OpenFromDiskAsync(string logPath, StorageMode storageMode, BusyState.Operation operation, LogPart part = null, ContextDictionary context = null)
+		private async Task OpenFromDiskAsync(string logPath, StorageMode storageMode, BusyState.Operation operation, LogPart? part = null, ContextDictionary? context = null)
 		{
 			await OpenAsync(logPath, storageMode, displayPath: null, operation, part, context);
 
@@ -674,9 +675,9 @@
 		/// <param name="operation">The open's operation, which ends once the records are shown.</param>
 		/// <param name="part">The part of the log to open: the whole log when <see langword="null"/> (#1214).</param>
 		/// <param name="context">What the log's plugin needs to read it, from its own Open As options (#1216): none when <see langword="null"/>.</param>
-		private async Task OpenExtractedAsync(string logPath, StorageMode storageMode, string displayPath, BusyState.Operation operation, LogPart part = null, ContextDictionary context = null)
+		private async Task OpenExtractedAsync(string logPath, StorageMode storageMode, string? displayPath, BusyState.Operation operation, LogPart? part = null, ContextDictionary? context = null)
 		{
-			ExtractedLog extracted = null;
+			ExtractedLog? extracted = null;
 
 			try
 			{
@@ -715,9 +716,9 @@
 		/// <summary>
 		/// Returns <see langword="true"/> when the open log is the log in <paramref name="extracted"/>.
 		/// </summary>
-		private bool IsOpenFrom(ExtractedLog extracted)
+		private bool IsOpenFrom(ExtractedLog? extracted)
 		{
-			return extracted != null && Engine.IsRealInstance(_engine) && extracted.Contains(_openLogFilePath);
+			return extracted != null && Engine.IsRealInstance(_engine) && _openLogFilePath is not null && extracted.Contains(_openLogFilePath);
 		}
 
 		/// <summary>
@@ -726,9 +727,9 @@
 		/// <remarks>
 		/// The copy is replaced at once, on the UI thread; only the deletion runs in the background.
 		/// </remarks>
-		private Task ReplaceExtractedLogAsync(ExtractedLog extracted)
+		private Task ReplaceExtractedLogAsync(ExtractedLog? extracted)
 		{
-			ExtractedLog previous = _openExtractedLog;
+			ExtractedLog? previous = _openExtractedLog;
 			_openExtractedLog = extracted;
 
 			// The same file opened again from the same zip reuses its copy, which the open log still reads (#1253).
@@ -773,12 +774,13 @@
 		/// </remarks>
 		/// <param name="advice">The advice for the log chosen, or <see langword="null"/> when none was worked out, for example when the user cancelled before selecting a log.</param>
 		/// <param name="chosen">The mode chosen, or <see langword="null"/> when the user cancelled.</param>
-		private static void LogOpenAs(OpenAsAdvice advice, StorageMode? chosen)
+		private static void LogOpenAs(OpenAsAdvice? advice, StorageMode? chosen)
 		{
 			Log.Default.Write(
 				LogSeverityType.Information,
 				chosen is null ? "Open As was cancelled." : "Open As: a storage mode was chosen.",
-				new Dictionary<string, object>
+				// A value not worked out is logged as null, which the log writer accepts.
+				(IEnumerable<KeyValuePair<string, object>>)new Dictionary<string, object?>
 				{
 					{ "FileSize", advice?.FileSize.Bytes },
 					{ "EstimatedMemory", advice?.Estimate?.Bytes },
@@ -813,7 +815,7 @@
 		/// <remarks>
 		/// Does nothing while another operation runs, such as a filter or an analysis.
 		/// </remarks>
-		internal async Task OpenAsync(string sourceFilePath, StorageMode? storageMode, string displayPath = null)
+		internal async Task OpenAsync(string sourceFilePath, StorageMode? storageMode, string? displayPath = null)
 		{
 			using BusyState.Operation operation = _busy.TryBegin("The open", isShowingProgress: true, isFilterLocked: true);
 
@@ -826,7 +828,7 @@
 		/// <param name="operation">The open's operation. It ends once the records are shown, before the insights are ready.</param>
 		/// <param name="part">The part of the log to open: the whole log when <see langword="null"/> (#1214).</param>
 		/// <param name="context">What the log's plugin needs to read it, from its own Open As options (#1216): none when <see langword="null"/>.</param>
-		private async Task OpenAsync(string sourceFilePath, StorageMode? storageMode, string displayPath, BusyState.Operation operation, LogPart part = null, ContextDictionary context = null)
+		private async Task OpenAsync(string sourceFilePath, StorageMode? storageMode, string? displayPath, BusyState.Operation operation, LogPart? part = null, ContextDictionary? context = null)
 		{
 			// Until the records are shown, the progress bar replaces them and the filter box is disabled.
 			operation.IsShowingProgress = true;
@@ -853,9 +855,14 @@
 
 					IEngineBuilder builder = CreateBuilder(sourceFilePath, part ?? LogPart.Whole)
 						.UsingTelemetry(TelemetrySessionLifecycle.Shared)
-						.UsingContext(context ?? new ContextDictionary())
-						.UsingDisplayPath(displayPath)
-						.Replacing(_engine);
+						.UsingContext(context ?? new ContextDictionary());
+
+					if (displayPath is not null)
+					{
+						builder = builder.UsingDisplayPath(displayPath);
+					}
+
+					builder = builder.Replacing(_engine);
 
 					if (storageMode is { } mode)
 					{
@@ -1023,7 +1030,7 @@
 			);
 		}
 
-		private void OnAnnotationsChanged(object sender, AnnotationChangedEventArgs e)
+		private void OnAnnotationsChanged(object? sender, AnnotationChangedEventArgs e)
 		{
 			_hasUnsavedChanges = true;
 
@@ -1031,14 +1038,14 @@
 			this.Rows?.QueueRefresh(e);
 		}
 
-		private void OnFilterHistoryChanged(object sender, HistoryChangedEventArgs e)
+		private void OnFilterHistoryChanged(object? sender, HistoryChangedEventArgs e)
 		{
 			IFilter engine = _engine.Filter;
 
 			_uiDispatcher.Invoke(() =>
 			{
 				// Changing the ComboBox history results in the Inclusive/Exclusive value being set to `null`.
-				if (sender.Equals(engine.IncludeHistory))
+				if (sender is not null && sender.Equals(engine.IncludeHistory))
 				{
 					switch (e.ChangeType)
 					{
@@ -1067,7 +1074,7 @@
 					}
 				}
 
-				if (sender.Equals(engine.ExcludeHistory))
+				if (sender is not null && sender.Equals(engine.ExcludeHistory))
 				{
 					switch (e.ChangeType)
 					{
@@ -1295,20 +1302,21 @@
 		/// </summary>
 		public void PressRow(RowViewModel row, bool isRightButton, ModifierKeys modifiers)
 		{
-			var position = this.Rows?.IndexOf(row) ?? -1;
+			RowList? rows = this.Rows;
+			var position = rows?.IndexOf(row) ?? -1;
 
-			if (this.CanOpenLogFile && position >= 0)
+			if (this.CanOpenLogFile && rows is not null && position >= 0)
 			{
 				if (isRightButton)
 				{
-					_rowSelection.RightClick(this.Rows, position, modifiers);
+					_rowSelection.RightClick(rows, position, modifiers);
 				}
 				else
 				{
-					_rowSelection.Click(this.Rows, position, modifiers);
+					_rowSelection.Click(rows, position, modifiers);
 				}
 
-				OnSelectionChanged();
+				OnSelectionChanged(rows);
 			}
 		}
 
@@ -1317,11 +1325,12 @@
 		/// </summary>
 		public void MoveCaretTo(RowViewModel row)
 		{
-			var position = this.Rows?.IndexOf(row) ?? -1;
+			RowList? rows = this.Rows;
+			var position = rows?.IndexOf(row) ?? -1;
 
-			if (position >= 0)
+			if (rows is not null && position >= 0)
 			{
-				_rowSelection.MoveCaretTo(this.Rows, position);
+				_rowSelection.MoveCaretTo(rows, position);
 			}
 		}
 
@@ -1340,7 +1349,7 @@
 
 			if (isHandled)
 			{
-				OnSelectionChanged();
+				OnSelectionChanged(this.Rows);
 
 				if (scrollToPosition >= 0)
 				{
@@ -1351,9 +1360,9 @@
 			return isHandled;
 		}
 
-		private void OnSelectionChanged()
+		private void OnSelectionChanged(RowList rows)
 		{
-			this.Rows.RefreshSelection();
+			rows.RefreshSelection();
 			_bulletinMediator.Post(BuildSelectionChangedBulletin(_engine));
 		}
 
@@ -1540,7 +1549,7 @@
 		private Task SplitCurrentLog()
 		{
 			// The splits are saved beside the file read, and read the log through its records.
-			var splitter = new LogFileSplitter(_openLogFilePath);
+			var splitter = new LogFileSplitter(_openLogFilePath ?? throw new InvalidOperationException("No log is open."));
 			RecordList records = _engine.Filter.Results;
 
 			return RunInBackground("The split", operation => splitter.Run(records, operation.CancellationToken), progressDelay: QuickWorkProgressDelay);
@@ -1551,7 +1560,7 @@
 			TelemetrySessionLifecycle.Shared.RecordDashboardOpen();
 
 			// A plugin may read the file to tell whether it is one of its logs.
-			IPlugin plugin = new PluginFactory().Create(_openLogFilePath);
+			IPlugin plugin = new PluginFactory().Create(_openLogFilePath ?? throw new InvalidOperationException("No log is open."));
 
 			if (plugin.CanShowDashboard)
 			{
@@ -1755,7 +1764,7 @@
 
 		public void FilterManually(object[] filters)
 		{
-			ApplyFilterBoxes(filters[0].ToString(), filters[1].ToString());
+			ApplyFilterBoxes(filters[0].ToString() ?? string.Empty, filters[1].ToString() ?? string.Empty);
 		}
 
 		/// <summary>
@@ -2132,7 +2141,7 @@
 			{
 				// The count first, so a large selection creates no records (#1139).
 				RecordList selected = _engine.Selector.GetSelected();
-				IRecord selectedRecord = selected.Count == 1 ? selected[0] : null;
+				IRecord? selectedRecord = selected.Count == 1 ? selected[0] : null;
 				if (selectedRecord == null)
 				{
 					MessageBox.Show("A single record must be selected.", "Source Code", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -2177,7 +2186,7 @@
 				}
 
 				var json = JObject.Parse(File.ReadAllText(appSettingsPath));
-				JToken sourceSection = json["SourceCodeNavigation"];
+				JToken? sourceSection = json["SourceCodeNavigation"];
 				var fileRegex = sourceSection?["FilePathAndLineRegex"]?.ToString();
 				var symbolRegex = sourceSection?["FullyQualifiedMemberRegex"]?.ToString();
 
@@ -2454,10 +2463,10 @@
 		/// such as going to the record found, which needs the records shown to take the focus.
 		/// </param>
 		/// <param name="progressDelay">How long the work runs before the progress bar replaces the records.</param>
-		private Task RunInBackground(string name, Action<BusyState.Operation> work, Action onSucceeded = null, TimeSpan progressDelay = default)
+		private Task RunInBackground(string name, Action<BusyState.Operation> work, Action? onSucceeded = null, TimeSpan progressDelay = default)
 		{
 			// Without a log there is nothing to work on.
-			BusyState.Operation operation = this.IsLogFileOpen
+			BusyState.Operation? operation = this.IsLogFileOpen
 				? _busy.TryBegin(name, isShowingProgress: progressDelay <= TimeSpan.Zero, isFilterLocked: true, canCancel: true)
 				: null;
 
@@ -2567,7 +2576,7 @@
 		protected virtual void RaiseRegionsChanged()
 		{
 			_hasUnsavedChanges = true;
-			EventHandler threadSafeHandler = this.RegionsChanged;
+			EventHandler? threadSafeHandler = this.RegionsChanged;
 
 			if (threadSafeHandler != null)
 			{
@@ -2597,7 +2606,7 @@
 		protected virtual void RaiseBookmarksChanged()
 		{
 			_hasUnsavedChanges = true;
-			EventHandler threadSafeHandler = this.BookmarksChanged;
+			EventHandler? threadSafeHandler = this.BookmarksChanged;
 
 			if (threadSafeHandler != null)
 			{
@@ -2626,7 +2635,7 @@
 
 		protected virtual void RaiseResultsChanged()
 		{
-			EventHandler threadSafeHandler = this.ResultsChanged;
+			EventHandler? threadSafeHandler = this.ResultsChanged;
 
 			if (threadSafeHandler != null)
 			{
@@ -2664,7 +2673,7 @@
 		/// A task that completes with <see langword="true"/> once this filter's results are shown, and with <see langword="false"/>
 		/// when it was aborted, failed, or replaced by a newer filter (#998).
 		/// </returns>
-		private Task<bool> FilterAsynchronously(FilterType filterType, IFilterCriteria filterCriteria, Func<Task<bool>> runFilter = null)
+		private Task<bool> FilterAsynchronously(FilterType filterType, IFilterCriteria filterCriteria, Func<Task<bool>>? runFilter = null)
 		{
 			runFilter ??= () => _engine.FilterAsync(filterType, filterCriteria, CancellationToken.None);
 
@@ -2823,7 +2832,7 @@
 		{
 			if (Volatile.Read(ref _concurrentFilterCount) == 0)
 			{
-				BusyState.Operation operation = _filterOperation;
+				BusyState.Operation? operation = _filterOperation;
 				_filterOperation = null;
 				operation?.Dispose();
 			}
@@ -2853,7 +2862,7 @@
 			if (this.Rows != null && position >= 0 && position < this.Rows.Count)
 			{
 				_rowSelection.SelectOnly(this.Rows, position);
-				OnSelectionChanged();
+				OnSelectionChanged(this.Rows);
 			}
 
 			// An event, not a property: Metalama would ignore going to the same row again (#806).
@@ -3012,7 +3021,7 @@
 			{
 				var selectedLineNumber = selected.GetLineNumber(0);
 
-				if (_engine.Bookmarks.TryGetBookmark(selectedLineNumber, out Bookmark bookmark))
+				if (_engine.Bookmarks.TryGetBookmark(selectedLineNumber, out Bookmark? bookmark))
 				{
 					var newName = _dialogBox.ShowUserPrompt(
 						"Rename Bookmark",
@@ -3099,7 +3108,7 @@
 		private void GoToBookmark(int slot)
 		{
 			// Use the bookmark ID (slot) to find the bookmark, instead of using array index
-			if (_engine.Bookmarks.TryGetBookmarkById(slot, out Bookmark bookmark))
+			if (_engine.Bookmarks.TryGetBookmarkById(slot, out Bookmark? bookmark))
 			{
 				SearchFilterResults(
 						$"Bookmark {slot} is not visible in the current results.",
@@ -3134,7 +3143,7 @@
 			return _engine.Bookmarks.TryGetBookmarkName(record.LineNumber, out bookmarkName);
 		}
 
-		public bool TryGetBookmark(IRecord record, out Bookmark bookmark)
+		public bool TryGetBookmark(IRecord record, [MaybeNullWhen(false)] out Bookmark bookmark)
 		{
 			return _engine.Bookmarks.TryGetBookmark(record.LineNumber, out bookmark);
 		}

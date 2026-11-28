@@ -41,7 +41,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			_reportFailedRead = reportFailedRead;
 		}
 
-		public event PropertyChangedEventHandler PropertyChanged;
+		public event PropertyChangedEventHandler? PropertyChanged;
 
 		public IRecord Record { get; }
 

@@ -75,7 +75,7 @@
 			_timer.Start();
 		}
 
-		private void OnTimerElapsed(object sender, ElapsedEventArgs e)
+		private void OnTimerElapsed(object? sender, ElapsedEventArgs e)
 		{
 			_uiDispatcher.Invoke(() =>
 			{

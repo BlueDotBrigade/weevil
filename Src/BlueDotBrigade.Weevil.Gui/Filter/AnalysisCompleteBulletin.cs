@@ -6,14 +6,14 @@
 
 	internal class AnalysisCompleteBulletin
 	{
-		private static readonly IDictionary<string, object> NoData = new Dictionary<string, object>();
+		private static readonly IDictionary<string, object?> NoData = new Dictionary<string, object?>();
 
 		public AnalysisCompleteBulletin(int flaggedRecords) : this (flaggedRecords, NoData)
 		{
 			// nothing to do
 		}
 
-		public AnalysisCompleteBulletin(int flaggedRecords, IDictionary<string, object> data)
+		public AnalysisCompleteBulletin(int flaggedRecords, IDictionary<string, object?> data)
 		{
 			this.FlaggedRecords = flaggedRecords;
 			this.Data = Convert(data);
@@ -23,11 +23,11 @@
 
 		public IDictionary<string, string> Data { get; }
 
-		private static IDictionary<string, string> Convert(IDictionary<string, object> data)
+		private static IDictionary<string, string> Convert(IDictionary<string, object?> data)
 		{
 			var result = new Dictionary<string, string>();
 
-			foreach (KeyValuePair<string, object> kvp in data)
+			foreach (KeyValuePair<string, object?> kvp in data)
 			{
 				if (kvp.Value is double doubleValue)
 				{
@@ -43,7 +43,7 @@
 				}
 				else
 				{
-					result.Add(kvp.Key, kvp.Value.ToString());
+					result.Add(kvp.Key, kvp.Value.ToString() ?? string.Empty);
 				}
 			}
 

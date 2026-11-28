@@ -19,7 +19,7 @@
 
 		private readonly HashSet<string> _compatibleFileExtensions;
 
-		public event EventHandler<DroppedFileEventArgs> DroppedFile;
+		public event EventHandler<DroppedFileEventArgs>? DroppedFile;
 
 		public DragAndDropViewModel() : this(DefaultCompatibleFiles)
 		{

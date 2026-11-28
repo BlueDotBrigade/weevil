@@ -1,6 +1,7 @@
 namespace BlueDotBrigade.Weevil.Gui.IO
 {
 	using System;
+	using System.Diagnostics;
 	using System.Globalization;
 	using System.IO;
 	using BlueDotBrigade.Weevil.Diagnostics;
@@ -72,7 +73,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// </remarks>
 		public static OpenAsAdvice Read(BrowserItem file)
 		{
-			ArgumentNullException.ThrowIfNull(file);
+			Debug.Assert(!file.Location.IsComputer, "A file is never This PC.");
 
 			if (file.Location.IsInArchive || file.IsOnlineOnly)
 			{
@@ -121,9 +122,9 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// </summary>
 		public string GetWarning(StorageMode storageMode)
 		{
-			if (storageMode == StorageMode.Ram && !this.FitsInRam)
+			if (storageMode == StorageMode.Ram && !this.FitsInRam && this.Estimate is { } estimate && this.AvailableMemory is { } available)
 			{
-				return $"This log needs about {Format(this.Estimate.Value)} of memory, and {Format(this.AvailableMemory.Value)} is free. " +
+				return $"This log needs about {Format(estimate)} of memory, and {Format(available)} is free. " +
 				       "Weevil may become slow, or run out of memory. Disk keeps only the record table in memory.";
 			}
 
