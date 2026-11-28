@@ -26,7 +26,7 @@ namespace BlueDotBrigade.Weevil.PowerShell
     public class GetInsightCmdlet : Cmdlet
     {
         [Parameter(Position = 0, Mandatory = true)]
-        public string FilePath { get; set; }
+        public string FilePath { get; set; } = string.Empty;
 
         /// <summary>
         /// Ram, the default, keeps the log in memory. Disk reads it back from the log, for a log larger than memory (#1028).
