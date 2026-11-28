@@ -30,7 +30,7 @@
 		private readonly int _contentOffset;
 		private readonly int _contentLength;
 
-		public Record(int lineNumber, DateTime createdAt, SeverityType severity, string content)
+		public Record(int lineNumber, DateTime createdAt, SeverityType severity, string? content)
 		: this(lineNumber, createdAt, severity, content, isMultiLine: false, wasGeneratedByUi: false)
 		{
 			// nothing to do
@@ -38,7 +38,7 @@
 
 		/// <param name="isMultiLine">The record spans several lines of the log.</param>
 		/// <param name="wasGeneratedByUi">The record was written by the application's user interface thread.</param>
-		public Record(int lineNumber, DateTime createdAt, SeverityType severity, string content,
+		public Record(int lineNumber, DateTime createdAt, SeverityType severity, string? content,
 			 bool isMultiLine, bool wasGeneratedByUi)
 		{
 			this.LineNumber = lineNumber;
@@ -103,7 +103,7 @@
 		/// Returns where the content's bytes are, if the record holds the log's bytes rather than a string (#1025).
 		/// </summary>
 		/// <returns><see langword="false"/> when the record holds a string, which <see cref="Content"/> returns as it is.</returns>
-		internal bool TryGetContentBytes(out ContentChunk chunk, out int offset, out int length)
+		internal bool TryGetContentBytes([NotNullWhen(true)] out ContentChunk? chunk, out int offset, out int length)
 		{
 			chunk = _content as ContentChunk;
 			offset = _contentOffset;
@@ -134,7 +134,7 @@
 		///     Returns <see langword="true" /> when the parameter refers to <see langword="null" /> or <see cref="Record.Dummy" />.
 		///     Records are equal by line number, so any <see cref="Record" /> on line −1, the dummy's line, is the dummy; a log's line numbers start at 1 (#1135).
 		/// </returns>
-		public static bool IsDummyOrNull(IRecord record)
+		public static bool IsDummyOrNull([NotNullWhen(false)] IRecord? record)
 		{
 			return record?.Equals(Record.Dummy) ?? true;
 		}
@@ -151,7 +151,7 @@
 		/// or
 		/// <see cref="Record.Dummy" />
 		/// .
-		public static bool IsGenuine(IRecord record)
+		public static bool IsGenuine([NotNullWhen(true)] IRecord? record)
 		{
 			return !IsDummyOrNull(record);
 		}
@@ -163,12 +163,12 @@
 		/// Records will be created when they are read (#1021), so one line can give several record objects.
 		/// Records of different logs with the same line number are equal too: Weevil compares records only within one log.
 		/// </remarks>
-		public bool Equals(IRecord other)
+		public bool Equals(IRecord? other)
 		{
 			return other is not null && other.LineNumber == this.LineNumber;
 		}
 
-		public override bool Equals(object obj)
+		public override bool Equals(object? obj)
 		{
 			return obj is IRecord other && Equals(other);
 		}

@@ -76,7 +76,8 @@
 
 		public bool IsMatch(IRecord record, ContentBuffer content)
 		{
-			return _threadExpression.Value.IsMatch(content.Read(record));
+			// The factory never returns null; ThreadLocal<T>.Value is annotated as if it could.
+			return (_threadExpression.Value ?? _expression).IsMatch(content.Read(record));
 		}
 
 		public IDictionary<string, string> GetKeyValuePairs(IRecord record)

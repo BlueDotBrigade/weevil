@@ -24,7 +24,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <param name="startOffset">Where the first byte appended is in the file.</param>
 		/// <param name="logLength">The log's length when it was opened, so a log parsed only in part is not taken for one that grew.</param>
 		/// <param name="displayPath">The log as the analyst knows it, when <paramref name="path"/> is a copy: see <see cref="LogFileSource.Path"/>.</param>
-		public LogFileSourceBuilder(string path, long startOffset, long logLength, string displayPath = null)
+		public LogFileSourceBuilder(string path, long startOffset, long logLength, string? displayPath = null)
 		{
 			ArgumentException.ThrowIfNullOrEmpty(path);
 			ArgumentOutOfRangeException.ThrowIfNegative(startOffset);

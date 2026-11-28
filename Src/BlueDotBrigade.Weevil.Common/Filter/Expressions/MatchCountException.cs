@@ -35,7 +35,7 @@
 		protected MatchCountException(SerializationInfo info, StreamingContext context)
 			: base(info, context)
 		{
-			this.Expression = info.GetString(nameof(this.Expression));
+			this.Expression = info.GetString(nameof(this.Expression)) ?? string.Empty;
 		}
 
 		public string Expression { get; }

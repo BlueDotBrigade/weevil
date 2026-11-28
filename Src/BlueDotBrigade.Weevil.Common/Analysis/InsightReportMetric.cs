@@ -10,6 +10,6 @@ namespace BlueDotBrigade.Weevil.Analysis
 		/// <summary>
 		/// The value, such as a count, a duration or a time. <see langword="null"/> for a time that is not known.
 		/// </summary>
-		public required object Value { get; init; }
+		public required object? Value { get; init; }
 	}
 }

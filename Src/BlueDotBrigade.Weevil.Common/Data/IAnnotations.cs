@@ -29,7 +29,7 @@ namespace BlueDotBrigade.Weevil.Data
 		/// Adding a comment pins the record, and removing it unpins the record.
 		/// </summary>
 		/// <param name="source">The object making the change, passed on to <see cref="Changed"/> so it can ignore its own writes.</param>
-		void SetComment(int lineNumber, string comment, object source = null);
+		void SetComment(int lineNumber, string comment, object? source = null);
 
 		/// <summary>
 		/// Adds <paramref name="comment"/> to the end of the line's comment, after a comma, or sets it when the line has none.
@@ -38,10 +38,10 @@ namespace BlueDotBrigade.Weevil.Data
 		/// One step, so a comment written at the same time is not lost. As <see cref="SetComment(int, string, object)"/> does, adding a comment pins the record.
 		/// </remarks>
 		/// <param name="source">The object making the change, passed on to <see cref="Changed"/> so it can ignore its own writes.</param>
-		void AppendComment(int lineNumber, string comment, object source = null);
+		void AppendComment(int lineNumber, string comment, object? source = null);
 
 		/// <param name="source">The object making the change, passed on to <see cref="Changed"/> so it can ignore its own writes.</param>
-		void SetPinned(int lineNumber, bool isPinned, object source = null);
+		void SetPinned(int lineNumber, bool isPinned, object? source = null);
 
 		/// <summary>
 		/// Sets the same comment on many lines in one change: <see cref="Changed"/> is raised once, for <see cref="AnnotationChangedEventArgs.ManyLines"/>.
@@ -49,7 +49,7 @@ namespace BlueDotBrigade.Weevil.Data
 		/// <remarks>
 		/// As <see cref="SetComment(int, string, object)"/> does, adding a comment pins a line and removing it unpins the line.
 		/// </remarks>
-		void SetComment(IEnumerable<int> lineNumbers, string comment, object source = null);
+		void SetComment(IEnumerable<int> lineNumbers, string comment, object? source = null);
 
 		/// <summary>
 		/// Pins or unpins many lines in one change: <see cref="Changed"/> is raised once, for <see cref="AnnotationChangedEventArgs.ManyLines"/>.
@@ -57,7 +57,7 @@ namespace BlueDotBrigade.Weevil.Data
 		/// <remarks>
 		/// The comments stay.
 		/// </remarks>
-		void SetPinned(IEnumerable<int> lineNumbers, bool isPinned, object source = null);
+		void SetPinned(IEnumerable<int> lineNumbers, bool isPinned, object? source = null);
 
 		/// <summary>
 		/// Removes the comments of many lines in one change: <see cref="Changed"/> is raised once, for <see cref="AnnotationChangedEventArgs.ManyLines"/>.
@@ -65,6 +65,6 @@ namespace BlueDotBrigade.Weevil.Data
 		/// <remarks>
 		/// As <see cref="SetComment(int, string, object)"/> does, removing a comment unpins its line.
 		/// </remarks>
-		void RemoveComments(IEnumerable<int> lineNumbers, object source = null);
+		void RemoveComments(IEnumerable<int> lineNumbers, object? source = null);
 	}
 }

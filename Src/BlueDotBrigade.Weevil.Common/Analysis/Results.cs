@@ -4,9 +4,9 @@
 
 	public class Results
 	{
-		public static readonly Results None = new Results(0, NoData);
-
 		private static readonly IDictionary<string, object> NoData = new Dictionary<string, object>();
+
+		public static readonly Results None = new Results(0, NoData);
 
 		public int FlaggedRecords { get; init; }
 

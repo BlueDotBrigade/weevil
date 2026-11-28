@@ -6,7 +6,7 @@
 	{
 		private const string Delimiter = "__";
 
-		public static string GetFriendlyParameterName(string key)
+		public static string GetFriendlyParameterName(string? key)
 		{
 			var result = string.Empty;
 

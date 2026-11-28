@@ -63,7 +63,7 @@ namespace BlueDotBrigade.Weevil
 		/// </summary>
 		/// <param name="bookmarkLabel">The bookmark name / label to evaluate.</param>
 		/// <returns>A Unicode symbol string, or <see cref="Default"/> when no keyword matches.</returns>
-		public static string GetSymbol(string bookmarkLabel)
+		public static string GetSymbol(string? bookmarkLabel)
 		{
 			if (string.IsNullOrEmpty(bookmarkLabel))
 			{
@@ -119,7 +119,7 @@ namespace BlueDotBrigade.Weevil
 			return false;
 		}
 
-		private static string NormalizeForMatching(string value)
+		private static string NormalizeForMatching(string? value)
 		{
 			if (string.IsNullOrEmpty(value))
 			{

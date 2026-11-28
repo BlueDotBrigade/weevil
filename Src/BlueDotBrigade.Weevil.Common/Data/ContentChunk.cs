@@ -2,6 +2,8 @@ namespace BlueDotBrigade.Weevil.Data
 {
 	using System;
 	using System.Buffers;
+	using System.Diagnostics;
+	using System.Diagnostics.CodeAnalysis;
 	using System.Text;
 	using BlueDotBrigade.Weevil.IO;
 
@@ -16,8 +18,8 @@ namespace BlueDotBrigade.Weevil.Data
 	public sealed class ContentChunk
 	{
 		// The bytes, or null for a chunk on file, which reads them from `_source`.
-		private readonly byte[] _bytes;
-		private readonly LogFileSource _source;
+		private readonly byte[]? _bytes;
+		private readonly LogFileSource? _source;
 		private readonly int _length;
 		private readonly Encoding _encoding;
 
@@ -65,6 +67,8 @@ namespace BlueDotBrigade.Weevil.Data
 		/// <summary>
 		/// The chunk holds no bytes, and reads them back from the log.
 		/// </summary>
+		[MemberNotNullWhen(true, nameof(_source))]
+		[MemberNotNullWhen(false, nameof(_bytes))]
 		internal bool IsOnFile => _source != null;
 
 		/// <summary>
@@ -73,6 +77,8 @@ namespace BlueDotBrigade.Weevil.Data
 		/// <exception cref="LogFileChangedException">The log can no longer be read: it was renamed, deleted, replaced, truncated or corrupted since it was parsed.</exception>
 		internal void ReadFromFile(Span<byte> destination)
 		{
+			Debug.Assert(this.IsOnFile, "Only a chunk on file reads from the log.");
+
 			_source.Read(this.FileOffset, destination);
 		}
 

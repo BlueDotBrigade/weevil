@@ -31,7 +31,7 @@ namespace BlueDotBrigade.Weevil.Data
 		private readonly object _padlock = new object();
 
 		// Calculated by the first call to Get, so the elapsed times of a view that only displays them are never kept by line number.
-		private TimeSpan[] _byLineNumber;
+		private TimeSpan[]? _byLineNumber;
 
 		private ElapsedTimes(RecordList results)
 		{
@@ -51,7 +51,7 @@ namespace BlueDotBrigade.Weevil.Data
 		/// Records without a timestamp are skipped: the next record with one is measured from the last record that had one.
 		/// The first record with a timestamp has no elapsed time.
 		/// </remarks>
-		public static ElapsedTimes Calculate(RecordList records)
+		public static ElapsedTimes Calculate(RecordList? records)
 		{
 			return records is null || records.IsEmpty
 				? None
@@ -103,7 +103,7 @@ namespace BlueDotBrigade.Weevil.Data
 		/// </remarks>
 		public ElapsedTimes WithoutRecords()
 		{
-			TimeSpan[] byLineNumber = Volatile.Read(ref _byLineNumber);
+			TimeSpan[]? byLineNumber = Volatile.Read(ref _byLineNumber);
 
 			return byLineNumber is null ? None : new ElapsedTimes(byLineNumber);
 		}

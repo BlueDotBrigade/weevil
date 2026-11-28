@@ -21,7 +21,7 @@
 		/// <summary>
 		/// Records that match the <paramref name="include"/> filter will be returned.
 		/// </summary>
-		public FilterCriteria(string include)
+		public FilterCriteria(string? include)
 			 : this(include, string.Empty, (IReadOnlyDictionary<string, object>) None.Configuration)
 		{
 			// nothing to do
@@ -33,19 +33,19 @@
 		/// <remarks>
 		/// In the event that both the <paramref name="include"/> and <paramref name="exclude"/> parameters are <see cref="string.Empty">, all records will be returned.</see>
 		/// </remarks>
-		public FilterCriteria(string include, string exclude)
+		public FilterCriteria(string? include, string? exclude)
 			 : this(include, exclude, (IReadOnlyDictionary<string, object>) None.Configuration)
 		{
 			// nothing to do
 		}
 
-		public FilterCriteria(string include, string exclude, Dictionary<string, object> configuration)
+		public FilterCriteria(string? include, string? exclude, Dictionary<string, object> configuration)
 			 : this(include, exclude, (IReadOnlyDictionary<string, object>) new ReadOnlyDictionary<string, object>(configuration))
 		{
 			// nothing to do
 		}
 
-		public FilterCriteria(string include, string exclude, IReadOnlyDictionary<string, object> configuration)
+		public FilterCriteria(string? include, string? exclude, IReadOnlyDictionary<string, object>? configuration)
 		{
 			this.Include = string.IsNullOrEmpty(include) ? string.Empty : include;
 			this.Exclude = string.IsNullOrEmpty(exclude) ? string.Empty : exclude;
@@ -58,7 +58,7 @@
 
 		public IReadOnlyDictionary<string, object> Configuration { get; private set; }
 
-		public bool Equals(FilterCriteria other)
+		public bool Equals(FilterCriteria? other)
 		{
 			if (Object.ReferenceEquals(null, other))
 			{
@@ -93,7 +93,7 @@
 			}
 		}
 
-		public override bool Equals(object obj)
+		public override bool Equals(object? obj)
 		{
 			if (Object.ReferenceEquals(null, obj))
 			{

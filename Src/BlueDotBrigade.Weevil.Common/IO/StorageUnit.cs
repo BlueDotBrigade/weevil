@@ -76,7 +76,7 @@
 			return left.Add(right);
 		}
 
-		public override bool Equals(object that)
+		public override bool Equals(object? that)
 		{
 			if (that == null)
 			{

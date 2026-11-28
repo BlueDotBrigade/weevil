@@ -31,7 +31,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <param name="userName">The user who has it open, or <see langword="null"/> when that can't be read.</param>
 		/// <param name="computerName">The computer it is open on, or <see langword="null"/> when that can't be read.</param>
 		/// <param name="innerException">Why the log could not be locked.</param>
-		public LogInUseException(string logPath, string userName, string computerName, Exception innerException)
+		public LogInUseException(string logPath, string? userName, string? computerName, Exception innerException)
 			: base(GetMessage(logPath, userName, computerName), innerException)
 		{
 			this.LogPath = logPath;
@@ -42,19 +42,19 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <summary>
 		/// The log that was not opened, or <see langword="null"/> when the exception was created without one.
 		/// </summary>
-		public string LogPath { get; }
+		public string? LogPath { get; }
 
 		/// <summary>
 		/// The user who has the log open, or <see langword="null"/> when that can't be read, for example while the other Weevil is still writing it.
 		/// </summary>
-		public string UserName { get; }
+		public string? UserName { get; }
 
 		/// <summary>
 		/// The computer the log is open on, or <see langword="null"/> when that can't be read.
 		/// </summary>
-		public string ComputerName { get; }
+		public string? ComputerName { get; }
 
-		private static string GetMessage(string logPath, string userName, string computerName)
+		private static string GetMessage(string logPath, string? userName, string? computerName)
 		{
 			var logName = Path.GetFileName(logPath);
 
