@@ -201,6 +201,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		/// <remarks>
 		/// A file on disk is shared for reading, writing and deletion, so the application writing a log is never blocked.
 		/// </remarks>
+		/// <exception cref="ArgumentException"><paramref name="file"/> is <see cref="Location.Computer"/>, which is not a file.</exception>
 		public Stream OpenRead(Location file)
 		{
 			ArgumentNullException.ThrowIfNull(file);

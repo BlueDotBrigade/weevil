@@ -37,6 +37,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		/// <summary>
 		/// Opens a file for reading, on disk or in a container. The caller disposes the stream.
 		/// </summary>
+		/// <exception cref="ArgumentException"><paramref name="file"/> is <see cref="Location.Computer"/>, which is not a file.</exception>
 		Stream OpenRead(Location file);
 
 		/// <summary>
@@ -61,6 +62,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		/// it holds what the analyst added since the file was last opened from the container.
 		/// A copy that is cancelled or fails deletes what this call copied, and <paramref name="destinationFolder"/> when this call created it, so no partial copy is left.
 		/// </remarks>
+		/// <exception cref="ArgumentException"><paramref name="file"/> is <see cref="Location.Computer"/>, which is not a file.</exception>
 		/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
 		string Extract(Location file, IEnumerable<string> companionSuffixes, string destinationFolder, CancellationToken cancellationToken = default);
 	}
