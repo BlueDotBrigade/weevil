@@ -28,7 +28,7 @@
 		///   values[1]: The parent FilterViewModel (the DataContext of the UserControl/Window)
 		///   values[2]: True indicates that a tooltip is being created.
 		/// </summary>
-		public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+		public object Convert(object[] values, Type targetType, object? parameter, CultureInfo culture)
 		{
 			if (values.Length < 2)
 			{
@@ -69,7 +69,7 @@
 			return string.Empty;
 		}
 
-		public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
+		public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture)
 		{
 			throw new NotImplementedException();
 		}

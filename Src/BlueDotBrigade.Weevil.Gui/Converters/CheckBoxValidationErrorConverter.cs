@@ -8,12 +8,12 @@
 	// For more information, see: https://github.com/BlueDotBrigade/weevil/issues/58
 	class CheckBoxValidationErrorConverter : IValueConverter
 	{
-		public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+		public object Convert(object value, Type targetType, object? parameter, CultureInfo culture)
 		{
 			return value;
 		}
 
-		public object ConvertBack(object value, Type targetType,  object parameter, CultureInfo culture)
+		public object ConvertBack(object value, Type targetType,  object? parameter, CultureInfo culture)
 		{
 			var result = false;
 

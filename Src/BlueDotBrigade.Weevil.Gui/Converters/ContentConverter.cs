@@ -24,7 +24,7 @@
 		/// <remarks>
 		/// Converts data flowing from the source (e.g. DataContext/ViewModel) to the target (i.e. the user control).
 		/// </remarks>
-		public object Convert(object record, Type targetType, object parameter, CultureInfo culture)
+		public object Convert(object record, Type targetType, object? parameter, CultureInfo culture)
 		{
 			var result = DependencyProperty.UnsetValue; // signal that conversion failed
 
@@ -38,7 +38,7 @@
 			return result;
 		}
 
-		public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+		public object ConvertBack(object value, Type targetType, object? parameter, CultureInfo culture)
 		{
 			throw new NotImplementedException();
 		}

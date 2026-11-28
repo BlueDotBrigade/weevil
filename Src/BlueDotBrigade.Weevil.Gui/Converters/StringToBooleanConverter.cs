@@ -7,7 +7,7 @@ namespace BlueDotBrigade.Weevil.Gui.Converters
 	[ValueConversion(typeof(string), typeof(bool))]
 	public sealed class StringToBooleanConverter : IValueConverter
 	{
-		public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+		public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
 		{
 			if (value is null || parameter is null)
 			{
@@ -20,7 +20,7 @@ namespace BlueDotBrigade.Weevil.Gui.Converters
 			return string.Equals(valueString, parameterString, StringComparison.OrdinalIgnoreCase);
 		}
 
-		public object? ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+		public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
 		{
 			if (value is not bool isChecked || !isChecked)
 			{
