@@ -89,7 +89,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 		{
 			ArgumentException.ThrowIfNullOrWhiteSpace(metricKey);
 
-			TelemetrySessionMetric metric = this.Metrics.SingleOrDefault(x => x.MetricKey == metricKey);
+			TelemetrySessionMetric? metric = this.Metrics.SingleOrDefault(x => x.MetricKey == metricKey);
 
 			if (metric is null)
 			{

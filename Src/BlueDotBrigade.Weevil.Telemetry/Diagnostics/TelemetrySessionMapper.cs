@@ -7,8 +7,6 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 	{
 		public static TelemetrySessionDto ToDto(TelemetrySession session)
 		{
-			ArgumentNullException.ThrowIfNull(session);
-
 			var dto = new TelemetrySessionDto
 			{
 				SessionId = session.SessionId,
@@ -37,14 +35,12 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 
 		public static TelemetrySession ToSession(TelemetrySessionDto session)
 		{
-			ArgumentNullException.ThrowIfNull(session);
-
 			var result = new TelemetrySession
 			{
 				SessionId = session.SessionId,
 				Application = session.Application ?? string.Empty,
 				Source = session.Source ?? string.Empty,
-				Version = Version.TryParse(session.Version, out Version version) ? version : new Version(0, 0),
+				Version = Version.TryParse(session.Version, out Version? version) ? version : new Version(0, 0),
 				IsDebugging = session.IsDebugging,
 				SessionStartUtc = session.SessionStartUtc,
 				SessionEndUtc = session.SessionEndUtc,

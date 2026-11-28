@@ -12,6 +12,7 @@
     <IsPackable>false</IsPackable>
     <AssemblyName>BlueDotBrigade.Weevil.Telemetry</AssemblyName>
     <Company>Blue Dot Brigade</Company>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
 
   <PropertyGroup>

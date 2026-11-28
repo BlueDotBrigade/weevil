@@ -29,6 +29,6 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 		/// <summary>
 		/// Navigation back to the owning session.
 		/// </summary>
-		public TelemetrySession Session { get; set; }
+		public TelemetrySession? Session { get; set; }
 	}
 }

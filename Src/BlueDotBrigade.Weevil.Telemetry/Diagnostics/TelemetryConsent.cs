@@ -12,7 +12,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 			return IsEnabled(value);
 		}
 
-		internal static bool IsEnabled(string value)
+		internal static bool IsEnabled(string? value)
 		{
 			if (string.IsNullOrWhiteSpace(value))
 			{
