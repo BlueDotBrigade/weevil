@@ -26,7 +26,7 @@
 	/// </remarks>
 	public class SelectedItemValidationRule : ValidationRule
 	{
-		private static readonly object NoItemSelected = null;
+		private static readonly object? NoItemSelected = null;
 		private string _errorMessage;
 
 		private const string DefaultMessage = @"A ComboBox item should be selected.";

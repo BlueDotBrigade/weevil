@@ -31,7 +31,7 @@
 			{
 				if (value is string stringValue)
 				{
-					if (Version.TryParse(stringValue, out Version versionValue))
+					if (Version.TryParse(stringValue, out Version? versionValue))
 					{
 						result = versionValue;
 					}

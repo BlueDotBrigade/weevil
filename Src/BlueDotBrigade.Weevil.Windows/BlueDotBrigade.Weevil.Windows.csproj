@@ -22,6 +22,7 @@
     <AssemblyName>BlueDotBrigade.Weevil.Windows</AssemblyName>
     <Company>Blue Dot Brigade</Company>
     <UseWPF>True</UseWPF>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
     <None Remove="Resources\Icons\Insight\TemporalAnomaly-Data-48.png" />

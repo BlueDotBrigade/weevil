@@ -74,7 +74,7 @@
 
 			if (value != null)
 			{
-				if (Version.TryParse(value.ToString(), out Version versionValue))
+				if (Version.TryParse(value.ToString(), out Version? versionValue))
 				{
 					result = new ValidationResult(true, null);
 				}
