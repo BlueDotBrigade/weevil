@@ -597,7 +597,7 @@
 		{
 			// A log in a zip is extracted, with its sidecar and index, when the analyst opens it.
 			// Nothing else runs while the dialog is shown, and the open that follows ends the operation once the records are shown.
-			using BusyState.Operation operation = _busy.TryBegin("The open", isShowingProgress: false, isFilterLocked: true);
+			using BusyState.Operation? operation = _busy.TryBegin("The open", isShowingProgress: false, isFilterLocked: true);
 
 			if (operation is null)
 			{
@@ -817,7 +817,7 @@
 		/// </remarks>
 		internal async Task OpenAsync(string sourceFilePath, StorageMode? storageMode, string? displayPath = null)
 		{
-			using BusyState.Operation operation = _busy.TryBegin("The open", isShowingProgress: true, isFilterLocked: true);
+			using BusyState.Operation? operation = _busy.TryBegin("The open", isShowingProgress: true, isFilterLocked: true);
 
 			if (operation != null)
 			{
@@ -1117,7 +1117,7 @@
 		/// </remarks>
 		public void Reload()
 		{
-			BusyState.Operation operation = _busy.TryBegin("Reload", isShowingProgress: true, isFilterLocked: true);
+			BusyState.Operation? operation = _busy.TryBegin("Reload", isShowingProgress: true, isFilterLocked: true);
 
 			if (operation is null)
 			{
@@ -1698,7 +1698,7 @@
 		/// </remarks>
 		public Task ClearRecords(ClearOperation operation)
 		{
-			BusyState.Operation clearing = _busy.TryBegin("Clear", isShowingProgress: true, isFilterLocked: true);
+			BusyState.Operation? clearing = _busy.TryBegin("Clear", isShowingProgress: true, isFilterLocked: true);
 
 			if (clearing is null)
 			{

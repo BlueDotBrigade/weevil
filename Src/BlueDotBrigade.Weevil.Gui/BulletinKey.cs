@@ -31,7 +31,7 @@
 					&& Equals(this.BulletinType, other.BulletinType);
 			}
 
-			public override bool Equals(object obj)
+			public override bool Equals(object? obj)
 			{
 				if (ReferenceEquals(null, obj))
 				{

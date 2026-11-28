@@ -15,7 +15,7 @@
 	{
 		private readonly object _padlock = new object();
 
-		private volatile Operation _current;
+		private volatile Operation? _current;
 
 		/// <summary>
 		/// Raised when an operation begins or ends, and when the one running changes what it shows, on the thread that changed it.
@@ -49,7 +49,7 @@
 		/// </summary>
 		/// <param name="name">What the operation does, for the log, such as "The analysis".</param>
 		/// <returns>The operation, which ends when it is disposed, or <see langword="null"/> when another is running.</returns>
-		public Operation TryBegin(string name, bool isShowingProgress, bool isFilterLocked, bool canCancel = false)
+		public Operation? TryBegin(string name, bool isShowingProgress, bool isFilterLocked, bool canCancel = false)
 		{
 			var operation = new Operation(this, name, isShowingProgress, isFilterLocked, canCancel);
 

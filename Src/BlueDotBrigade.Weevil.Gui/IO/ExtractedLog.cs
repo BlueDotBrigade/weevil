@@ -36,7 +36,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 
 		public ExtractedLog(string logPath)
 		{
-			this.LogPath = Path.GetFullPath(logPath ?? throw new ArgumentNullException(nameof(logPath)));
+			this.LogPath = Path.GetFullPath(logPath);
 			_stamp = GetStamp(this.LogPath);
 		}
 

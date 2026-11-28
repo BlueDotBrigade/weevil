@@ -20,7 +20,7 @@ namespace BlueDotBrigade.Weevil.Gui.Converters
 			return string.Equals(valueString, parameterString, StringComparison.OrdinalIgnoreCase);
 		}
 
-		public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+		public object? ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
 		{
 			if (value is not bool isChecked || !isChecked)
 			{

@@ -1,6 +1,5 @@
 namespace BlueDotBrigade.Weevil.Gui.Filter
 {
-	using System;
 	using System.Windows.Input;
 
 	/// <summary>
@@ -19,7 +18,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 
 		public RowSelection(IEngine engine)
 		{
-			_engine = engine ?? throw new ArgumentNullException(nameof(engine));
+			_engine = engine;
 		}
 
 		public int CaretLineNumber { get; private set; } = NoLineNumber;

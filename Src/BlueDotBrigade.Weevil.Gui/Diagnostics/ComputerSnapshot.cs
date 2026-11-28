@@ -88,7 +88,7 @@
 						{
 							var managementObject = (ManagementObject)result;
 
-							snapshot.CpuName = managementObject["Name"] as string;
+							snapshot.CpuName = managementObject["Name"] as string ?? DefaultString;
 							snapshot.CpuProcessors = (uint)managementObject["NumberOfLogicalProcessors"];
 							snapshot.CpuCores = (uint)managementObject["NumberOfCores"];
 							break;
@@ -106,8 +106,8 @@
 						{
 							var managementObject = (ManagementObject)result;
 
-							snapshot.OsName = managementObject["Caption"] as string;
-							snapshot.OsVersion = managementObject["Version"] as string;
+							snapshot.OsName = managementObject["Caption"] as string ?? DefaultString;
+							snapshot.OsVersion = managementObject["Version"] as string ?? DefaultString;
 
 							var installDate = managementObject["InstallDate"].ToString();
 							snapshot.OsInstalledAt = ManagementDateTimeConverter.ToDateTime(installDate);

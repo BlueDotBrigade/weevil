@@ -27,17 +27,17 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		internal const string UnreadableLogPlaceholder = "\u26A0 Log can't be read";
 
 		private readonly IAnnotations _annotations;
-		private readonly Action<Exception> _reportFailedRead;
+		private readonly Action<Exception>? _reportFailedRead;
 
 		// The comment the grid last read or wrote, so a change to the pin alone leaves the comment box alone.
 		private string _shownComment = string.Empty;
 		private bool _isSelected;
 
 		/// <param name="reportFailedRead">Told when the record's text cannot be read from its log on disk; it may be called on any thread.</param>
-		public RowViewModel(IRecord record, IAnnotations annotations, Action<Exception> reportFailedRead = null)
+		public RowViewModel(IRecord record, IAnnotations annotations, Action<Exception>? reportFailedRead = null)
 		{
-			this.Record = record ?? throw new ArgumentNullException(nameof(record));
-			_annotations = annotations ?? throw new ArgumentNullException(nameof(annotations));
+			this.Record = record;
+			_annotations = annotations;
 			_reportFailedRead = reportFailedRead;
 		}
 
@@ -123,7 +123,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		/// <summary>
 		/// Returns the text of the item a grid binding passes to a converter: through <see cref="ReadContent()"/> for a row, or the record's own text.
 		/// </summary>
-		public static string ReadContent(object item)
+		public static string? ReadContent(object item)
 		{
 			return item is RowViewModel row
 				? row.ReadContent()
@@ -133,7 +133,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		/// <summary>
 		/// Returns the record that a grid binding passes to a converter: the row's record, or the record itself.
 		/// </summary>
-		public static IRecord ToRecord(object item)
+		public static IRecord? ToRecord(object item)
 		{
 			return item is RowViewModel row ? row.Record : item as IRecord;
 		}
@@ -146,7 +146,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		/// The comment box sends its text 250 ms after the last key, so reading the comment back could overwrite text
 		/// that is still being typed. A row therefore ignores its own writes, and reads the comment back only when it changed.
 		/// </remarks>
-		public void Refresh(object source)
+		public void Refresh(object? source)
 		{
 			if (!ReferenceEquals(source, this))
 			{
@@ -170,12 +170,12 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			return $"Line {this.LineNumber}: {(endOfLine < 0 ? content : content[..endOfLine])}";
 		}
 
-		public bool Equals(RowViewModel other)
+		public bool Equals(RowViewModel? other)
 		{
 			return other is not null && other.LineNumber == this.LineNumber;
 		}
 
-		public override bool Equals(object obj)
+		public override bool Equals(object? obj)
 		{
 			return Equals(obj as RowViewModel);
 		}

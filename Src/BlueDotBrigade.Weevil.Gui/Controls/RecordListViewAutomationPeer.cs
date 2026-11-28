@@ -38,7 +38,7 @@ namespace BlueDotBrigade.Weevil.Gui.Controls
 		/// <summary>
 		/// The grid's rows, or <see langword="null"/> before a log is open.
 		/// </summary>
-		internal RowList Rows => this.Grid.ItemsSource as RowList;
+		internal RowList? Rows => this.Grid.ItemsSource as RowList;
 
 		private RecordListView Grid => (RecordListView)this.Owner;
 
@@ -99,7 +99,7 @@ namespace BlueDotBrigade.Weevil.Gui.Controls
 		/// </summary>
 		internal IEnumerable<RecordItemAutomationPeer> GetSelectedRowPeers()
 		{
-			RowList rows = this.Rows;
+			RowList? rows = this.Rows;
 
 			return rows == null
 				? Enumerable.Empty<RecordItemAutomationPeer>()
@@ -113,9 +113,9 @@ namespace BlueDotBrigade.Weevil.Gui.Controls
 		/// Returns the peer of the first selected row after <paramref name="startAfter"/>, or <see langword="null"/> when there is none.
 		/// </summary>
 		/// <param name="startAfter">The row to start after, or <see langword="null"/> to start at the first row.</param>
-		internal RecordItemAutomationPeer FindNextSelectedRowPeer(RecordItemAutomationPeer startAfter)
+		internal RecordItemAutomationPeer? FindNextSelectedRowPeer(RecordItemAutomationPeer? startAfter)
 		{
-			RowList rows = this.Rows;
+			RowList? rows = this.Rows;
 
 			if (rows != null)
 			{
@@ -150,14 +150,14 @@ namespace BlueDotBrigade.Weevil.Gui.Controls
 				_wpfFinder = wpfFinder;
 			}
 
-			public IRawElementProviderSimple FindItemByProperty(IRawElementProviderSimple startAfter, int propertyId, object value)
+			public IRawElementProviderSimple? FindItemByProperty(IRawElementProviderSimple? startAfter, int propertyId, object value)
 			{
 				if (propertyId != SelectionItemPatternIdentifiers.IsSelectedProperty.Id || value is not true)
 				{
 					return _wpfFinder.FindItemByProperty(startAfter, propertyId, value);
 				}
 
-				RecordItemAutomationPeer startAfterRow = null;
+				RecordItemAutomationPeer? startAfterRow = null;
 
 				if (startAfter != null)
 				{
@@ -169,7 +169,7 @@ namespace BlueDotBrigade.Weevil.Gui.Controls
 					}
 				}
 
-				RecordItemAutomationPeer next = _listPeer.FindNextSelectedRowPeer(startAfterRow);
+				RecordItemAutomationPeer? next = _listPeer.FindNextSelectedRowPeer(startAfterRow);
 
 				return next == null ? null : _listPeer.ProviderFromPeer(next);
 			}

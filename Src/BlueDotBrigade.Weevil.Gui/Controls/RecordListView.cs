@@ -32,7 +32,7 @@ namespace BlueDotBrigade.Weevil.Gui.Controls
 		/// </summary>
 		public event EventHandler<RowPressedEventArgs>? RowPressed;
 
-		public ListViewItem ContainerFromPosition(int position)
+		public ListViewItem? ContainerFromPosition(int position)
 		{
 			return this.ItemContainerGenerator.ContainerFromIndex(position) as ListViewItem;
 		}

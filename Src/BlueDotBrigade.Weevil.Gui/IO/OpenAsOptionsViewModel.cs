@@ -274,7 +274,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 			ShowAdvice(null);
 			ShowParts(Array.Empty<LogPart>(), this.File is null ? string.Empty : LookingForParts);
 
-			if (this.File is null)
+			if (file is not { IsFile: true })
 			{
 				return;
 			}

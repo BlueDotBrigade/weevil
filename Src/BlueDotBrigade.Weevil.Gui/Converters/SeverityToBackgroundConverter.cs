@@ -11,9 +11,9 @@
 	public class SeverityToBackgroundConverter : IValueConverter
 	{
 		private static readonly SolidColorBrush FallbackSeverityBrush = Brushes.Transparent;
-		public SolidColorBrush WarningBrush { get; set; }
-		public SolidColorBrush ErrorBrush { get; set; }
-		public SolidColorBrush CriticalBrush { get; set; }
+		public SolidColorBrush? WarningBrush { get; set; }
+		public SolidColorBrush? ErrorBrush { get; set; }
+		public SolidColorBrush? CriticalBrush { get; set; }
 
 		public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
 		{

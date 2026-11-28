@@ -31,12 +31,12 @@
 		/// </summary>
                 public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
                 {
-                        if (values?.Length < 2)
+                        if (values.Length < 2)
                         {
                                 return string.Empty;
                         }
 
-                        IRecord record = RowViewModel.ToRecord(values[0]);
+                        IRecord? record = RowViewModel.ToRecord(values[0]);
                         var viewModel = values[1] as FilterViewModel;
 
                         if (record == null || viewModel == null)
@@ -50,7 +50,7 @@
                                 bool.TryParse(values[2]?.ToString(), out isToolTip);
                         }
 
-                        if (viewModel.TryGetBookmark(record, out Bookmark bookmark))
+                        if (viewModel.TryGetBookmark(record, out Bookmark? bookmark))
                         {
                                 var symbol = BookmarkSymbol.GetSymbol(bookmark.Name);
                                 var bookmarkText = bookmark.Id > 0

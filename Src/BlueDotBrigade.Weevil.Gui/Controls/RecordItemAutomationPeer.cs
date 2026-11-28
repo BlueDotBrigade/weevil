@@ -31,7 +31,7 @@ namespace BlueDotBrigade.Weevil.Gui.Controls
 
 		IRawElementProviderSimple ISelectionItemProvider.SelectionContainer => ProviderFromPeer(this.ItemsControlAutomationPeer);
 
-		private RowList Rows => ((RecordListViewAutomationPeer)this.ItemsControlAutomationPeer).Rows;
+		private RowList? Rows => ((RecordListViewAutomationPeer)this.ItemsControlAutomationPeer).Rows;
 
 		private bool IsSelected => this.Rows?.IsSelected(this.LineNumber) == true;
 
@@ -72,11 +72,11 @@ namespace BlueDotBrigade.Weevil.Gui.Controls
 				throw new ElementNotEnabledException();
 			}
 
-			RowList rows = this.Rows;
+			RowList? rows = this.Rows;
 			var position = rows?.IndexOfLineNumber(this.LineNumber) ?? -1;
 
 			// A filter has hidden the row since the client found it.
-			if (position < 0)
+			if (rows is null || position < 0)
 			{
 				throw new ElementNotAvailableException();
 			}
