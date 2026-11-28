@@ -16,7 +16,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 	{
 		public static readonly FileTypeFilter AllFiles = new FileTypeFilter("All files", new[] { "*" });
 
-		public FileTypeFilter(string name, IReadOnlyList<string> include, IReadOnlyList<string> exclude = null)
+		public FileTypeFilter(string name, IReadOnlyList<string> include, IReadOnlyList<string>? exclude = null)
 		{
 			ArgumentException.ThrowIfNullOrEmpty(name);
 			ArgumentNullException.ThrowIfNull(include);

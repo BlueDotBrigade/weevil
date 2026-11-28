@@ -2,6 +2,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 {
 	using System;
 	using System.Collections.Generic;
+	using System.Diagnostics;
 	using System.IO;
 	using System.IO.Compression;
 	using System.Linq;
@@ -34,7 +35,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		/// <summary>
 		/// Why the place could not be listed, for the analyst: <see langword="null"/> when it was.
 		/// </summary>
-		public string Error { get; }
+		public string? Error { get; }
 	}
 
 	/// <summary>
@@ -55,11 +56,11 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		private readonly HashSet<string> _containerExtensions;
 		private readonly object _sync = new object();
 		private readonly Dictionary<string, string> _innerZipCopies = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-		private string _copyFolder;
+		private string? _copyFolder;
 		private bool _isDisposed;
 
 		/// <param name="containerExtensions">The extensions of the files the browser enters like folders: <c>.zip</c> by default.</param>
-		public ContainerReader(IEnumerable<string> containerExtensions = null)
+		public ContainerReader(IEnumerable<string>? containerExtensions = null)
 		{
 			_containerExtensions = new HashSet<string>(
 				(containerExtensions ?? new[] { ".zip" }).Select(extension => extension.StartsWith('.') ? extension : $".{extension}"),
@@ -173,7 +174,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		/// Returns where a file called <paramref name="name"/>, such as a file in a zip, goes in <paramref name="folder"/>,
 		/// or <see langword="null"/> when the name would leave the folder, such as <c>C:other.log</c> or <c>..</c>: ZipFile.ExtractToDirectory refuses those too.
 		/// </summary>
-		public static string GetPathInFolder(string folder, string name)
+		public static string? GetPathInFolder(string folder, string? name)
 		{
 			ArgumentNullException.ThrowIfNull(folder);
 
@@ -191,7 +192,8 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		/// <summary>
 		/// The file called <paramref name="name"/> in the same folder or zip folder as <paramref name="file"/>.
 		/// </summary>
-		public static Location GetSibling(Location file, string name) => file.GetParent().Combine(name, entersContainer: false);
+		public static Location GetSibling(Location file, string name) =>
+			(file.GetParent() ?? throw new ArgumentException("This PC is not in a folder.", nameof(file))).Combine(name, entersContainer: false);
 
 		/// <summary>
 		/// Opens a file for reading, on disk or in a zip. The caller disposes the stream.
@@ -202,6 +204,11 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		public Stream OpenRead(Location file)
 		{
 			ArgumentNullException.ThrowIfNull(file);
+
+			if (file.IsComputer)
+			{
+				throw new ArgumentException("This PC is not a file.", nameof(file));
+			}
 
 			if (!file.IsInArchive)
 			{
@@ -227,7 +234,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		{
 			ArgumentNullException.ThrowIfNull(file);
 
-			if (!file.IsInArchive)
+			if (!file.IsInArchive || file.IsComputer)
 			{
 				throw new ArgumentException("Only a file in a zip is copied out.", nameof(file));
 			}
@@ -256,6 +263,11 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		public string Extract(Location file, IEnumerable<string> companionSuffixes, string destinationFolder, CancellationToken cancellationToken = default)
 		{
 			ArgumentNullException.ThrowIfNull(file);
+
+			if (file.IsComputer)
+			{
+				throw new ArgumentException("This PC is not a file.", nameof(file));
+			}
 
 			if (!file.IsInArchive)
 			{
@@ -345,7 +357,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 			{
 				var root = drive.RootDirectory.FullName;
 				var letter = root.TrimEnd('\\', '/');
-				string label = null;
+				string? label = null;
 
 				try
 				{
@@ -467,12 +479,16 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		/// </summary>
 		private ZipArchive OpenArchive(Location location, int level)
 		{
+			Debug.Assert(!location.IsComputer, "This PC is not in a zip.");
+
 			var path = level == 0 ? location.FileSystemPath : GetInnerZipCopy(location, level);
 			return new ZipArchive(OpenFile(path), ZipArchiveMode.Read, leaveOpen: false);
 		}
 
 		private string GetInnerZipCopy(Location location, int level)
 		{
+			Debug.Assert(!location.IsComputer, "This PC is not in a zip.");
+
 			// The zip on disk's time is part of the key, so a zip replaced while the browser is open is read again.
 			var key = $"{location.FileSystemPath}|{File.GetLastWriteTimeUtc(location.FileSystemPath).Ticks}|{string.Join("|", location.ArchivePath.Take(level))}";
 
@@ -581,7 +597,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		/// <remarks>
 		/// Ignores case and accepts either slash, unlike <see cref="ZipArchive.GetEntry"/>, since zips made on Windows use both.
 		/// </remarks>
-		private static ZipArchiveEntry FindEntry(ZipArchive archive, string entryPath)
+		private static ZipArchiveEntry? FindEntry(ZipArchive archive, string entryPath)
 		{
 			return archive.Entries.FirstOrDefault(entry =>
 				!entry.FullName.EndsWith('/') && !entry.FullName.EndsWith('\\') &&
