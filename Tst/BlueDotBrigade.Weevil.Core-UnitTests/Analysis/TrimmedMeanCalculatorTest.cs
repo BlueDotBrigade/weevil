@@ -23,7 +23,7 @@ namespace BlueDotBrigade.Weevil.Math
 			// With 10% trim on 10 values: trimCount = 1
 			// Trimmed values should be [2, 3, 4, 5, 6, 7, 8, 9]
 			// Mean of these 8 values = 44/8 = 5.5
-			result.Value.Should().BeApproximately(5.5, 0.001);
+			result.Should().BeApproximately(5.5, 0.001);
 		}
 
 		[TestMethod]
@@ -82,7 +82,7 @@ namespace BlueDotBrigade.Weevil.Math
 			// Sorted: [1, 3, 5, 7, 9]
 			// After trimming 1 from each end: [3, 5, 7]
 			// Mean = 15/3 = 5.0
-			result.Value.Should().BeApproximately(5.0, 0.001);
+			result.Should().BeApproximately(5.0, 0.001);
 		}
 	}
 }

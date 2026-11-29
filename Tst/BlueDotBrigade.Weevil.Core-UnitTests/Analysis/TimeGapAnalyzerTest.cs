@@ -12,7 +12,7 @@
 	[TestClass]
 	public class TimeGapAnalyzerTest
 	{
-		private RecordList _records;
+		private RecordList _records = RecordList.Empty;
 
 		private IUserDialog GetUserDialog(int msBeforeFlaggedRaised)
 		{

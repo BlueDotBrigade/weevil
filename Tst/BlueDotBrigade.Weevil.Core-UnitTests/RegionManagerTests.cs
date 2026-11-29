@@ -12,13 +12,7 @@ namespace BlueDotBrigade.Weevil.Core.UnitTests
 	[TestClass]
 	public class RegionManagerTests
 	{
-		private RegionManager _regionManager;
-
-		[TestInitialize]
-		public void Setup()
-		{
-			_regionManager = new RegionManager();
-		}
+		private readonly RegionManager _regionManager = new RegionManager();
 
 		[TestMethod]
 		public void MarkEnd_AfterStart_RegionCreated()

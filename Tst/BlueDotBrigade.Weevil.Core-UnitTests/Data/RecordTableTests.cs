@@ -206,7 +206,7 @@ namespace BlueDotBrigade.Weevil.Data
 			var saved = new TableOfSeveralBlocks("ab", (2 * RecordTable.BlockSize) + 10);
 			var next = new TableOfSeveralBlocks("cd", 10);
 			var replaced = new System.Collections.Generic.Dictionary<ContentChunk, ContentChunk>();
-			ContentChunk Replace(ContentChunk chunk) => replaced.TryGetValue(chunk, out ContentChunk r) ? r : replaced[chunk] = replaceChunk(chunk);
+			ContentChunk Replace(ContentChunk chunk) => replaced.TryGetValue(chunk, out ContentChunk? r) ? r : replaced[chunk] = replaceChunk(chunk);
 
 			RecordTable appended = saved.Table.Append(count, next.Table, Replace);
 

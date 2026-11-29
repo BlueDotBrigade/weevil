@@ -19,7 +19,7 @@ namespace BlueDotBrigade.Weevil.Math
 
 			// Assert
 			result.Should().NotBeNull();
-			result.Value.Should().BeApproximately(1.0, 0.001);
+			result.Should().BeApproximately(1.0, 0.001);
 		}
 
 		[TestMethod]
@@ -47,7 +47,7 @@ namespace BlueDotBrigade.Weevil.Math
 			var result = calculator.Calculate(values);
 
 			// Assert
-			result.Value.Should().BeApproximately(42.5, 0.001);
+			result.Should().BeApproximately(42.5, 0.001);
 		}
 	}
 }

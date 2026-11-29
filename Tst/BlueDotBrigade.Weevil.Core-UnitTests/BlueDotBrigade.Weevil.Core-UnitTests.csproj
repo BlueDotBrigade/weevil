@@ -2,6 +2,7 @@
 	<PropertyGroup>
 		<TargetFramework>$(WeevilTargetFramework)</TargetFramework>
 		<OutputType>Library</OutputType>
+		<Nullable>enable</Nullable>
 		<RootNamespace>BlueDotBrigade.Weevil</RootNamespace>
 		<Platforms>x64</Platforms>
 		<Deterministic>true</Deterministic>

@@ -26,7 +26,7 @@ namespace BlueDotBrigade.Weevil.IO
 			source.Position = 0;
 			using var reader = new StreamReader(source, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, bufferSize: 1024, leaveOpen: true);
 
-			string line;
+			string? line;
 			while ((line = reader.ReadLine()) != null)
 			{
 				lines.Add(line);
@@ -35,7 +35,7 @@ namespace BlueDotBrigade.Weevil.IO
 			return lines;
 		}
 
-		private static string ReadLineAt(Stream source, long byteOffset, Encoding encoding)
+		private static string? ReadLineAt(Stream source, long byteOffset, Encoding encoding)
 		{
 			source.Position = byteOffset;
 			using var reader = new StreamReader(source, encoding, detectEncodingFromByteOrderMarks: false, bufferSize: 1024, leaveOpen: true);

@@ -24,11 +24,11 @@ namespace BlueDotBrigade.Weevil.IO
 			});
 
 			file.Position = 0;
-			IndexSection.TryRead(file, IndexSectionKind.Rows, out IndexSection.Reader section).Should().BeTrue();
+			IndexSection.TryRead(file, IndexSectionKind.Rows, out IndexSection.Reader? section).Should().BeTrue();
 
 			using (section)
 			{
-				section.Remaining.Should().Be(SectionLength);
+				section!.Remaining.Should().Be(SectionLength);
 				var buffer = new byte[1024 * 1024];
 
 				while (section.Binary.Read(buffer, 0, buffer.Length) > 0)

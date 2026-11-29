@@ -25,9 +25,9 @@ namespace BlueDotBrigade.Weevil.Analysis.Timeline
 				canUpdateMetadata: true);
 		}
 
-		private static RecordList BuildRecords(params (string Timestamp, int Value)[] entries)
+		private static RecordList BuildRecords(params (string? Timestamp, int Value)[] entries)
 		{
-			var records = new (int LineNumber, string Timestamp, string Content)[entries.Length];
+			var records = new (int LineNumber, string? Timestamp, string Content)[entries.Length];
 
 			for (var i = 0; i < entries.Length; i++)
 			{

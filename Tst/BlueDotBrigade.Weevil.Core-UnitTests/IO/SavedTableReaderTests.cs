@@ -38,21 +38,21 @@ namespace BlueDotBrigade.Weevil.IO
 			using var log = new System.IO.FileStream(_logPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
 			var repository = new SerializedRecordRepository(log, new ChangingParser(), MultilineRecordParser.MaximumLinesToSearch, storageMode);
 			var parsed = (TableRecordList)repository.Get(Range.All, int.MaxValue);
-			LogFileSource parsedSource = repository.Source;
+			LogFileSource parsedSource = repository.Source ?? throw new InvalidOperationException("The repository kept no source.");
 			var parse = new SavedParse("Plugin", Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), storageMode, parsedSource.StartOffset, parsedSource.EndOffset, parsedSource.GetChecksums().ToArray());
 
 			using var saved = new MemoryStream();
 			IndexFile.Write(saved, LineIndex.Build(log), parse, parsed.WholeTable);
 			saved.Position = 0;
-			IndexFile.TryRead(saved, log.Length, out LineIndex read, out IndexFile file).Should().BeTrue();
-			saved.Position = file.TableOffset;
+			IndexFile.TryRead(saved, log.Length, out LineIndex? read, out IndexFile? file).Should().BeTrue();
+			saved.Position = file!.TableOffset;
 
-			SavedTableReader.TryRead(saved, log, _logPath, file.Parse, read.Encoding.ToEncoding(), storageMode, displayPath: null, out RecordTable table, out LogFileSource source).Should().BeTrue();
+			SavedTableReader.TryRead(saved, log, _logPath, file.Parse!, read!.Encoding.ToEncoding(), storageMode, displayPath: null, out RecordTable? table, out LogFileSource? source).Should().BeTrue();
 
-			var reopened = new TableRecordList(table);
+			var reopened = new TableRecordList(table!);
 			Describe(reopened).Should().Equal(Describe(parsed));
 			Describe(reopened).Should().Contain(row => row.Contains("CHANGE 7"), "the parser's text is kept");
-			source.GetChecksums().ToArray().Should().Equal(parsedSource.GetChecksums().ToArray(), "a reopen keeps the file's checksums in either mode (#1255)");
+			source!.GetChecksums().ToArray().Should().Equal(parsedSource.GetChecksums().ToArray(), "a reopen keeps the file's checksums in either mode (#1255)");
 		}
 
 		private static string[] Describe(RecordList records)

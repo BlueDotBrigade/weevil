@@ -5,6 +5,7 @@ namespace BlueDotBrigade.Weevil.Data
 	using System.IO;
 	using System.Linq;
 	using System.Text;
+	using LogFileSource = BlueDotBrigade.Weevil.IO.LogFileSource;
 	using StorageMode = BlueDotBrigade.Weevil.IO.StorageMode;
 
 	[TestClass]
@@ -137,25 +138,25 @@ namespace BlueDotBrigade.Weevil.Data
 				var logPath = Path.Combine(folder, "Log.txt");
 				File.WriteAllText(logPath, string.Concat(Enumerable.Range(1, 20_000).Select(i => $"Line {i}\r\n")), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
 
-				SerializedRecordRepository inRam = Parse(logPath, StorageMode.Ram);
-				SerializedRecordRepository onDisk = Parse(logPath, StorageMode.Disk);
+				LogFileSource inRam = Parse(logPath, StorageMode.Ram);
+				LogFileSource onDisk = Parse(logPath, StorageMode.Disk);
 
-				inRam.Source.GetChecksums().Length.Should().BeGreaterThan(1, "the log spans several blocks");
-				inRam.Source.GetChecksums().ToArray().Should().Equal(onDisk.Source.GetChecksums().ToArray());
-				inRam.Source.EndOffset.Should().Be(onDisk.Source.EndOffset);
+				inRam.GetChecksums().Length.Should().BeGreaterThan(1, "the log spans several blocks");
+				inRam.GetChecksums().ToArray().Should().Equal(onDisk.GetChecksums().ToArray());
+				inRam.EndOffset.Should().Be(onDisk.EndOffset);
 			}
 			finally
 			{
 				Directory.Delete(folder, recursive: true);
 			}
 
-			static SerializedRecordRepository Parse(string logPath, StorageMode storageMode)
+			static LogFileSource Parse(string logPath, StorageMode storageMode)
 			{
 				using var log = new FileStream(logPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
 				var repository = new SerializedRecordRepository(log, new DefaultRecordParser(), MultilineRecordParser.MaximumLinesToSearch, storageMode);
 				_ = repository.Get(Range.All, int.MaxValue);
 
-				return repository;
+				return repository.Source ?? throw new InvalidOperationException($"The repository kept no source in {storageMode} mode.");
 			}
 		}
 
@@ -170,10 +171,10 @@ namespace BlueDotBrigade.Weevil.Data
 				var isChanged = content.StartsWith("change", StringComparison.Ordinal);
 
 				record = content.StartsWith(' ')
-					? null
+					? Record.Dummy
 					: new Record(line, Record.CreationTimeUnknown, SeverityType.Information, isChanged ? content.ToUpperInvariant() : content, isMultiLine: false, wasGeneratedByUi: isChanged);
 
-				return record != null;
+				return Record.IsGenuine(record);
 			}
 		}
 	}

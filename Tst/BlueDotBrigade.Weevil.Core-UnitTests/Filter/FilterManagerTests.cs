@@ -22,13 +22,13 @@ namespace BlueDotBrigade.Weevil.Filter
 			// whether it had been aborted, so the results still shown lost their elapsed times.
 			RecordList records = CreateRecordsOneSecondApart(100);
 			var abortsWhenARecordIsKept = false;
-			FilterManager filter = null;
+			FilterManager? filter = null;
 			IMetricCollector collector = Substitute.For<IMetricCollector>();
 			collector.When(c => c.Count(Arg.Any<IRecord>())).Do(_ =>
 			{
 				if (abortsWhenARecordIsKept)
 				{
-					filter.Abort();
+					filter?.Abort();
 				}
 			});
 			filter = CreateFilterManager(records, collector);
@@ -133,7 +133,7 @@ namespace BlueDotBrigade.Weevil.Filter
 		{
 			RecordList records = CreateRecordsOneSecondApart(10);
 			FilterManager filter = CreateFilterManager(records, new CountingCollector());
-			Exception refused = null;
+			Exception? refused = null;
 			filter.ResultsChanged += (_, _) =>
 			{
 				try
@@ -262,7 +262,7 @@ namespace BlueDotBrigade.Weevil.Filter
 			}
 		}
 
-		private static FilterManager CreateFilterManager(RecordList records, IMetricCollector collector, Action<string> onExpand = null)
+		private static FilterManager CreateFilterManager(RecordList records, IMetricCollector collector, Action<string>? onExpand = null)
 		{
 			IFilterAliasExpander aliasExpander = Substitute.For<IFilterAliasExpander>();
 			aliasExpander.Expand(Arg.Any<string>()).Returns(x =>
@@ -298,7 +298,7 @@ namespace BlueDotBrigade.Weevil.Filter
 
 			private int _count;
 
-			public Action OnCount { get; set; }
+			public Action? OnCount { get; set; }
 
 			public void Count(IRecord record)
 			{
