@@ -84,7 +84,7 @@ namespace BlueDotBrigade.Weevil.Common.Analysis
 			InsightReport report = new InsightReportGenerator().Create(new Version(3, 0, 1), engine, ImmutableArray<IInsight>.Empty, from: null, to: null);
 
 			report.Metrics.Select(metric => (metric.Name, metric.Value))
-				.Should().Equal(("Counter", 0), ("FirstOccurredAt", (object)null));
+				.Should().Equal(("Counter", 0), ("FirstOccurredAt", (object?)null));
 		}
 
 		private static InsightReport Create(ImmutableArray<IInsight> insights)

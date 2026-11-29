@@ -9,7 +9,7 @@
 	{
 		public class Dog
 		{
-			public string Name { get; set; }
+			public string? Name { get; set; }
 			public int Age { get; set; }
 		}
 
@@ -53,7 +53,7 @@
 		public void LoadFromXml_SerializedList_ObjectGraphReturned()
 		{
 			Stream inputData = new Daten().AsStream();
-			Mammal metadata = TypeFactory.LoadFromXml<TypeFactoryTest.Mammal>(inputData);
+			Mammal? metadata = TypeFactory.LoadFromXml<TypeFactoryTest.Mammal>(inputData);
 
 			metadata.Should().NotBeNull();
 		}
