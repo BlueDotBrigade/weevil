@@ -17,7 +17,7 @@
 	/// </remarks>
 	internal sealed class Token : IDisposable
 	{
-		private MainWindowViewModel _mainViewModel;
+		private MainWindowViewModel? _mainViewModel;
 
 		public Token()
 		{
@@ -84,6 +84,11 @@
 		public StatusBarViewModel StatusBar => _mainViewModel == null
 			? throw new UninitializedValueException("Gherkin scenario is missing an initialization step.")
 			: _mainViewModel.StatusBarViewModel;
+
+		/// <summary>
+		/// The grid's rows, which exist once the scenario has opened a log.
+		/// </summary>
+		public RowList Rows => this.Filter.Rows ?? throw new UninitializedValueException("Gherkin scenario has not opened a log.");
 
 		#endregion
 	}

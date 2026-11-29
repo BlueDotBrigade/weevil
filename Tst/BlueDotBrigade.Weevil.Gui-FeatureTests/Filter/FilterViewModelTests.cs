@@ -197,8 +197,8 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 				await viewModel.BackgroundTask;
 			}
 
-			viewModel.Rows.GetRow(viewModel.ActiveRecordIndex).LineNumber.Should().Be(233, "the only record that mentions the Holonet is on line 233");
-			dialog.DidNotReceiveWithAnyArgs().ShowMessage(default, default);
+			viewModel.Rows!.GetRow(viewModel.ActiveRecordIndex).LineNumber.Should().Be(233, "the only record that mentions the Holonet is on line 233");
+			dialog.DidNotReceive().ShowMessage(Arg.Any<string>(), Arg.Any<string>());
 			wereMenusEnabledWhenScrolling.Should().BeTrue("the view goes to the record found once the records and menus are back");
 			viewModel.IsMenuEnabled.Should().BeTrue("the menus are enabled again once the search finishes");
 		}
@@ -216,7 +216,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 
 			System.IO.File.Delete(logPath);
 
-			viewModel.Rows.GetRow(0).ReadContent().Should().Be(RowViewModel.UnreadableLogPlaceholder);
+			viewModel.Rows!.GetRow(0).ReadContent().Should().Be(RowViewModel.UnreadableLogPlaceholder);
 			viewModel.Rows.GetRow(1).ReadContent().Should().Be(RowViewModel.UnreadableLogPlaceholder);
 			uiDispatcher.RunQueued();
 
@@ -234,7 +234,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			var logPath = CopyLog("Truncated.log");
 			await OpenOnDiskAsync(viewModel, logPath);
 			uiDispatcher.RunQueued();
-			var recordCount = viewModel.Rows.Count;
+			var recordCount = viewModel.Rows!.Count;
 			RowViewModel lastRow = viewModel.Rows.GetRow(recordCount - 1);
 
 			var bytes = System.IO.File.ReadAllBytes(logPath);
@@ -257,7 +257,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 
 			viewModel.Rows.Count.Should().BeInRange(1, recordCount - 1, "Ctrl+F5 reloaded the log, with about half of its records");
 			dialog.Received(1).ShowMessage(Arg.Is<string>(message => message.Contains("Ctrl+F5")), "Log Changed");
-			dialog.ReceivedWithAnyArgs(1).ShowMessage(default, default);
+			dialog.Received(1).ShowMessage(Arg.Any<string>(), Arg.Any<string>());
 		}
 
 		[TestMethod]
@@ -268,7 +268,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			using var uiDispatcher = new PausableUiDispatcher();
 			FilterViewModel viewModel = Track(new FilterViewModel(uiDispatcher, Substitute.For<IBulletinMediator>(), Substitute.For<IDialogBoxService>()));
 			await OpenOnDiskAsync(viewModel, CopyLog("Refresh.log"));
-			var totalCount = viewModel.VisibleItems.Count;
+			var totalCount = viewModel.VisibleItems!.Count;
 
 			// The history changes only once the filter has run; the filter box changes at once.
 			viewModel.FilterManually(new object[] { IncludeFilter, string.Empty });
@@ -337,7 +337,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			WaitUntil(() => viewModel.IsMenuEnabled && dialog.ReceivedCalls().Any(call => call.GetMethodInfo().Name == nameof(IDialogBoxService.ShowMessage)));
 
 			dialog.Received(1).ShowMessage(Arg.Is<string>(message => message.Contains("can't read the log")), "Error");
-			dialog.ReceivedWithAnyArgs(1).ShowMessage(default, default);
+			dialog.Received(1).ShowMessage(Arg.Any<string>(), Arg.Any<string>());
 		}
 
 		[TestMethod]
@@ -366,7 +366,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			await viewModel.BackgroundTask;
 			System.IO.File.Delete(logPath);
 
-			graphed.Count.Should().Be(viewModel.Rows.Count, "every record was selected");
+			graphed.Count.Should().Be(viewModel.Rows!.Count, "every record was selected");
 			graphed[0].Content.Should().NotBeNullOrEmpty("the graph reads its own copy, not the log");
 		}
 
@@ -387,7 +387,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			// Until the insights are ready, they still read the log on disk.
 			WaitUntil(() => viewModel.IsMenuEnabled && viewModel.AreInsightsReady);
 
-			dialog.Received(1).TryShowOpenAs(droppedLog, Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice>());
+			dialog.Received(1).TryShowOpenAs(droppedLog, Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice?>());
 			bulletinMediator.Received(1).Post(Arg.Is<SourceFileOpenedBulletin>(bulletin => bulletin.StorageMode == StorageMode.Disk));
 		}
 
@@ -450,7 +450,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			// The substitute answers false: the user cancelled.
 			viewModel.OpenLogCommand.Execute(null);
 
-			dialog.Received(1).TryShowOpenAs(Arg.Any<string>(), Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice>());
+			dialog.Received(1).TryShowOpenAs(Arg.Any<string>(), Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice?>());
 			bulletinMediator.DidNotReceive().Post(Arg.Any<SourceFileOpenedBulletin>());
 			viewModel.CanOpenLogFile.Should().BeTrue();
 		}
@@ -467,7 +467,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			viewModel.OpenLogCommand.Execute(null);
 			WaitUntil(() => viewModel.CanOpenLogFile);
 
-			dialog.Received(1).TryShowOpenAs(_folder, Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice>());
+			dialog.Received(1).TryShowOpenAs(_folder, Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice?>());
 		}
 
 		[TestMethod]
@@ -487,7 +487,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 				zipped.ViewModel.OpenLogCommand.Execute(null);
 				WaitUntil(() => zipped.ViewModel.CanOpenLogFile);
 
-				zipped.DialogBox.Received(1).TryShowOpenAs(zipPath, Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice>());
+				zipped.DialogBox.Received(1).TryShowOpenAs(zipPath, Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice?>());
 			}
 			finally
 			{
@@ -505,7 +505,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 
 			viewModel.OpenLogCommand.Execute(null);
 
-			dialog.Received(1).TryShowOpenAs(null, Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice>());
+			dialog.Received(1).TryShowOpenAs(null, Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice?>());
 		}
 
 		[TestMethod]
@@ -551,7 +551,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			// The substitute answers false: the user cancelled.
 			await viewModel.ShowOpenAsAsync(CopyLog("Other.log"));
 
-			dialog.Received(1).TryShowOpenAs(Arg.Any<string>(), Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice>());
+			dialog.Received(1).TryShowOpenAs(Arg.Any<string>(), Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice?>());
 			bulletinMediator.DidNotReceive().Post(Arg.Any<SourceFileOpenedBulletin>());
 			viewModel.IsLogFileOpen.Should().BeTrue("the log that was open stays open");
 		}
@@ -606,7 +606,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			// Open As checks before it extracts a log from a zip, or closes: the log open here may be opened again.
 			IDialogBoxService dialogBox = Substitute.For<IDialogBoxService>();
 			Action<string> checkBeforeOpening = null!;
-			dialogBox.TryShowOpenAs(Arg.Any<string>(), Arg.Do<Action<string>>(check => checkBeforeOpening = check), out Arg.Any<OpenAsChoice>()).Returns(false);
+			dialogBox.TryShowOpenAs(Arg.Any<string>(), Arg.Do<Action<string>>(check => checkBeforeOpening = check), out Arg.Any<OpenAsChoice?>()).Returns(false);
 			FilterViewModel viewModel = Track(new FilterViewModel(this.UiDispatcher, Substitute.For<IBulletinMediator>(), dialogBox));
 			var openLog = CopyLog("A.log");
 			await viewModel.OpenAsync(openLog);
@@ -671,7 +671,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			viewModel.Reload();
 			await viewModel.WhenIdle();
 
-			dialog.Received(1).TryShowOpenAs(Arg.Any<string>(), Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice>());
+			dialog.Received(1).TryShowOpenAs(Arg.Any<string>(), Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice?>());
 			bulletinMediator.Received(1).Post(Arg.Is<SourceFileOpenedBulletin>(bulletin => bulletin.StorageMode == StorageMode.Disk));
 		}
 
@@ -778,7 +778,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			await OpenAsync(viewModel);
 
 			viewModel.VisibleItems.Should().NotBeEmpty();
-			IRecord insightRecord = viewModel.VisibleItems[0];
+			IRecord insightRecord = viewModel.VisibleItems![0];
 
 			Task analysis = viewModel.Analyze(AnalysisType.DetectData);
 
@@ -806,7 +806,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			// A copy without the sidecar, so the filter history is empty until the filter below has run.
 			await viewModel.OpenAsync(CopyLog("Insight.log"));
 			WaitUntil(() => viewModel.IsMenuEnabled);
-			var hiddenLineNumber = viewModel.VisibleItems.First(record => !record.Content.Contains(IncludeFilter)).LineNumber;
+			var hiddenLineNumber = viewModel.VisibleItems!.First(record => !record.Content.Contains(IncludeFilter)).LineNumber;
 
 			viewModel.FilterManually(new object[] { IncludeFilter, string.Empty });
 			await viewModel.WhenIdle();
@@ -820,7 +820,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			viewModel.InclusiveFilter.Should().Be($"{IncludeFilter}||@Flagged");
 			viewModel.VisibleItems.Should().Contain(record => record.LineNumber == hiddenLineNumber, "the filter now shows flagged records");
 			scrolledTo.Should().NotBeNull("Weevil goes to the insight's record");
-			viewModel.Rows.GetRow(scrolledTo!.Value).LineNumber.Should().Be(hiddenLineNumber);
+			viewModel.Rows!.GetRow(scrolledTo!.Value).LineNumber.Should().Be(hiddenLineNumber);
 		}
 
 		[TestMethod]
@@ -833,7 +833,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			FilterViewModel viewModel = Track(new FilterViewModel(this.UiDispatcher, bulletinMediator, dialog));
 			await viewModel.OpenAsync(CopyLog("Excluded.log"));
 			WaitUntil(() => viewModel.IsMenuEnabled);
-			var hiddenLineNumber = viewModel.VisibleItems.First(record => !record.Content.Contains(IncludeFilter)).LineNumber;
+			var hiddenLineNumber = viewModel.VisibleItems!.First(record => !record.Content.Contains(IncludeFilter)).LineNumber;
 			var exclusiveFilter = $"@Line={hiddenLineNumber}";
 
 			viewModel.FilterManually(new object[] { IncludeFilter, exclusiveFilter });
@@ -900,7 +900,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 				await viewModel.OpenAsync(logPath);
 				WaitUntil(() => viewModel.CanOpenLogFile);
 
-				viewModel.Rows.GetRow(0).IsPinned = true;
+				viewModel.Rows!.GetRow(0).IsPinned = true;
 
 				viewModel.Reload();
 				await viewModel.WhenIdle();
@@ -996,7 +996,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			{
 				await viewModel.OpenAsync(logPath);
 				WaitUntil(() => viewModel.CanOpenLogFile);
-				viewModel.Rows.GetRow(0).IsPinned = true;
+				viewModel.Rows!.GetRow(0).IsPinned = true;
 
 				await viewModel.OpenAsync(CopyLog("Other.log"));
 				WaitUntil(() => viewModel.CanOpenLogFile);
@@ -1030,7 +1030,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			{
 				await viewModel.OpenAsync(logPath);
 				WaitUntil(() => viewModel.CanOpenLogFile);
-				viewModel.Rows.GetRow(0).IsPinned = true;
+				viewModel.Rows!.GetRow(0).IsPinned = true;
 
 				viewModel.TryExit().Should().BeFalse("the analyst chose to stay");
 				dialogBox.Received(1).ShowQuestion(Arg.Any<string>(), Arg.Any<string>());
@@ -1082,7 +1082,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			FilterViewModel viewModel = Track(new FilterViewModel(this.UiDispatcher, Substitute.For<IBulletinMediator>(), Substitute.For<IDialogBoxService>()));
 			await viewModel.OpenAsync(CopyLog("A.log"));
 			viewModel.SourceFileRemarks = "Remarks about A";
-			var changedProperties = new List<string>();
+			var changedProperties = new List<string?>();
 			viewModel.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
 
 			await viewModel.OpenAsync(CopyLog("B.log"));
@@ -1165,7 +1165,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			{
 				await zipped.ViewModel.ShowOpenAsAsync(zipPath);
 				WaitUntil(() => zipped.ViewModel.CanOpenLogFile);
-				zipped.ViewModel.Rows.GetRow(0).IsPinned = true;
+				zipped.ViewModel.Rows!.GetRow(0).IsPinned = true;
 
 				// Opening another log saves the open one's sidecar first.
 				await zipped.ViewModel.ShowOpenAsAsync(CopyLog("B.log"));
@@ -1193,7 +1193,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			{
 				await zipped.ViewModel.ShowOpenAsAsync(zipPath);
 				WaitUntil(() => zipped.ViewModel.CanOpenLogFile);
-				zipped.DialogBox.TryShowOpenAs(Arg.Any<string>(), Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice>()).Returns(false);
+				zipped.DialogBox.TryShowOpenAs(Arg.Any<string>(), Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice?>()).Returns(false);
 
 				await zipped.ViewModel.ShowOpenAsAsync(zipPath);
 				zipped.ViewModel.Reload();
@@ -1224,7 +1224,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 				zipped.ViewModel.SaveSelectedAsRawCommand.Execute(null);
 				await zipped.ViewModel.BackgroundTask;
 
-				System.IO.File.Exists(Path.Combine(Path.GetDirectoryName(ExtractedCopy("Logs.zip", "A.log")), "SelectedRecords.log")).Should().BeTrue();
+				System.IO.File.Exists(Path.Join(Path.GetDirectoryName(ExtractedCopy("Logs.zip", "A.log")), "SelectedRecords.log")).Should().BeTrue();
 				System.IO.File.Exists(Path.Combine(_folder, "SelectedRecords.log")).Should().BeFalse("Weevil writes nothing beside the zip");
 			}
 			finally
@@ -1242,7 +1242,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			{
 				await zipped.ViewModel.ShowOpenAsAsync(CreateZip("Logs.zip", "A.log"));
 				WaitUntil(() => zipped.ViewModel.CanOpenLogFile);
-				zipped.ViewModel.Rows.GetRow(0).IsPinned = true;
+				zipped.ViewModel.Rows!.GetRow(0).IsPinned = true;
 
 				await zipped.ViewModel.ShowOpenAsAsync(CreateZip("Others.zip", "A.log"));
 				WaitUntil(() => zipped.ViewModel.CanOpenLogFile);
@@ -1266,7 +1266,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			{
 				await zipped.ViewModel.ShowOpenAsAsync(CreateZip("Logs.zip", "A.log"));
 				var extractedCopy = ExtractedCopy("Logs.zip", "A.log");
-				zipped.DialogBox.TryShowOpenAs(Arg.Any<string>(), Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice>()).Returns(false);
+				zipped.DialogBox.TryShowOpenAs(Arg.Any<string>(), Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice?>()).Returns(false);
 
 				await zipped.ViewModel.ShowOpenAsAsync(CreateZip("Others.zip", "B.log"));
 
@@ -1353,7 +1353,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			// The zip already holds a file by the export's name, as when a folder holding an earlier export was zipped.
 			await zipped.ViewModel.ShowOpenAsAsync(CreateZip("Logs.zip", "A.log", "SelectedRecords.log"));
 			var extractedCopy = ExtractedCopy("Logs.zip", "A.log");
-			var export = Path.Combine(Path.GetDirectoryName(extractedCopy), "SelectedRecords.log");
+			var export = Path.Join(Path.GetDirectoryName(extractedCopy), "SelectedRecords.log");
 			System.IO.File.WriteAllText(export, "Records the analyst saved beside the open log");
 
 			try
@@ -1378,8 +1378,8 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			FilterViewModel viewModel = Track(new FilterViewModel(uiDispatcher, Substitute.For<IBulletinMediator>(), Substitute.For<IDialogBoxService>()));
 			await viewModel.OpenAsync(CopyLog("ClearRecords.log"));
 			WaitUntil(() => viewModel.IsMenuEnabled);
-			var recordCount = viewModel.VisibleItems.Count;
-			viewModel.PressRow(viewModel.Rows.GetRow(10), isRightButton: false, ModifierKeys.None);
+			var recordCount = viewModel.VisibleItems!.Count;
+			viewModel.PressRow(viewModel.Rows!.GetRow(10), isRightButton: false, ModifierKeys.None);
 
 			uiDispatcher.Pause();
 			Task clear = viewModel.ClearRecords(ClearOperation.BeforeSelected);
@@ -1464,7 +1464,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			viewModel.GraphDataCommand.Execute(null);
 
 			dialogBox.Received(1).ShowMessage(Arg.Is<string>(message => message.Contains("100,000")), "Graph");
-			dialogBox.DidNotReceiveWithAnyArgs().ShowGraph(default, default, default);
+			dialogBox.DidNotReceive().ShowGraph(Arg.Any<RecordList>(), Arg.Any<string>(), Arg.Any<string>());
 		}
 
 		private async Task<FilterViewModel> OpenWithMoreRecordsSelectedThanTheClipboardAllows(IDialogBoxService dialogBox)
@@ -1521,7 +1521,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		/// </summary>
 		private static void ChooseInOpenAs(IDialogBoxService dialogBox, OpenAsChoice choice)
 		{
-			dialogBox.TryShowOpenAs(Arg.Any<string>(), Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice>()).Returns(x =>
+			dialogBox.TryShowOpenAs(Arg.Any<string>(), Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice?>()).Returns(x =>
 			{
 				x[2] = choice;
 				return true;
@@ -1537,7 +1537,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		/// </remarks>
 		private void OpenWhatOpenAsShows(IDialogBoxService dialogBox, StorageMode storageMode, string fileInZip = "A.log")
 		{
-			dialogBox.TryShowOpenAs(Arg.Any<string>(), Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice>()).Returns(x =>
+			dialogBox.TryShowOpenAs(Arg.Any<string>(), Arg.Any<Action<string>>(), out Arg.Any<OpenAsChoice?>()).Returns(x =>
 			{
 				var location = (string)x[0];
 				var checkBeforeOpening = (Action<string>)x[1];

@@ -79,18 +79,18 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		[Then($"the grid will show and focus line {X.WholeNumber}")]
 		public void ThenTheGridWillShowAndFocusLine(int lineNumber)
 		{
-			this.Context.FocusRequestedPosition.Should().Be(this.Context.Filter.Rows.IndexOfLineNumber(lineNumber));
+			this.Context.FocusRequestedPosition.Should().Be(this.Context.Rows.IndexOfLineNumber(lineNumber));
 		}
 
 		[Then("the grid will show and focus the last record")]
 		public void ThenTheGridWillShowAndFocusTheLastRecord()
 		{
-			this.Context.FocusRequestedPosition.Should().Be(this.Context.Filter.Rows.Count - 1);
+			this.Context.FocusRequestedPosition.Should().Be(this.Context.Rows.Count - 1);
 		}
 
 		private RowViewModel GetRow(int lineNumber)
 		{
-			RowList rows = this.Context.Filter.Rows;
+			RowList rows = this.Context.Rows;
 
 			return rows.GetRow(rows.IndexOfLineNumber(lineNumber));
 		}

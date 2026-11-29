@@ -250,7 +250,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 
 			public ContextDictionary Context { get; } = new ContextDictionary();
 
-			public async Task SelectAsync(BrowserItem file)
+			public async Task SelectAsync(BrowserItem? file)
 			{
 				await Task.Yield();
 

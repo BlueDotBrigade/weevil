@@ -34,7 +34,7 @@
 			await viewModel.OpenAsync(logPath);
 			await viewModel.WhenIdle();
 
-			viewModel.Rows.GetRow(1).IsPinned = true;
+			viewModel.Rows!.GetRow(1).IsPinned = true;
 			viewModel.FilterManually(new object[] { "@IsPinned", string.Empty });
 			await viewModel.WhenIdle();
 

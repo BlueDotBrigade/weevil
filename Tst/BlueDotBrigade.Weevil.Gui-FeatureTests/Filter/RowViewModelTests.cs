@@ -63,7 +63,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		{
 			var annotations = new AnnotationStore();
 			var row = new RowViewModel(R.WithLineNumber(5), annotations);
-			var changedProperties = new List<string>();
+			var changedProperties = new List<string?>();
 			row.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
 
 			row.Comment = "Retry starts here";
@@ -82,7 +82,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			annotations.Changed += (_, e) => rows.QueueRefresh(e);
 			RowViewModel row = rows.GetRow(4);
 			row.Comment = "Ret";
-			var changedProperties = new List<string>();
+			var changedProperties = new List<string?>();
 			row.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
 
 			dispatcher.RunQueued();
@@ -102,7 +102,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			annotations.Changed += (_, e) => rows.QueueRefresh(e);
 			RowViewModel row = rows.GetRow(4);
 			_ = row.Comment;
-			var changedProperties = new List<string>();
+			var changedProperties = new List<string?>();
 			row.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
 
 			annotations.SetPinned(row.LineNumber, true);
@@ -120,7 +120,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			var rows = new RowList(R.WithLineNumbers(1, 10), annotations, Substitute.For<ISelect>(), dispatcher);
 			annotations.Changed += (_, e) => rows.QueueRefresh(e);
 			RowViewModel row = rows.GetRow(4);
-			var changedProperties = new List<string>();
+			var changedProperties = new List<string?>();
 			row.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
 
 			annotations.SetComment(row.LineNumber, "Pasted comment");

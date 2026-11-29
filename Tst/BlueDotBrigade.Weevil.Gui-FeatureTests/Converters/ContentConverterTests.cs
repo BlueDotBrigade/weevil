@@ -20,7 +20,7 @@
 				.Convert(record, typeof(string), true, CultureInfo.InvariantCulture)
 				?.ToString();
 
-			actualResult.Length.Should().Be(257);
+			actualResult.Should().HaveLength(257);
 		}
 
 		[TestMethod]
