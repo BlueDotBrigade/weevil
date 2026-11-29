@@ -75,6 +75,8 @@ These instructions guide Copilot during pull request reviews. Every review shoul
 - Flag loosened access modifiers (`internal` → `public`) made solely to support test access; tests should use `InternalsVisibleTo` in Debug builds instead.
 - Flag an analyzer rule that `.editorconfig` makes an error being lowered, turned off in `Weevil.ruleset`, or suppressed in code without a reason (#1270, #1272). `Doc/Research/.editorconfig` keeps them warnings on purpose, for the research projects.
 - Flag over-application of design patterns (SOLID, Gang of Four, MVVM) where the added abstraction provides no clear benefit and makes the code unnecessarily complicated.
+- Flag a helper or library that duplicates an API .NET 10 provides, such as a `Guard.ThrowIfNull` in place of `ArgumentNullException.ThrowIfNull`.
+- Flag a run-time null check in an internal or private member that no public interface or override exposes, which nullable reference types already cover; a missing check in a member that one does expose; and a `!` without a reason.
 
 ## Documentation Conventions
 
