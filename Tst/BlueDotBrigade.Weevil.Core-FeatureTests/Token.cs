@@ -11,6 +11,7 @@
 	internal sealed class Token : IDisposable
 	{
 		private IEngine _engine;
+		private Analysis.IInsight? _lastInsight;
 
 		public Token()
 		{
@@ -57,7 +58,14 @@
 
 		public Dictionary<string, object> Configuration { get; set; }
 
-		public Analysis.IInsight LastInsight { get; set; }
+		/// <summary>
+		/// The insight the scenario refreshed last. Reading it before any insight is refreshed fails the scenario.
+		/// </summary>
+		public Analysis.IInsight LastInsight
+		{
+			get => _lastInsight ?? throw new InvalidOperationException("The scenario has not refreshed an insight.");
+			set => _lastInsight = value;
+		}
 
 		public FilterCriteria FilterCriteria => new FilterCriteria(
 			this.IncludeFilter, 

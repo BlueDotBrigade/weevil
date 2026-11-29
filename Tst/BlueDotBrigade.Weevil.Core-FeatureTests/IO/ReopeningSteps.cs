@@ -239,16 +239,16 @@ internal sealed class ReopeningSteps : ReqnrollSteps
 			_messages = messages;
 		}
 
-		public void Write(string message) => Write(LogSeverityType.Debug, message, null);
+		public void Write(string message) => Write(LogSeverityType.Debug, message, Array.Empty<KeyValuePair<string, object>>());
 
 		public void Write(string message, IEnumerable<KeyValuePair<string, object>> metadata) => Write(LogSeverityType.Debug, message, metadata);
 
-		public void Write(LogSeverityType severity, string message) => Write(severity, message, null);
+		public void Write(LogSeverityType severity, string message) => Write(severity, message, Array.Empty<KeyValuePair<string, object>>());
 
 		public void Write(LogSeverityType severity, string message, IEnumerable<KeyValuePair<string, object>> metadata)
 		{
 			_messages.Add(message);
-			_next.Write(severity, message, metadata ?? Array.Empty<KeyValuePair<string, object>>());
+			_next.Write(severity, message, metadata);
 		}
 
 		public void Write(LogSeverityType severity, Exception exception) => _next.Write(severity, exception);
