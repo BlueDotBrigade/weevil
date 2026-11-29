@@ -188,6 +188,17 @@ namespace BlueDotBrigade.Weevil
 		}
 
 		[TestMethod]
+		public void GivenAnOpenLog_WhenRecordStateIsGivenANullRecord_ThenThrowsArgumentNullException()
+		{
+			// Plugin analyzers get the engine's record state, so it checks its arguments at run time (#1278).
+			using IEngine engine = OpenCopy();
+
+			Action getComment = () => engine.RecordState.GetComment(null!);
+
+			getComment.Should().Throw<ArgumentNullException>();
+		}
+
+		[TestMethod]
 		[WorkItem(1108)]
 		public void GivenUnsavedBookmarksRegionsAndRemarks_WhenReloaded_ThenTheyAreKept()
 		{

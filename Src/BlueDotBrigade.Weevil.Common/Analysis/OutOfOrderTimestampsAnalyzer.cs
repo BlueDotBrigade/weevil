@@ -52,6 +52,11 @@
 
 		public Results Analyze(RecordList records, IRecordState state, string outputDirectory, IUserDialog userDialog, bool canUpdateMetadata)
 		{
+			ArgumentNullException.ThrowIfNull(records);
+			ArgumentNullException.ThrowIfNull(state);
+			ArgumentNullException.ThrowIfNull(outputDirectory);
+			ArgumentNullException.ThrowIfNull(userDialog);
+
 			Results results = Results.None;
 
 			if (TryGetTolerance(userDialog, out TimeSpan tolerance))
