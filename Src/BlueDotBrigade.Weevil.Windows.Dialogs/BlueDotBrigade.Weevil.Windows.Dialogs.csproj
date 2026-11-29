@@ -25,7 +25,6 @@
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <!-- No PackageIcon: Weevil's icon is Weevil's, and this library is not (#1333). -->
     <UseWPF>True</UseWPF>
-    <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup Condition="'$(Configuration)' == 'Debug'">
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">

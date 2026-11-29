@@ -1005,6 +1005,19 @@ namespace BlueDotBrigade.Weevil
 		}
 
 		[TestMethod]
+		public void GivenAnOpenLog_WhenSearchingForNullText_ThenTheSearchIsRejected()
+		{
+			// Engine.Navigate is public, so a caller without nullable can pass null: it's rejected, not reported as "not found".
+			using IEngine engine = OpenCopy();
+
+			Action findContent = () => engine.Navigate.NextContent(null!, isCaseSensitive: true);
+			Action findComment = () => engine.Navigate.NextCommentWithText(null!, isCaseSensitive: true);
+
+			findContent.Should().Throw<ArgumentNullException>().WithParameterName("text");
+			findComment.Should().Throw<ArgumentNullException>().WithParameterName("text");
+		}
+
+		[TestMethod]
 		public void GivenAnAnalyzer_WhenItIsAborted_ThenItStops()
 		{
 			// The engine passes Abort's token to the analyzer (#1027).
