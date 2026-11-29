@@ -2,17 +2,17 @@
 
 > Decided by the owner on 2026-11-29 (#1370).
 
-SonarCloud (SonarQube Cloud) analyses every push to `main`. See the [overview](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil), and the workflow in `.github/workflows/sonarcube.yml`.
+SonarCloud (SonarQube Cloud) analyses every push to `main` and `Releases/3.x`, and runs on demand. See the [overview](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil), and the workflow in `.github/workflows/sonarcube.yml`.
 
 ## How It Grades
 
-- **Reliability and security:** the worst single finding sets the grade, however large the code is. One Blocker makes it E, and one Critical makes it D.
+- **Reliability and security:** the worst single finding sets the grade, however large the code is. One Blocker makes it E, one Critical makes it D, and one Minor makes it B.
 - **Maintainability:** a ratio of estimated rework to the size of the code.
-- **The quality gate** judges only code changed since the last version. It fails on any new bug or weakness that isn't minor.
+- **The quality gate** judges only code changed since the last version. Its conditions are set in SonarCloud: see the project's quality gate there.
 
 ## The Goal
 
-- Keep the quality gate green.
+- Make the quality gate green, and keep it green.
 - Allow no Blocker or Critical finding anywhere in the project.
 - Don't chase A grades for the whole project. Most of what's left is false positives, or "fixes" that would be wrong.
 
@@ -38,4 +38,4 @@ Decide case by case where to record it:
 
 ## Regular Expressions
 
-Every regular expression gets a time limit, `RegularExpression.MatchTimeout`: 5 seconds per record (#1363). A filter that runs out of time stops and says why, and its results stay as they were.
+Every regular expression gets a time limit (#1363). See [Filtering.md](../Design/Filtering.md) for the limit, and what a filter does when it runs out of time.
