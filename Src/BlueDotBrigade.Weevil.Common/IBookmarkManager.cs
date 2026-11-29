@@ -7,7 +7,7 @@
 	{
 		ImmutableArray<Bookmark> Bookmarks { get; }
 
-		void Create(int id, string bookmarkName, int lineNumber);
+		void Create(int id, string? bookmarkName, int lineNumber);
 
 		bool Rename(int lineNumber, string newName);
 

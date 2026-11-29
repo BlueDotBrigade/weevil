@@ -81,7 +81,7 @@ namespace BlueDotBrigade.Weevil.Core.UnitTests
                 public void Create_NullName_UsesFallbackName()
                 {
                         // Arrange & Act
-                        _bookmarkManager.Create(-1, null!, 10);
+                        _bookmarkManager.Create(-1, null, 10);
 
                         // Assert
                         _bookmarkManager.Bookmarks.Length.Should().Be(1);

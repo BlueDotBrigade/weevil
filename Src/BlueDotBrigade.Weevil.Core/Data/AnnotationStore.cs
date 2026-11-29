@@ -63,7 +63,7 @@ namespace BlueDotBrigade.Weevil.Data
 		}
 
 		/// <inheritdoc />
-		public void SetComment(int lineNumber, string comment, object? source = null)
+		public void SetComment(int lineNumber, string? comment, object? source = null)
 		{
 			bool hasChanged;
 
@@ -79,7 +79,7 @@ namespace BlueDotBrigade.Weevil.Data
 		}
 
 		/// <inheritdoc />
-		public void AppendComment(int lineNumber, string comment, object? source = null)
+		public void AppendComment(int lineNumber, string? comment, object? source = null)
 		{
 			comment ??= string.Empty;
 			bool hasChanged;
@@ -97,7 +97,7 @@ namespace BlueDotBrigade.Weevil.Data
 		}
 
 		/// <inheritdoc />
-		public void SetComment(IEnumerable<int> lineNumbers, string comment, object? source = null)
+		public void SetComment(IEnumerable<int> lineNumbers, string? comment, object? source = null)
 		{
 			comment ??= string.Empty;
 			var hasChanged = false;

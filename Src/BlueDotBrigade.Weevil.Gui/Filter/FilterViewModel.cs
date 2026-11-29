@@ -855,14 +855,9 @@
 
 					IEngineBuilder builder = CreateBuilder(sourceFilePath, part ?? LogPart.Whole)
 						.UsingTelemetry(TelemetrySessionLifecycle.Shared)
-						.UsingContext(context ?? new ContextDictionary());
-
-					if (displayPath is not null)
-					{
-						builder = builder.UsingDisplayPath(displayPath);
-					}
-
-					builder = builder.Replacing(_engine);
+						.UsingContext(context ?? new ContextDictionary())
+						.UsingDisplayPath(displayPath)
+						.Replacing(_engine);
 
 					if (storageMode is { } mode)
 					{

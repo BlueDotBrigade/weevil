@@ -70,7 +70,7 @@
 		}
 
 		/// <inheritdoc />
-		public IEngineBuilder UsingDisplayPath(string displayPath)
+		public IEngineBuilder UsingDisplayPath(string? displayPath)
 		{
 			_coreEngineBuilder.UsingDisplayPath(displayPath);
 			return this;

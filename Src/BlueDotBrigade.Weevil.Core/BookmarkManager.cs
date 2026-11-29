@@ -39,7 +39,7 @@ namespace BlueDotBrigade.Weevil
 			}
 		}
 
-		public void Create(int id, string bookmarkName, int lineNumber)
+		public void Create(int id, string? bookmarkName, int lineNumber)
 		{
 			lock (_writeLock)
 			{

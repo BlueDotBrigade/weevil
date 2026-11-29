@@ -28,9 +28,9 @@ namespace BlueDotBrigade.Weevil.Analysis
 
 			// Act
 			ImmutableArray<IExpression> result = AnalyzerExpressionHelper.ParseAllExpressions(
-				null!,
+				null,
 				aliasExpander,
-				null!);
+				null);
 
 			// Assert
 			result.IsEmpty.Should().BeTrue();
@@ -46,7 +46,7 @@ namespace BlueDotBrigade.Weevil.Analysis
 			ImmutableArray<IExpression> result = AnalyzerExpressionHelper.ParseAllExpressions(
 				string.Empty,
 				aliasExpander,
-				null!);
+				null);
 
 			// Assert
 			result.IsEmpty.Should().BeTrue();
@@ -62,7 +62,7 @@ namespace BlueDotBrigade.Weevil.Analysis
 			ImmutableArray<IExpression> result = AnalyzerExpressionHelper.ParseAllExpressions(
 				"   ",
 				aliasExpander,
-				null!);
+				null);
 
 			// Assert
 			result.IsEmpty.Should().BeTrue();
@@ -77,7 +77,7 @@ namespace BlueDotBrigade.Weevil.Analysis
 			ImmutableArray<IExpression> result = AnalyzerExpressionHelper.ParseAllExpressions(
 				"Value=.*",
 				aliasExpander,
-				null!);
+				null);
 
 			result.IsEmpty.Should().BeTrue();
 		}
