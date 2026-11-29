@@ -12,7 +12,7 @@ Once a source is disposed:
 - its `Token` property and its `Cancel()` method throw `ObjectDisposedException`;
 - its own `IsCancellationRequested` still works.
 
-A token read **before** the source was disposed still works: `IsCancellationRequested`, `ThrowIfCancellationRequested()`, `Register()`, `CreateLinkedTokenSource()`, `Task.Delay` and `SemaphoreSlim.Wait` don't throw. Only its `WaitHandle` throws.
+A token read **before** the source was disposed still works as usual: `IsCancellationRequested`, `ThrowIfCancellationRequested()`, `Register()`, `CreateLinkedTokenSource()`, `Task.Delay` and `SemaphoreSlim.Wait` never throw `ObjectDisposedException`. If the source was cancelled before it was disposed, `ThrowIfCancellationRequested()` still throws `OperationCanceledException`, as it should. Only the token's `WaitHandle` throws `ObjectDisposedException`.
 
 ## Fix
 
