@@ -8,6 +8,7 @@ namespace BlueDotBrigade.Weevil.Filter
 	using System.Threading.Tasks;
 	using BlueDotBrigade.Weevil.Analysis;
 	using BlueDotBrigade.Weevil.Data;
+	using BlueDotBrigade.Weevil.Filter.Expressions;
 	using NSubstitute;
 
 	[TestClass]
@@ -234,6 +235,26 @@ namespace BlueDotBrigade.Weevil.Filter
 			}
 
 			return builder.Build();
+		}
+
+		[TestMethod]
+		[WorkItem(1363)]
+		public void GivenARegularExpressionThatBacktracksWithoutEnd_WhenItFilters_ThenTheFilterStopsAndSaysWhyAndTheResultsStayAsTheyWere()
+		{
+			// A filter stops when its expression takes longer than the time limit on one record, rather than freezing Weevil, or leaving the record out.
+			RecordList records = R.Create()
+				.WithContent("Request completed.")
+				.WithContent(new string('a', 40) + "!")
+				.WithContent("Request failed.")
+				.GetRecords();
+			FilterManager filter = CreateFilterManager(records, Substitute.For<IMetricCollector>());
+			filter.Apply(FilterType.RegularExpression, new FilterCriteria("Request"));
+
+			// ThrowExactly, because Throw also accepts the exception wrapped in an AggregateException, and callers catch this type itself.
+			filter.Invoking(f => f.Apply(FilterType.RegularExpression, new FilterCriteria("^(a+)+$")))
+				.Should().ThrowExactly<InvalidExpressionException>()
+				.WithMessage("*took longer than 5 seconds*");
+			filter.Results.Should().HaveCount(2);
 		}
 
 		private static RecordList CreateRecordsOneSecondApart(int count)

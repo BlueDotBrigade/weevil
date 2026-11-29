@@ -10,6 +10,7 @@
 	using Analysis;
 	using Data;
 	using Filter;
+	using Filter.Expressions;
 	using Navigation;
 	using Reports;
 
@@ -39,35 +40,46 @@
 		[SuppressMessage("Performance", "CA1810:Initialize reference type static fields inline", Justification = "Method required to build complex instance.")]
 		static Engine()
 		{
-			// Constants for Unix-like system paths
-			const string LocalShareDirectory = ".local";
-			const string ShareDirectory = "share";
-			const string WeevilDirectory = "Weevil";
-			
-			// Cross-platform support: LocalAppData is Windows-specific
-			// On Linux/Mac, fall back to user's home directory
-			var localAppData = Environment.GetEnvironmentVariable("LocalAppData");
-			if (string.IsNullOrEmpty(localAppData))
+			var filePath = CreateEmptyLog(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify));
+
+			// Without a lock: every instance of Weevil shows the same empty file.
+			Surrogate = new Engine(new CoreEngine.CoreEngineBuilder(filePath).Build(), logLock: null);
+		}
+
+
+		/// <summary>
+		/// Creates the empty log that <see cref="Surrogate"/> shows, unless it is already there, and returns its path.
+		/// </summary>
+		/// <remarks>
+		/// It goes in Weevil's folder in the user's local application data. On Linux, .NET finds that folder in XDG_DATA_HOME, or else in ~/.local/share; on macOS, in ~/Library/Application Support.
+		/// When that folder can't be used, for example in a container with no home folder, where .NET answers /.local/share, it goes in a new folder in temp, one per run.
+		/// Never in a fixed folder in temp, which on Linux and macOS every user shares: another user could create it first, with their own EmptyFile.log in it (#1360).
+		/// </remarks>
+		/// <param name="localAppData">The user's local application data folder, or empty when .NET found none.</param>
+		internal static string CreateEmptyLog(string localAppData)
+		{
+			if (!string.IsNullOrEmpty(localAppData))
 			{
-				// On Unix-like systems, use XDG_DATA_HOME or ~/.local/share
-				localAppData = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
-				if (string.IsNullOrEmpty(localAppData))
+				try
 				{
-					var home = Environment.GetEnvironmentVariable("HOME");
-					if (!string.IsNullOrEmpty(home))
-					{
-						localAppData = Path.Combine(home, LocalShareDirectory, ShareDirectory);
-					}
-					else
-					{
-						// Final fallback: use temp directory
-						localAppData = Path.GetTempPath();
-					}
+					return CreateEmptyLogIn(Path.Combine(localAppData, "Weevil"));
+				}
+				catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+				{
+					Diagnostics.Log.Default.Write(Diagnostics.LogSeverityType.Warning, exception, $"The empty log can't be created in the user's folder. Folder={localAppData}");
 				}
 			}
-			
-			var directoryPath = Path.Combine(localAppData, WeevilDirectory);
 
+			// A random name, and on Linux and macOS only its owner can use it.
+			var filePath = CreateEmptyLogIn(Directory.CreateTempSubdirectory("Weevil.").FullName);
+
+			Diagnostics.Log.Default.Write(Diagnostics.LogSeverityType.Warning, $"The empty log was created in a new folder in temp. Path={filePath}");
+
+			return filePath;
+		}
+
+		private static string CreateEmptyLogIn(string directoryPath)
+		{
 			Directory.CreateDirectory(directoryPath);
 
 			var filePath = Path.Combine(directoryPath, "EmptyFile.log");
@@ -77,10 +89,13 @@
 				File.WriteAllText(filePath, string.Empty);
 			}
 
-			// Without a lock: every instance of Weevil shows the same empty file.
-			Surrogate = new Engine(new CoreEngine.CoreEngineBuilder(filePath).Build(), logLock: null);
-		}
+			// Opened once here, so one that can't be read, such as one left by an earlier run as root, falls back to temp too.
+			using (File.OpenRead(filePath))
+			{
+			}
 
+			return filePath;
+		}
 
 		public static bool IsRealInstance(IEngine instance)
 		{
@@ -315,6 +330,13 @@
 				DeleteLineIndexIfChanged();
 				// The log changed, so the elapsed times kept for it no longer apply (#1224).
 				Replace(_coreEngine.WithoutRecords(filterType, filterCriteria, comparedElapsedTimes: null));
+				throw;
+			}
+			catch (InvalidExpressionException)
+			{
+				// An expression that took too long on the reloaded log (#1363). The records shown before are already freed (#1126),
+				// so end like a Reload that could not read the log: none shown, rather than those the filter hides, and the filter kept.
+				Replace(_coreEngine.WithoutRecords(filterType, filterCriteria, comparedElapsedTimes));
 				throw;
 			}
 		}
