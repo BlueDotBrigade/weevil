@@ -79,11 +79,13 @@
 
 		private static void FixNamespaceCompatibilityIssues(IFile file, string filePath)
 		{
+#pragma warning disable S5332 // XML namespace names, not web addresses: changing them would break existing sidecars (#1364).
 			const string NewSchemaName = @"http://schemas.datacontract.org/2004/07/BlueDotBrigade.Weevil.Configuration.Sidecar.v1";
 
 			var xmlContent = file.ReadAllText(filePath);
 			xmlContent = xmlContent.Replace("http://schemas.datacontract.org/2004/07/BlueDotBrigade.Weevil.Data.Document", NewSchemaName);
 			xmlContent = xmlContent.Replace("http://schemas.datacontract.org/2004/07/BlueDotBrigade.Weevil.Document", NewSchemaName);
+#pragma warning restore S5332
 
 			file.WriteAllText(filePath, xmlContent);
 		}
