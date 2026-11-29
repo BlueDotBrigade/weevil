@@ -188,6 +188,26 @@ namespace BlueDotBrigade.Weevil
 		}
 
 		[TestMethod]
+		[WorkItem(1363)]
+		public void GivenALogThatGrewALineTheFilterTakesTooLongOn_WhenReloaded_ThenNoRecordIsShownAndTheFilterIsKept()
+		{
+			// Reload showed every record, including those the filter hides, when its expression ran out of time on the reloaded log.
+			const string Expression = "^(a+)+$|Kept";
+			var logPath = Path.Combine(_folder, "Grows.log");
+			File.WriteAllLines(logPath, new[] { "Kept 1", "Hidden 2" });
+			using IEngine engine = Engine.UsingPath(logPath).Open();
+			engine.Filter.Apply(FilterType.RegularExpression, new FilterCriteria(Expression));
+			File.AppendAllLines(logPath, new[] { new string('a', 40) + "!" });
+
+			engine.Invoking(e => e.Reload())
+				.Should().ThrowExactly<Filter.Expressions.InvalidExpressionException>()
+				.WithMessage("*took longer than 5 seconds*");
+
+			engine.Filter.Results.Should().BeEmpty();
+			engine.Filter.Criteria.Include.Should().Be(Expression);
+		}
+
+		[TestMethod]
 		public void GivenAnOpenLog_WhenRecordStateIsGivenANullRecord_ThenThrowsArgumentNullException()
 		{
 			// Plugin analyzers get the engine's record state, so it checks its arguments at run time (#1278).

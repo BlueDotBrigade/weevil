@@ -10,6 +10,7 @@
 	using Analysis;
 	using Data;
 	using Filter;
+	using Filter.Expressions;
 	using Navigation;
 	using Reports;
 
@@ -304,8 +305,6 @@
 			// Before the filter, which then narrows the selection as any filter does (#1062).
 			_coreEngine.Selector.Restore(selection);
 
-			// An expression that takes too long on the reloaded log (#1363) is not caught: the records shown before are already freed (#1126),
-			// so every record is shown, and the filter stays in its history for the analyst to simplify.
 			try
 			{
 				// Not a filter the user asked for, so not counted as one (#1185).
@@ -317,6 +316,13 @@
 				DeleteLineIndexIfChanged();
 				// The log changed, so the elapsed times kept for it no longer apply (#1224).
 				Replace(_coreEngine.WithoutRecords(filterType, filterCriteria, comparedElapsedTimes: null));
+				throw;
+			}
+			catch (InvalidExpressionException)
+			{
+				// An expression that took too long on the reloaded log (#1363). The records shown before are already freed (#1126),
+				// so end like a Reload that could not read the log: none shown, rather than those the filter hides, and the filter kept.
+				Replace(_coreEngine.WithoutRecords(filterType, filterCriteria, comparedElapsedTimes));
 				throw;
 			}
 		}
