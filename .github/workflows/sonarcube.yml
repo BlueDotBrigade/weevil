@@ -74,7 +74,8 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
-          dotnet sonarscanner begin /k:"BlueDotBrigade_weevil" /o:"bluedotbrigade" /d:sonar.token="$env:SONAR_TOKEN" /d:sonar.qualitygate.wait=false /d:sonar.cs.vscoveragexml.reportsPaths=coverage.xml
+          # Doc/ holds notes and proofs of concept, except Doc/Notes, which is built and shipped (#1361).
+          dotnet sonarscanner begin /k:"BlueDotBrigade_weevil" /o:"bluedotbrigade" /d:sonar.token="$env:SONAR_TOKEN" /d:sonar.qualitygate.wait=false /d:sonar.cs.vscoveragexml.reportsPaths=coverage.xml /d:sonar.exclusions="Doc/Design/**,Doc/Guides/**,Doc/LessonsLearned/**,Doc/Plans/**,Doc/Research/**"
           if ($LASTEXITCODE -ne 0) { throw "SonarScanner begin failed" }
 
           dotnet restore Weevil.sln -p:Platform=x64
