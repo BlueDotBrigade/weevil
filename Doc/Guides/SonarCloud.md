@@ -22,7 +22,7 @@ Keep **Sonar way comprehensive**. It finds more than the default rule set, at th
 
 ## A Finding That Won't Be Fixed
 
-Record the decision in the code, where reviewers see it, and in a GitHub issue that explains why:
+Record the decision where reviewers see it, and cite a GitHub issue that explains why:
 
 1. **Say it in C#, where C# can.** For example, a call that is deliberately not cancellable passes `CancellationToken.None`, with a one-line reason (#1375):
 
