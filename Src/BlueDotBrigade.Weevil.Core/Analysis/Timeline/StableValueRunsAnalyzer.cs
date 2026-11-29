@@ -55,7 +55,9 @@
 				{
 					matchedKeys.Add(currentState.Key);
 
+#pragma warning disable S4158 // A false positive: StartNewRun fills activeRuns (#1370).
 					if (activeRuns.TryGetValue(currentState.Key, out ValueRun? existingRun))
+#pragma warning restore S4158
 					{
 						if (existingRun.Value == currentState.Value)
 						{
@@ -73,7 +75,9 @@
 					}
 				}
 
+#pragma warning disable S2583 // A false positive: StartNewRun fills activeRuns (#1370).
 				if (activeRuns.Count > 0)
+#pragma warning restore S2583
 				{
 					var keysToFinalize = activeRuns.Keys
 						.Where(key => !matchedKeys.Contains(key))
@@ -89,7 +93,9 @@
 				}
 			}
 
+#pragma warning disable S4158 // A false positive: StartNewRun fills activeRuns (#1370).
 			foreach (KeyValuePair<string, ValueRun> activeRun in activeRuns.ToArray())
+#pragma warning restore S4158
 			{
 				FinalizeRun(activeRun.Key, activeRun.Value);
 			}

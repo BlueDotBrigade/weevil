@@ -22,17 +22,24 @@ Keep **Sonar way comprehensive**. It finds more than the default rule set, at th
 
 ## A Finding That Won't Be Fixed
 
-Decide case by case where to record it:
+Record the decision in the code, where reviewers see it, and in a GitHub issue that explains why:
 
-- **A decision about the code:** suppress it in the code, with the reason, so reviewers see it. For example, for a cleanup that must not be cancelled:
+1. **Say it in C#, where C# can.** For example, a call that is deliberately not cancellable passes `CancellationToken.None`, with a one-line reason (#1375):
 
-  ```csharp
-  #pragma warning disable S8949 // Deleting the extracted log must finish, so it takes no cancellation token.
-  await Task.Run(extracted.Delete);
-  #pragma warning restore S8949
-  ```
+   ```csharp
+   // Not cancellable: a cleanup must run (#1375).
+   await Task.Run(extracted.Delete, CancellationToken.None);
+   ```
 
-- **A mistake by the analyser:** mark it **False positive** in SonarCloud, with a comment that says why. For example, XML namespace names flagged as insecure `http` addresses (#1364).
+2. **Otherwise, suppress it with a pragma** around the line SonarCloud reports, with a short comment that cites the issue:
+
+   ```csharp
+   #pragma warning disable S4158 // A false positive: StartNewRun fills activeRuns (#1370).
+   if (activeRuns.TryGetValue(currentState.Key, out ValueRun? existingRun))
+   #pragma warning restore S4158
+   ```
+
+3. **In a file that isn't C#,** such as a script, mark the finding **False positive** in SonarCloud, with a comment that cites the issue.
 
 ## Regular Expressions
 
