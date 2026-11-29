@@ -5,7 +5,7 @@ Supporting documentation for developers. Pick the folder by the question you are
 | Folder | Answers | Contents | Kept up to date? |
 |---|---|---|---|
 | [Design](Design/) | How does Weevil work today? | Architecture and component notes | Yes: update it in the same pull request as the code |
-| [Guides](Guides/) | How should I do X? | Naming, null handling, UI style guide, WPF, testing, requirements syntax | Yes, when the practice changes |
+| [Guides](Guides/) | How should I do X? | Naming, null handling, UI style guide, WPF, testing, requirements syntax, SonarCloud | Yes, when the practice changes |
 | [Research](Research/) | Why was it built this way? | Concepts, benchmarks and prototypes behind a decision | No: a dated record of what was known then |
 | [Plans](Plans/) | What is the plan for issue #N? | Implementation plans written by people and AI agents | Only the status note |
 | [LessonsLearned](LessonsLearned/) | What surprised us? | Short notes on behaviour that was not obvious, one per file | Rarely |

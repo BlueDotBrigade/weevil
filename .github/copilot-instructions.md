@@ -88,6 +88,7 @@ dotnet test Weevil.sln --configuration Debug -p:Platform=x64 --no-build
 
 ## Global Coding Conventions
 
+- **SonarCloud findings:** follow [SonarCloud.md](../Doc/Guides/SonarCloud.md), which sets the goal and says where a finding that won't be fixed is recorded.
 - Follow Microsoft .NET Framework Design Guidelines for naming.
 - Methods use verb or verb-phrase names. Properties use noun or adjective names.
 - Interfaces are prefixed with `I` and describe a capability or contract.
