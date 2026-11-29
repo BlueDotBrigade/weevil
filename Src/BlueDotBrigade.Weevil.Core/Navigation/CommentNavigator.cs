@@ -41,6 +41,8 @@
 
 		public IRecord FindPrevious(string value, bool isCaseSensitive, bool useRegex = false)
 		{
+			ArgumentNullException.ThrowIfNull(value);
+
 			if (useRegex)
 			{
 				RegexOptions regexOptions = isCaseSensitive
@@ -72,6 +74,8 @@
 
 		public IRecord FindNext(string value, bool isCaseSensitive, bool useRegex = false)
 		{
+			ArgumentNullException.ThrowIfNull(value);
+
 			if (useRegex)
 			{
 				RegexOptions regexOptions = isCaseSensitive

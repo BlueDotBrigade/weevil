@@ -54,6 +54,8 @@ namespace BlueDotBrigade.Weevil.Data
 
 		public override ReadOnlySpan<char> ReadContent(int position, ContentBuffer content)
 		{
+			ArgumentNullException.ThrowIfNull(content);
+
 			return _table.ReadContent(GetRecordNumber(position), content);
 		}
 

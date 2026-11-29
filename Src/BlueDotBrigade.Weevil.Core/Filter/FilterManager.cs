@@ -425,6 +425,8 @@
 		/// </param>
 		internal IFilter ApplyInternal(FilterType filterType, IFilterCriteria criteria, ElapsedTimes? previousElapsedTimes = null)
 		{
+			ArgumentNullException.ThrowIfNull(criteria);
+
 			if (Volatile.Read(ref _turnThreadId) == Environment.CurrentManagedThreadId)
 			{
 				throw new InvalidOperationException("A filter cannot be applied while handling the events of the filter being applied, because it would wait for that filter to end.");
