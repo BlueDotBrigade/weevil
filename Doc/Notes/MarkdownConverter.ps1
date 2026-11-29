@@ -129,10 +129,7 @@ foreach ($RelativeMarkdownPath in $MarkdownFiles)
     $Html = $Html.Replace("<!--TITLE-->", $Title)
     $Html = $Html.Replace("<!--BODY-->", $Body)
 
-    Set-Content `
-        -Path $HtmlFile `
-        -Value $Html `
-        -Encoding UTF8
+    Set-Content -Path $HtmlFile -Value $Html -Encoding UTF8
 
     Write-Host "Generated:"
     Write-Host $HtmlFile
