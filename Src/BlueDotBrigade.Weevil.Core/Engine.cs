@@ -10,6 +10,7 @@
 	using Analysis;
 	using Data;
 	using Filter;
+	using Filter.Expressions;
 	using Navigation;
 	using Reports;
 
@@ -329,6 +330,13 @@
 				DeleteLineIndexIfChanged();
 				// The log changed, so the elapsed times kept for it no longer apply (#1224).
 				Replace(_coreEngine.WithoutRecords(filterType, filterCriteria, comparedElapsedTimes: null));
+				throw;
+			}
+			catch (InvalidExpressionException)
+			{
+				// An expression that took too long on the reloaded log (#1363). The records shown before are already freed (#1126),
+				// so end like a Reload that could not read the log: none shown, rather than those the filter hides, and the filter kept.
+				Replace(_coreEngine.WithoutRecords(filterType, filterCriteria, comparedElapsedTimes));
 				throw;
 			}
 		}

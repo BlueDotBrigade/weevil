@@ -9,6 +9,7 @@
 	using BlueDotBrigade.Weevil.Data;
 	using BlueDotBrigade.Weevil.Diagnostics;
 	using BlueDotBrigade.Weevil.Filter;
+	using BlueDotBrigade.Weevil.Filter.Expressions;
 	using BlueDotBrigade.Weevil.IO;
 	using BlueDotBrigade.Weevil.Test;
 	using Cocona;
@@ -77,9 +78,10 @@
 					},
 					Program.ReportWarning);
 			}
-			catch (Exception exception) when (exception is LogFileChangedException or LogInUseException or NotSupportedException)
+			catch (Exception exception) when (exception is LogFileChangedException or LogInUseException or NotSupportedException or InvalidExpressionException)
 			{
-				// A log changed while it was read (#1247), one another Weevil has open (#1254), or one Weevil can't open, such as one with too many lines (#1252):
+				// A log changed while it was read (#1247), one another Weevil has open (#1254), one Weevil can't open, such as one with too many lines (#1252),
+				// or an expression that is invalid or took too long to match a record (#1363):
 				// its message, without a stack trace.
 				// Cocona sets the exit code from the command, so it is passed this way.
 				throw new CommandExitedException(exception.Message, 1);

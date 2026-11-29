@@ -14,6 +14,7 @@
 	using Analysis;
 	using Data;
 	using Diagnostics;
+	using Expressions;
 
 	[DebuggerDisplay("Results={Results.Count}, InclusiveFilter={_currentFilter.Criteria.Include}")]
 	internal class FilterManager : IClonableInternally<FilterManager>, IFilter
@@ -244,6 +245,11 @@
 			{
 				// A read of the log failed, in disk mode: throw what the read threw, as every other reader does (#1025).
 				ExceptionDispatchInfo.Throw(readError);
+			}
+			catch (AggregateException exception) when (exception.Flatten().InnerExceptions.FirstOrDefault(inner => inner is InvalidExpressionException) is { } expressionError)
+			{
+				// An expression took too long to match a record (#1363): the filter stops, and says why, rather than leave the record out.
+				ExceptionDispatchInfo.Throw(expressionError);
 			}
 
 			if (cancellationToken.IsCancellationRequested)

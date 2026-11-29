@@ -41,7 +41,7 @@
 		private static readonly string TwentyFourHourDateTimeFormat = "yyyy-MM-dd HH:mm:ss";
 		private static readonly int MaxSeriesCount = 4;
 		private static readonly string DefaultSeries2Suffix = " 2";
-		private static readonly Regex MeridiemRegex = new(@"\b(?:AM|PM)\b|\b(?:A\.?M\.?|P\.?M\.?)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+		private static readonly Regex MeridiemRegex = new(@"\b(?:AM|PM)\b|\b(?:A\.?M\.?|P\.?M\.?)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled, BlueDotBrigade.Weevil.Filter.Expressions.Regular.RegularExpression.MatchTimeout);
 
 		// Y-Axis position options for each series
 		public static readonly string YAxisLeft = "Left";

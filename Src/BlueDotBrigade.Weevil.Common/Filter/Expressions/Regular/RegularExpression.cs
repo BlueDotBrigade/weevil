@@ -12,6 +12,14 @@
 	[DebuggerDisplay("Expression={_expressionValue}")]
 	public class RegularExpression : IExpression
 	{
+		/// <summary>
+		/// How long a regular expression may spend matching one record, or one text, before it is stopped (#1363).
+		/// </summary>
+		/// <remarks>
+		/// A normal match takes microseconds. Only an expression that backtracks without end, such as <c>(a+)+$</c>, reaches it.
+		/// </remarks>
+		public static readonly TimeSpan MatchTimeout = TimeSpan.FromSeconds(5);
+
 		private readonly Regex _expression;
 		private readonly ThreadLocal<Regex> _threadExpression;
 		private readonly string _expressionValue;
@@ -40,7 +48,7 @@
 			try
 			{
 				_expressionValue = expression;
-				_expression = new Regex(expression, RegexOptions.Compiled | options);
+				_expression = new Regex(expression, RegexOptions.Compiled | options, MatchTimeout);
 
 				// A `Regex` reuses one internal runner. When filter threads match at the same time,
 				// all but one would allocate a new runner for every record, so each thread gets its own `Regex`.
@@ -52,7 +60,7 @@
 					CultureInfo.CurrentCulture = culture;
 					try
 					{
-						return new Regex(expression, RegexOptions.Compiled | options);
+						return new Regex(expression, RegexOptions.Compiled | options, MatchTimeout);
 					}
 					finally
 					{
@@ -74,10 +82,18 @@
 			}
 		}
 
+		/// <exception cref="InvalidExpressionException">The expression took longer than <see cref="MatchTimeout"/> to match the record.</exception>
 		public bool IsMatch(IRecord record, ContentBuffer content)
 		{
-			// The factory never returns null; ThreadLocal<T>.Value is annotated as if it could.
-			return (_threadExpression.Value ?? _expression).IsMatch(content.Read(record));
+			try
+			{
+				// The factory never returns null; ThreadLocal<T>.Value is annotated as if it could.
+				return (_threadExpression.Value ?? _expression).IsMatch(content.Read(record));
+			}
+			catch (RegexMatchTimeoutException exception)
+			{
+				throw CreateTimeoutException(exception);
+			}
 		}
 
 		public IDictionary<string, string> GetKeyValuePairs(IRecord record)
@@ -103,9 +119,22 @@
 			return results;
 		}
 
+		/// <exception cref="InvalidExpressionException">The expression took longer than <see cref="MatchTimeout"/> to match <paramref name="value"/>.</exception>
 		public IDictionary<string, string> GetKeyValuePairs(string value)
 		{
-				var results = new Dictionary<string, string>();
+			try
+			{
+				return ReadKeyValuePairs(value);
+			}
+			catch (RegexMatchTimeoutException exception)
+			{
+				throw CreateTimeoutException(exception);
+			}
+		}
+
+		private Dictionary<string, string> ReadKeyValuePairs(string value)
+		{
+			var results = new Dictionary<string, string>();
 
 			MatchCollection matches = _expression.Matches(value);
 			
@@ -140,6 +169,19 @@
 			}
 
 			return results;
+		}
+
+		/// <summary>
+		/// The filter, or the analysis, stops and says why, rather than leaving out the record it couldn't match (#1363).
+		/// </summary>
+		private InvalidExpressionException CreateTimeoutException(RegexMatchTimeoutException exception)
+		{
+			var seconds = (int)MatchTimeout.TotalSeconds;
+
+			return new InvalidExpressionException(
+				_expressionValue,
+				$"The regular expression took longer than {seconds} seconds to match one record, so it was stopped. Simplify it: for example, avoid a repeat inside a repeat, such as (a+)+.",
+				exception);
 		}
 
 		public static string GetFriendlyParameterName(string key)
