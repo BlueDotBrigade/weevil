@@ -709,7 +709,8 @@
 				else
 				{
 					// Only the log is deleted: what an open that failed saved beside it, and what earlier opens kept there, stays (#1253).
-					await Task.Run(extracted.Delete);
+					// Not cancellable: a cleanup must run (#1375).
+					await Task.Run(extracted.Delete, CancellationToken.None);
 				}
 			}
 		}
@@ -734,9 +735,10 @@
 			_openExtractedLog = extracted;
 
 			// The same file opened again from the same zip reuses its copy, which the open log still reads (#1253).
+			// Otherwise its copy is deleted. Not cancellable: a cleanup must run (#1375).
 			return previous == null || (extracted != null && extracted.Contains(previous.LogPath))
 				? Task.CompletedTask
-				: Task.Run(previous.Delete);
+				: Task.Run(previous.Delete, CancellationToken.None);
 		}
 
 		/// <summary>
@@ -1126,6 +1128,7 @@
 			// Creating a background thread for processing.
 			// ... Risk: any events raised by the Weevil library will execute on a background thead,
 			// ... and not the UI thread which is required in order update/change the UI.
+			// Not cancellable: it must start, so that its finally ends the operation (#1375).
 			Task.Run(async () =>
 			{
 				try
@@ -1178,7 +1181,7 @@
 				{
 					_uiDispatcher.Invoke(operation.Dispose);
 				}
-			});
+			}, CancellationToken.None);
 		}
 
 		/// <remarks>
@@ -1202,7 +1205,8 @@
 
 			if (_engine.StorageMode != StorageMode.Disk)
 			{
-				SetClipboardText(ClipboardHelper.FormatRaw(selected, addLineNumberPrefix, formatter));
+				// Not cancellable: a copy in memory is quick, and nothing offers Abort (#1375).
+				SetClipboardText(ClipboardHelper.FormatRaw(selected, addLineNumberPrefix, formatter, CancellationToken.None));
 				return Task.CompletedTask;
 			}
 
@@ -1701,6 +1705,7 @@
 				return Task.CompletedTask;
 			}
 
+			// Not cancellable: it must start, so that its finally ends the operation (#1375).
 			return Task.Run(() =>
 			{
 				var wasCleared = false;
@@ -1749,7 +1754,7 @@
 						}
 					});
 				}
-			});
+			}, CancellationToken.None);
 		}
 
 		public void Filter()
@@ -2477,7 +2482,8 @@
 			if (progressDelay > TimeSpan.Zero)
 			{
 				// Showing the progress bar once the operation has ended does nothing.
-				_ = Task.Delay(progressDelay).ContinueWith(
+				// Not cancellable: with the operation's token, the continuation would run at once on Abort and show the progress bar (#1375).
+				_ = Task.Delay(progressDelay, CancellationToken.None).ContinueWith(
 					_ =>
 					{
 						if (!operation.Ended.IsCompleted)
@@ -2488,6 +2494,7 @@
 					TaskScheduler.Default);
 			}
 
+			// Not cancellable: it must start, so that its finally ends the operation (#1375).
 			this.BackgroundTask = Task.Run(() =>
 			{
 				try
@@ -2525,7 +2532,7 @@
 						}
 					});
 				}
-			});
+			}, CancellationToken.None);
 
 			return this.BackgroundTask;
 		}
