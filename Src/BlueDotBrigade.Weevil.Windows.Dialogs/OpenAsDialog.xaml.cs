@@ -281,7 +281,9 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 						? Path.Combine(copiesFolder, reader.GetCopyKey(file.Location))
 						: Path.Combine(Path.GetTempPath(), "BlueDotBrigade.OpenAs.Extracted", Guid.NewGuid().ToString("N"));
 
-					checkBeforeOpening?.Invoke(file.Location.IsInArchive || file.Location.IsComputer ? Path.Combine(destination, file.Location.Name) : file.Location.FileSystemPath);
+					Debug.Assert(!file.Location.IsComputer, "A file selected in the browser is never This PC.");
+
+					checkBeforeOpening?.Invoke(file.Location.IsInArchive ? Path.Combine(destination, file.Location.Name) : file.Location.FileSystemPath);
 
 					return (reader.Extract(file.Location, companionSuffixes, destination, extraction.Token), destination);
 				});
