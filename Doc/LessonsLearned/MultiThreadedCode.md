@@ -1,12 +1,12 @@
 # Multi-Threaded Code
 
-> Notes from #1358, 2026-11-29. Add a section when another lesson about threads comes up.
+> Notes from #1358, 2026-11-29.
 
 ## A Flag That One Thread Sets and Another Reads
 
 ### The Problem
 
-When one thread changes a field and another thread reads it, the reader may never see the change. The compiler and the CPU are allowed to keep a copy of the field, for example in a register, because code running on one thread couldn't tell the difference.
+When one thread changes a field and another thread reads it, the reader may never see the change. The JIT, which turns .NET code into machine code, is allowed to read a field once and keep its own copy in a CPU register, because code running on one thread couldn't tell the difference.
 
 This loop never ends in a Release build on .NET 10, even after another thread sets `_stop`:
 
@@ -27,7 +27,7 @@ The JIT read `_stop` once, before the loop, and kept that copy.
 
 ### `volatile`
 
-`volatile` tells the compiler and the CPU: read this field from memory every time, and write it to memory at once. With it, the loop above stops as soon as `_stop` is set.
+`volatile` stops the JIT from keeping its own copy: each read reads the field again, and no other read or write is moved across it in a way that would hide the change. With it, the loop above stops soon after `_stop` is set.
 
 ```csharp
 private volatile bool _stop;
@@ -76,24 +76,4 @@ C# doesn't allow `volatile` on a `long` or a `double`. Use `Volatile.Read` and `
 
 `FileBrowserModel` used a `CancellationTokenSource` as its flag, but never passed its token to any method. A `volatile bool` does the same job and has nothing to dispose.
 
-## A Disposed `CancellationTokenSource` Refuses Its Token
-
-Once a `CancellationTokenSource` is disposed:
-- its `Token` property and its `Cancel()` method throw `ObjectDisposedException`;
-- a token read **before** it was disposed still works: `IsCancellationRequested`, `ThrowIfCancellationRequested()` and `Register()` don't throw;
-- the source's own `IsCancellationRequested` still works.
-
-So read the token once, while the source is alive, and dispose the source only when nothing can call `Cancel()` any more. `BusyState.Operation` reads its token in its constructor, and disposes its source once the operation has ended and is no longer current.
-
-```csharp
-internal Operation(...)
-{
-    this.CancellationToken = _cancellation.Token;    // still readable after the end
-}
-
-internal void Complete()                              // the operation has ended
-{
-    _cancellation.Dispose();
-    _ended.TrySetResult();
-}
-```
+See also [DisposedCancellationSourceRefusesItsToken.md](DisposedCancellationSourceRefusesItsToken.md).
