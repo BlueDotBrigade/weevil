@@ -39,7 +39,7 @@
 		[SuppressMessage("Performance", "CA1810:Initialize reference type static fields inline", Justification = "Method required to build complex instance.")]
 		static Engine()
 		{
-			var filePath = CreateEmptyLog();
+			var filePath = CreateEmptyLog(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify));
 
 			// Without a lock: every instance of Weevil shows the same empty file.
 			Surrogate = new Engine(new CoreEngine.CoreEngineBuilder(filePath).Build(), logLock: null);
@@ -54,27 +54,30 @@
 		/// When that folder can't be used, for example in a container with no home folder, where .NET answers /.local/share, it goes in a new folder in temp, one per run.
 		/// Never in a fixed folder in temp, which on Linux and macOS every user shares: another user could create it first, with their own EmptyFile.log in it (#1360).
 		/// </remarks>
-		private static string CreateEmptyLog()
+		/// <param name="localAppData">The user's local application data folder, or empty when .NET found none.</param>
+		internal static string CreateEmptyLog(string localAppData)
 		{
-			var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify);
-
 			if (!string.IsNullOrEmpty(localAppData))
 			{
 				try
 				{
-					return CreateEmptyLog(Path.Combine(localAppData, "Weevil"));
+					return CreateEmptyLogIn(Path.Combine(localAppData, "Weevil"));
 				}
 				catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 				{
-					Diagnostics.Log.Default.Write(Diagnostics.LogSeverityType.Warning, exception, $"The empty log can't be created in the user's folder, so it is created in a new folder in temp. Folder={localAppData}");
+					Diagnostics.Log.Default.Write(Diagnostics.LogSeverityType.Warning, exception, $"The empty log can't be created in the user's folder. Folder={localAppData}");
 				}
 			}
 
 			// A random name, and on Linux and macOS only its owner can use it.
-			return CreateEmptyLog(Directory.CreateTempSubdirectory("Weevil.").FullName);
+			var filePath = CreateEmptyLogIn(Directory.CreateTempSubdirectory("Weevil.").FullName);
+
+			Diagnostics.Log.Default.Write(Diagnostics.LogSeverityType.Warning, $"The empty log was created in a new folder in temp. Path={filePath}");
+
+			return filePath;
 		}
 
-		private static string CreateEmptyLog(string directoryPath)
+		private static string CreateEmptyLogIn(string directoryPath)
 		{
 			Directory.CreateDirectory(directoryPath);
 
