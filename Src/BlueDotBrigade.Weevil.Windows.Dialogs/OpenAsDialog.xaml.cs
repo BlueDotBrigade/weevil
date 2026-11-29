@@ -286,7 +286,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 					checkBeforeOpening?.Invoke(file.Location.IsInArchive ? Path.Combine(destination, file.Location.Name) : file.Location.FileSystemPath);
 
 					return (reader.Extract(file.Location, companionSuffixes, destination, extraction.Token), destination);
-				});
+				}, extraction.Token);
 			}
 			catch (Exception exception) when (_isClosed)
 			{
