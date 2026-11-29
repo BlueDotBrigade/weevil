@@ -26,8 +26,8 @@
     <!-- Nullable reference types in every project (#1278): the compiler proves where null can go. Doc/Guides/NullHandling.md. -->
     <Nullable>enable</Nullable>
   </PropertyGroup>
-  <!-- Nullable warnings are build errors, except in the research projects, which are dated records and keep them as warnings. -->
-  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj' and !$(MSBuildProjectDirectory.Replace('\', '/').ToLowerInvariant().Contains('/doc/research/'))">
+  <!-- Nullable warnings are build errors, except in the research projects, which are dated records and keep them as warnings. Their path is tested relative to the repository, so where the repository is checked out doesn't matter. -->
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj' and !$([MSBuild]::MakeRelative('$(MSBuildThisFileDirectory)', '$(MSBuildProjectDirectory)').Replace('\', '/').ToLowerInvariant().StartsWith('doc/research/'))">
     <WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
   </PropertyGroup>
   <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
