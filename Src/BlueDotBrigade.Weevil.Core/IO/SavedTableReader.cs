@@ -2,6 +2,7 @@ namespace BlueDotBrigade.Weevil.IO
 {
 	using System;
 	using System.Collections.Generic;
+	using System.Diagnostics.CodeAnalysis;
 	using System.IO;
 	using System.IO.Hashing;
 	using System.Text;
@@ -34,14 +35,14 @@ namespace BlueDotBrigade.Weevil.IO
 			SavedParse parse,
 			Encoding encoding,
 			StorageMode storageMode,
-			string displayPath,
-			out RecordTable table,
-			out LogFileSource source)
+			string? displayPath,
+			[NotNullWhen(true)] out RecordTable? table,
+			[NotNullWhen(true)] out LogFileSource? source)
 		{
 			table = null;
 			source = null;
 
-			if (!TryReadChunks(indexFile, parse, out List<(int Start, long FileOffset, int Length)> directory))
+			if (!TryReadChunks(indexFile, parse, out List<(int Start, long FileOffset, int Length)>? directory))
 			{
 				return false;
 			}
@@ -77,8 +78,8 @@ namespace BlueDotBrigade.Weevil.IO
 				chunks = filler.Chunks;
 			}
 
-			if (!TryReadStrings(indexFile, out Dictionary<int, string> strings) ||
-			    !IndexSection.TryRead(indexFile, IndexSectionKind.Rows, out IndexSection.Reader rows))
+			if (!TryReadStrings(indexFile, out Dictionary<int, string>? strings) ||
+			    !IndexSection.TryRead(indexFile, IndexSectionKind.Rows, out IndexSection.Reader? rows))
 			{
 				source = null;
 				return false;
@@ -102,16 +103,16 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <summary>
 		/// The source of the log checked, made from the saved checksums once every block matched them: in RAM too, though nothing reads through it there (#1255).
 		/// </summary>
-		private static LogFileSource CreateSource(string logPath, long logLength, string displayPath, SavedParse parse)
+		private static LogFileSource CreateSource(string logPath, long logLength, string? displayPath, SavedParse parse)
 		{
 			return LogFileSource.Create(logPath, parse.StartOffset, parse.EndOffset, logLength, CopyChecksums(parse), displayPath);
 		}
 
-		private static bool TryReadChunks(Stream indexFile, SavedParse parse, out List<(int Start, long FileOffset, int Length)> directory)
+		private static bool TryReadChunks(Stream indexFile, SavedParse parse, [NotNullWhen(true)] out List<(int Start, long FileOffset, int Length)>? directory)
 		{
 			directory = null;
 
-			if (!IndexSection.TryRead(indexFile, IndexSectionKind.Chunks, out IndexSection.Reader section))
+			if (!IndexSection.TryRead(indexFile, IndexSectionKind.Chunks, out IndexSection.Reader? section))
 			{
 				return false;
 			}
@@ -124,11 +125,11 @@ namespace BlueDotBrigade.Weevil.IO
 			}
 		}
 
-		private static bool TryReadStrings(Stream indexFile, out Dictionary<int, string> strings)
+		private static bool TryReadStrings(Stream indexFile, [NotNullWhen(true)] out Dictionary<int, string>? strings)
 		{
 			strings = null;
 
-			if (!IndexSection.TryRead(indexFile, IndexSectionKind.Strings, out IndexSection.Reader section))
+			if (!IndexSection.TryRead(indexFile, IndexSectionKind.Strings, out IndexSection.Reader? section))
 			{
 				return false;
 			}
@@ -147,7 +148,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <param name="onBlock">Given each block's bytes, once checked, with where they start in the log.</param>
 		/// <param name="logLength">The log's length once checked, which the source made from the checksums keeps.</param>
 		/// <exception cref="LogReadException">The log could not be read.</exception>
-		private static bool TryCheckLog(Stream log, SavedParse parse, Action<long, ReadOnlySpan<byte>> onBlock, out long logLength)
+		private static bool TryCheckLog(Stream log, SavedParse parse, Action<long, ReadOnlySpan<byte>>? onBlock, out long logLength)
 		{
 			try
 			{
@@ -162,7 +163,7 @@ namespace BlueDotBrigade.Weevil.IO
 			}
 		}
 
-		private static bool TryCheckBlocks(Stream log, SavedParse parse, Action<long, ReadOnlySpan<byte>> onBlock)
+		private static bool TryCheckBlocks(Stream log, SavedParse parse, Action<long, ReadOnlySpan<byte>>? onBlock)
 		{
 			if (log.Length < parse.EndOffset)
 			{

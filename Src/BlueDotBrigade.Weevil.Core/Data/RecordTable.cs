@@ -2,6 +2,7 @@ namespace BlueDotBrigade.Weevil.Data
 {
 	using System;
 	using System.Collections.Generic;
+	using System.Diagnostics.CodeAnalysis;
 	using System.IO;
 	using BlueDotBrigade.Weevil.IO;
 
@@ -160,8 +161,6 @@ namespace BlueDotBrigade.Weevil.Data
 		{
 			ArgumentOutOfRangeException.ThrowIfNegative(count);
 			ArgumentOutOfRangeException.ThrowIfGreaterThan(count, this.Count);
-			ArgumentNullException.ThrowIfNull(next);
-			ArgumentNullException.ThrowIfNull(replaceChunk);
 
 			Func<int, ContentChunk> getChunk = ReplaceChunks(replaceChunk);
 			var builder = new Builder();
@@ -292,7 +291,7 @@ namespace BlueDotBrigade.Weevil.Data
 		/// within the bytes of the log from <paramref name="startOffset"/> to <paramref name="endOffset"/>.
 		/// </summary>
 		/// <returns>The directory, or <see langword="null"/> when what was read is inconsistent.</returns>
-		internal static List<(int Start, long FileOffset, int Length)> ReadChunks(IndexSection.Reader section, long startOffset, long endOffset)
+		internal static List<(int Start, long FileOffset, int Length)>? ReadChunks(IndexSection.Reader section, long startOffset, long endOffset)
 		{
 			const long EntryLength = sizeof(int) + sizeof(long) + sizeof(int);
 
@@ -361,7 +360,7 @@ namespace BlueDotBrigade.Weevil.Data
 		/// Reads the strings saved by <see cref="WriteStrings"/>, by record number.
 		/// </summary>
 		/// <returns>The strings, or <see langword="null"/> when what was read is inconsistent, such as a record with two strings.</returns>
-		internal static Dictionary<int, string> ReadStrings(IndexSection.Reader section)
+		internal static Dictionary<int, string>? ReadStrings(IndexSection.Reader section)
 		{
 			// The record number, and the string's length in at least one byte.
 			const long MinimumEntryLength = sizeof(int) + 1;
@@ -420,7 +419,7 @@ namespace BlueDotBrigade.Weevil.Data
 		/// <param name="chunks">The chunks, in the directory's order, with the record each starts at.</param>
 		/// <param name="strings">The strings of the rows that keep one, by record number.</param>
 		/// <returns>The table, or <see langword="null"/> when the rows do not fit the chunks and strings.</returns>
-		internal static RecordTable ReadRows(BinaryReader reader, IReadOnlyList<(int Start, ContentChunk Chunk)> chunks, IReadOnlyDictionary<int, string> strings)
+		internal static RecordTable? ReadRows(BinaryReader reader, IReadOnlyList<(int Start, ContentChunk Chunk)> chunks, IReadOnlyDictionary<int, string> strings)
 		{
 			var count = reader.ReadInt32();
 
@@ -503,10 +502,10 @@ namespace BlueDotBrigade.Weevil.Data
 
 			// The strings of the rows that keep one: listed while the block is built, then kept by row when most rows keep one,
 			// otherwise as the rows, in order, and their strings, so a few such rows cost little.
-			private List<(int Row, string Content)> _pendingStrings;
-			private string[] _stringsByRow;
-			private int[] _stringRows;
-			private string[] _strings;
+			private List<(int Row, string Content)>? _pendingStrings;
+			private string[]? _stringsByRow;
+			private int[] _stringRows = Array.Empty<int>();
+			private string[] _strings = Array.Empty<string>();
 
 			public void AddString(int row, string content)
 			{
@@ -571,7 +570,7 @@ namespace BlueDotBrigade.Weevil.Data
 			private readonly List<Block> _blocks = new List<Block>();
 			private readonly List<int> _chunkStarts = new List<int>();
 			private readonly List<ContentChunk> _chunks = new List<ContentChunk>();
-			private Block _current;
+			private Block? _current;
 
 			public int Count { get; private set; }
 
@@ -615,8 +614,6 @@ namespace BlueDotBrigade.Weevil.Data
 			/// </summary>
 			public void Add(int lineNumber, DateTime createdAt, RecordFacts facts, ContentChunk chunk, int offset, int length)
 			{
-				ArgumentNullException.ThrowIfNull(chunk);
-
 				if (_chunks.Count == 0 || !ReferenceEquals(_chunks[_chunks.Count - 1], chunk))
 				{
 					_chunkStarts.Add(this.Count);
@@ -648,11 +645,13 @@ namespace BlueDotBrigade.Weevil.Data
 				return new RecordTable(_blocks.ToArray(), _chunkStarts.ToArray(), _chunks.ToArray(), this.Count);
 			}
 
+			[MemberNotNull(nameof(_current))]
 			private int NextRow(int lineNumber, DateTime createdAt, byte facts)
 			{
 				var row = this.Count % BlockSize;
 
-				if (row == 0)
+				// A block is current once a row has been added since the last full block.
+				if (row == 0 || _current is null)
 				{
 					_current?.Complete(BlockSize);
 					_current = new Block(System.Math.Max(_chunks.Count - 1, 0));

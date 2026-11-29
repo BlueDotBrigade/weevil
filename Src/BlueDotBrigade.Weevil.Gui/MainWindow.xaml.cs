@@ -36,7 +36,7 @@
 			_viewModel.Start();
 		}
 
-		private void OnMainWindowClosed(object sender, EventArgs e)
+		private void OnMainWindowClosed(object? sender, EventArgs e)
 		{
 			// Stop once the window has closed, because a close requested during an analysis
 			// is cancelled and repeated when the analysis finishes (#996).

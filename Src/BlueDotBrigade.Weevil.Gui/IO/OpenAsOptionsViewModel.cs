@@ -49,25 +49,25 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// <summary>
 		/// The last log selected, so the browser selecting it again, for example as it refreshes, is not taken for another log.
 		/// </summary>
-		private Location _lastLog;
+		private Location? _lastLog;
 
 		/// <param name="readAdvice">Works out the advice for a file, off the UI thread: <see cref="OpenAsAdvice.Read(BrowserItem)"/>.</param>
 		/// <param name="readParts">Lists the sections and regions of a file that can be opened on their own, off the UI thread: no sidecar when omitted.</param>
-		public OpenAsOptionsViewModel(Func<BrowserItem, OpenAsAdvice> readAdvice, Func<BrowserItem, SidecarParts> readParts = null)
+		public OpenAsOptionsViewModel(Func<BrowserItem, OpenAsAdvice> readAdvice, Func<BrowserItem, SidecarParts>? readParts = null)
 		{
-			_readAdvice = readAdvice ?? throw new ArgumentNullException(nameof(readAdvice));
+			_readAdvice = readAdvice;
 			_readParts = readParts ?? (_ => SidecarParts.NoSidecar);
 		}
 
 		/// <summary>
 		/// The file selected, or <see langword="null"/> when a folder, a zip or nothing is selected.
 		/// </summary>
-		public BrowserItem File { get; private set; }
+		public BrowserItem? File { get; private set; }
 
 		/// <summary>
 		/// The advice for <see cref="File"/>, or <see langword="null"/> while it is being worked out.
 		/// </summary>
-		public OpenAsAdvice Advice { get; private set; }
+		public OpenAsAdvice? Advice { get; private set; }
 
 		public StorageMode StorageMode { get; private set; } = StorageMode.Ram;
 
@@ -240,7 +240,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// <summary>
 		/// The part of the log to open, or <see langword="null"/> when the lines typed are not a range, which <see cref="PartError"/> explains.
 		/// </summary>
-		public LogPart Part { get; private set; } = LogPart.Whole;
+		public LogPart? Part { get; private set; } = LogPart.Whole;
 
 		/// <summary>
 		/// Why the lines typed can't be opened, or an empty string.
@@ -263,7 +263,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// <remarks>
 		/// The advice is worked out off the UI thread. If another file is selected meanwhile, it is thrown away.
 		/// </remarks>
-		public async Task SelectAsync(BrowserItem file)
+		public async Task SelectAsync(BrowserItem? file)
 		{
 			var selection = ++_selection;
 
@@ -274,7 +274,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 			ShowAdvice(null);
 			ShowParts(Array.Empty<LogPart>(), this.File is null ? string.Empty : LookingForParts);
 
-			if (this.File is null)
+			if (file is not { IsFile: true })
 			{
 				return;
 			}
@@ -398,7 +398,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// <summary>
 		/// The range of lines typed, or why it isn't one. An empty last line is the end of the log, so lines from 1 to the end are the whole log.
 		/// </summary>
-		internal static (LogPart Part, string Error) GetLines(string firstLine, string lastLine)
+		internal static (LogPart? Part, string Error) GetLines(string firstLine, string lastLine)
 		{
 			if (!TryParseLine(firstLine, out var first))
 			{
@@ -449,7 +449,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// <summary>
 		/// A section or region as the list shows it: its name and its lines.
 		/// </summary>
-		private static string Describe(string name, LogPart part)
+		private static string Describe(string? name, LogPart part)
 		{
 			return part.IsToEndOfLog
 				? $"{name} (from line {part.Lines.Start.Value:N0})"
@@ -485,7 +485,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// <remarks>
 		/// The texts are set here, rather than worked out by their properties, because Metalama cannot see when a method's result changes.
 		/// </remarks>
-		private void ShowAdvice(OpenAsAdvice advice)
+		private void ShowAdvice(OpenAsAdvice? advice)
 		{
 			this.Advice = advice;
 			this.RamDescription = advice?.RamDescription ?? DefaultRamDescription;

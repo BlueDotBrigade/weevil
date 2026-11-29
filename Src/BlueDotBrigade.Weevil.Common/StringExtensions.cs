@@ -16,7 +16,7 @@
 		/// </remarks>
 		public static bool Contains(this string text, string value, StringComparison comparison)
 		{
-			return text.IndexOf(value, comparison) >= 0;
+			return text.Contains(value, comparison);
 		}
 	}
 }

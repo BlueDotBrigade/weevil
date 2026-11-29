@@ -23,18 +23,24 @@ namespace BlueDotBrigade.Weevil
 			var sections = XDocument
 				.Load($"{logFilePath}.xml")
 				.Descendants(SidecarNamespace + "Section")
-				.Select(section => section.Element(SidecarNamespace + "RelatesTo"))
+				.Select(section => GetChild(section, "RelatesTo"))
 				.ToList();
 
 			sections.Should().NotBeEmpty();
 
 			foreach (XElement relatesTo in sections)
 			{
-				var lineNumber = (int)relatesTo.Element(SidecarNamespace + "LineNumber");
-				var byteOffset = (long)relatesTo.Element(SidecarNamespace + "ByteOffset");
+				var lineNumber = (int)GetChild(relatesTo, "LineNumber");
+				var byteOffset = (long)GetChild(relatesTo, "ByteOffset");
 
 				byteOffset.Should().Be(lineStarts[lineNumber - 1], $"line {lineNumber} starts at its saved byte offset");
 			}
+		}
+
+		private static XElement GetChild(XElement parent, string name)
+		{
+			return parent.Element(SidecarNamespace + name)
+				?? throw new InvalidOperationException($"<{parent.Name.LocalName}> has no <{name}> element.");
 		}
 
 		private static List<long> GetLineStarts(byte[] content)

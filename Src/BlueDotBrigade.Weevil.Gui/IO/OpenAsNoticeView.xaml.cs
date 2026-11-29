@@ -24,7 +24,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// </summary>
 		private void OnLicenseClick(object sender, RoutedEventArgs e)
 		{
-			var licensePath = this.DataContext as string;
+			var licensePath = (string)this.DataContext;
 
 			try
 			{

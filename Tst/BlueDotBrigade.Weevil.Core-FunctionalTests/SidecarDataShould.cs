@@ -64,7 +64,7 @@
 				engine.Bookmarks.Create(1, "A bookmark on line 180", 180);
 				engine.Save(true);
 
-				XElement data = XDocument.Load($"{logFilePath}.xml").Root.Elements().First(e => e.Name.LocalName == "CommonData");
+				XElement data = XElement.Load($"{logFilePath}.xml").Elements().First(e => e.Name.LocalName == "CommonData");
 				XElement Child(XElement parent, string name) => parent.Elements().First(e => e.Name.LocalName == name);
 
 				Child(Child(Child(Child(data, "Records"), "Record"), "RelatesTo"), "ByteOffset").Value.Should().Be("1341");

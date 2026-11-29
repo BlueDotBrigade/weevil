@@ -12,7 +12,7 @@
 	[TestClass]
 	public class TimeGapAnalyzerTest
 	{
-		private RecordList _records;
+		private RecordList _records = RecordList.Empty;
 
 		private IUserDialog GetUserDialog(int msBeforeFlaggedRaised)
 		{
@@ -311,6 +311,21 @@
 
 			analyzer.Count.Should().Be(0);
 			analyzer.FirstOccurrenceAt.Should().Be(DateTime.MaxValue);
+		}
+
+		[TestMethod]
+		public void GivenTheThresholdPromptIsCancelled_WhenAnalyzed_ThenTheResultsHaveNoData()
+		{
+			// A cancelled analysis returns Results.None, whose Data was null: it was created before the empty dictionary it uses, so showing the results threw.
+			IUserDialog userDialog = Substitute.For<IUserDialog>();
+			userDialog
+				.ShowUserPrompt(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
+				.Returns(string.Empty);
+
+			Results results = new TimeGapAnalyzer().Analyze(_records, new RecordState(), string.Empty, userDialog, canUpdateMetadata: false);
+
+			results.FlaggedRecords.Should().Be(0);
+			results.Data.Should().NotBeNull().And.BeEmpty();
 		}
 	}
 }

@@ -20,7 +20,7 @@
 		public RelatesTo RelatesTo { get; set; }
 
 		[DataMember]
-		public string Comment { get; set; }
+		public string? Comment { get; set; }
 
 		[DataMember]
 		public bool IsPinned { get; set; }

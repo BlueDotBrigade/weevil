@@ -24,21 +24,21 @@
 		/// <remarks>
 		/// Converts data flowing from the source (e.g. DataContext/ViewModel) to the target (i.e. the user control).
 		/// </remarks>
-		public object Convert(object record, Type targetType, object parameter, CultureInfo culture)
+		public object Convert(object record, Type targetType, object? parameter, CultureInfo culture)
 		{
 			var result = DependencyProperty.UnsetValue; // signal that conversion failed
 
 			if (RowViewModel.ToRecord(record) is IRecord concreteRecord)
 			{
 				// Through the row, which shows a placeholder when a log on disk can no longer be read, instead of ending Weevil (#1028).
-				var content = CallStackFormatter.Format(RowViewModel.ReadContent(record), concreteRecord.IsMultiLine);
+				var content = CallStackFormatter.Format(RowViewModel.ReadContent(record) ?? string.Empty, concreteRecord.IsMultiLine);
 				result = ShortenedRecordFormatter.Format(content);
 			}
 
 			return result;
 		}
 
-		public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+		public object ConvertBack(object value, Type targetType, object? parameter, CultureInfo culture)
 		{
 			throw new NotImplementedException();
 		}

@@ -20,9 +20,9 @@ namespace BlueDotBrigade.Weevil.Analysis
 		/// <param name="expressionBuilder">The expression builder used to parse expressions.</param>
 		/// <returns>An immutable array of <see cref="IExpression"/> objects parsed from the input.</returns>
 		public static ImmutableArray<IExpression> ParseAllExpressions(
-			string rawInput,
-			IFilterAliasExpander aliasExpander,
-			ExpressionBuilder expressionBuilder)
+			string? rawInput,
+			IFilterAliasExpander? aliasExpander,
+			ExpressionBuilder? expressionBuilder)
 		{
 			var results = new List<IExpression>();
 

@@ -7,6 +7,7 @@
 	using BlueDotBrigade.Weevil.Data;
 	using BlueDotBrigade.Weevil.Navigation;
 	using BlueDotBrigade.Weevil.TestTools.Data;
+	using NSubstitute;
 
 	[TestClass]
 	public class SelectionManagerTest
@@ -128,7 +129,7 @@
 			var state = new RecordState();
 
 			// Selecting moves the active record, which is a record: only the selector reads the list that refuses to create one.
-			var navigationManager = new NavigationManager(null, null, records, null, state);
+			NavigationManager navigationManager = CreateNavigationManager(records, state);
 			var selector = new SelectionManager(new RecordScope(records), new ColumnsOnlyRecordList(records), navigationManager, Encoding.UTF8, state, () => { });
 			selector.SelectOnly(12, 13);
 
@@ -146,9 +147,17 @@
 		private static SelectionManager CreateSelector(RecordList records, RecordList visibleRecords)
 		{
 			var state = new RecordState();
-			var navigationManager = new NavigationManager(null, null, visibleRecords, null, state);
+			NavigationManager navigationManager = CreateNavigationManager(visibleRecords, state);
 
 			return new SelectionManager(new RecordScope(records), visibleRecords, navigationManager, Encoding.UTF8, state, () => { });
+		}
+
+		/// <summary>
+		/// Selecting reads only the records and their state, so the log's path, extension and session are placeholders.
+		/// </summary>
+		private static NavigationManager CreateNavigationManager(RecordList records, RecordState state)
+		{
+			return new NavigationManager(string.Empty, Substitute.For<ICoreExtension>(), records, new Session(records.Count), state);
 		}
 	}
 }

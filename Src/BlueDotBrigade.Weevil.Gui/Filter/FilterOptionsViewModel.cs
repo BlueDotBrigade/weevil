@@ -14,15 +14,15 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			this.Options.PropertyChanged += OnOptionsPropertyChanged;
 		}
 
-		public event PropertyChangedEventHandler PropertyChanged;
-		public event EventHandler OptionsChanged;
+		public event PropertyChangedEventHandler? PropertyChanged;
+		public event EventHandler? OptionsChanged;
 
 		/// <summary>
 		/// Gets the filter options model containing all settings.
 		/// </summary>
 		public FilterOptions Options { get; }
 
-		private void OnOptionsPropertyChanged(object sender, PropertyChangedEventArgs e)
+		private void OnOptionsPropertyChanged(object? sender, PropertyChangedEventArgs e)
 		{
 			// Bubble up property changes
 			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs($"Options.{e.PropertyName}"));

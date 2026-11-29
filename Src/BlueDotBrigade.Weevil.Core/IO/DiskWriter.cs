@@ -24,7 +24,7 @@
 
 		public DiskWriter(string destinationFilePath, Encoding destinationFileEncoding, FileFormatType fileFormatType, IRecordState state)
 		{
-			_state = state ?? throw new ArgumentNullException(nameof(state));
+			_state = state;
 
 			if (string.IsNullOrWhiteSpace(destinationFilePath))
 			{

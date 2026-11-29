@@ -20,7 +20,7 @@
 		/// Contains data that is plugin specific.
 		/// </summary>
 		[DataMember]
-		public PluginData PluginData { get; set; }
+		public PluginData? PluginData { get; set; }
 
 		/// <summary>
 		/// Contains data that is common to all plugins.

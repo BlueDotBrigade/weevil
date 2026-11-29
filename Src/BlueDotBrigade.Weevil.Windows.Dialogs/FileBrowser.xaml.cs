@@ -3,6 +3,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 	using System;
 	using System.Collections.Generic;
 	using System.ComponentModel;
+	using System.Diagnostics.CodeAnalysis;
 	using System.Linq;
 	using System.Windows;
 	using System.Windows.Controls;
@@ -40,12 +41,12 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// <summary>
 		/// The item selected changed: a file, folder or zip, or nothing.
 		/// </summary>
-		public event EventHandler<BrowserItem> SelectionChanged;
+		public event EventHandler<BrowserItem?>? SelectionChanged;
 
 		/// <summary>
 		/// The analyst opened a file, by double-clicking it or pressing Enter on it.
 		/// </summary>
-		public event EventHandler<BrowserItem> FileActivated;
+		public event EventHandler<BrowserItem>? FileActivated;
 
 		/// <summary>
 		/// Reads folders, zips and files, including a file's companions inside a zip.
@@ -56,8 +57,9 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// The folder, zip or file to show first: a file is selected in its folder.
 		/// By default, the most recent of <see cref="RecentFolders"/> that can be found, or else the user's documents.
 		/// </summary>
-		public string InitialLocation { get; set; }
+		public string? InitialLocation { get; set; }
 
+		[AllowNull]
 		public IReadOnlyList<FileTypeFilter> FileTypes
 		{
 			get => _model.FileTypes;
@@ -70,20 +72,21 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// <remarks>
 		/// Those that can be found are shown once the browser is loaded. One that can't, such as a folder on a share that is offline, is read back after the others (#1218).
 		/// </remarks>
+		[AllowNull]
 		public IReadOnlyList<string> RecentFolders
 		{
 			get => _model.RecentFoldersToSave;
 			set => _model.SavedRecentFolders = value;
 		}
 
-		public BrowserItem SelectedItem => _model.SelectedItem;
+		public BrowserItem? SelectedItem => _model.SelectedItem;
 
 		/// <summary>
 		/// The file selected, or <see langword="null"/> when a folder or zip, or nothing, is selected.
 		/// </summary>
-		public BrowserItem SelectedFile => _model.SelectedItem is { IsFile: true } file ? file : null;
+		public BrowserItem? SelectedFile => _model.SelectedItem is { IsFile: true } file ? file : null;
 
-		public Location CurrentLocation => _model.CurrentLocation;
+		public Location? CurrentLocation => _model.CurrentLocation;
 
 		public void Dispose() => _model.Dispose();
 
@@ -95,7 +98,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 			await _model.StartAsync(this.InitialLocation, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
 		}
 
-		private void OnModelPropertyChanged(object sender, PropertyChangedEventArgs e)
+		private void OnModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
 		{
 			if (e.PropertyName == nameof(FileBrowserModel.SelectedItem))
 			{
@@ -106,7 +109,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// <summary>
 		/// Puts keyboard focus on the item selected, or the first, after a navigation started from the list or the toolbar.
 		/// </summary>
-		private void OnNavigated(object sender, EventArgs e)
+		private void OnNavigated(object? sender, EventArgs e)
 		{
 			if (!_isFocusingList)
 			{
@@ -117,7 +120,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 
 			this.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
 			{
-				BrowserItem item = _model.SelectedItem ?? _model.VisibleItems.FirstOrDefault();
+				BrowserItem? item = _model.SelectedItem ?? _model.VisibleItems.FirstOrDefault();
 
 				if (item is null)
 				{

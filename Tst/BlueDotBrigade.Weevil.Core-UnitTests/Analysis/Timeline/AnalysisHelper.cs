@@ -44,7 +44,7 @@ namespace BlueDotBrigade.Weevil.Analysis.Timeline
             return builder.GetRecords();
         }
 
-        internal static RecordList BuildRecords(params (int LineNumber, string Timestamp, string Content)[] entries)
+        internal static RecordList BuildRecords(params (int LineNumber, string? Timestamp, string Content)[] entries)
         {
             return entries
                 .Select(record => (IRecord)new Record(

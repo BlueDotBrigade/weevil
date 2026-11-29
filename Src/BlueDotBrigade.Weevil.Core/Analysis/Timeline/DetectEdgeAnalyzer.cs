@@ -21,7 +21,7 @@
 		private readonly AnalysisType _analysisType;
 
 		/// <param name="analysisType">Either <see cref="AnalysisType.DetectRisingEdges"/> or <see cref="AnalysisType.DetectFallingEdges"/>.</param>
-		public DetectEdgeAnalyzer(AnalysisType analysisType, FilterStrategy filterStrategy, IFilterAliasExpander aliasExpander = null)
+		public DetectEdgeAnalyzer(AnalysisType analysisType, FilterStrategy filterStrategy, IFilterAliasExpander? aliasExpander = null)
 			: base(filterStrategy, aliasExpander)
 		{
 			if (analysisType != AnalysisType.DetectRisingEdges && analysisType != AnalysisType.DetectFallingEdges)

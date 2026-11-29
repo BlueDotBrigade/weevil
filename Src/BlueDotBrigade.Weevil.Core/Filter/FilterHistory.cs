@@ -27,7 +27,7 @@ namespace BlueDotBrigade.Weevil.Filter
 		/// <param name="writeLock">The lock that serializes writes, shared by every store of the session.</param>
 		internal FilterHistory(object writeLock)
 		{
-			_writeLock = writeLock ?? throw new ArgumentNullException(nameof(writeLock));
+			_writeLock = writeLock;
 		}
 
 		public int Count => _values.Length;

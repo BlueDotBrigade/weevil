@@ -1,6 +1,7 @@
 namespace BlueDotBrigade.Weevil.IO
 {
 	using System;
+	using System.Diagnostics.CodeAnalysis;
 	using System.IO;
 	using System.IO.Hashing;
 	using System.Text;
@@ -56,10 +57,8 @@ namespace BlueDotBrigade.Weevil.IO
 		/// Writes a section whose bytes <paramref name="writeBytes"/> writes, then fills in its length and checksum.
 		/// </summary>
 		/// <param name="destination">A stream that can seek, such as a file, positioned where the section starts.</param>
-		public static void Write(Stream destination, IndexSectionKind kind, Action<BinaryWriter> writeBytes)
+		public static void Write(Stream destination, IndexSectionKind kind, Action<BinaryWriter>? writeBytes)
 		{
-			ArgumentNullException.ThrowIfNull(destination);
-
 			if (!destination.CanSeek)
 			{
 				throw new ArgumentException("A saved index is written to a stream that can seek.", nameof(destination));
@@ -96,7 +95,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <remarks>
 		/// Once its bytes are read, call <see cref="Reader.IsIntact"/>: the checksum can be checked only after every byte.
 		/// </remarks>
-		public static bool TryRead(Stream stream, IndexSectionKind expectedKind, out Reader reader)
+		public static bool TryRead(Stream stream, IndexSectionKind expectedKind, [NotNullWhen(true)] out Reader? reader)
 		{
 			reader = null;
 
@@ -130,7 +129,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// </remarks>
 		public static bool TrySkip(Stream stream, IndexSectionKind expectedKind)
 		{
-			if (!TryRead(stream, expectedKind, out Reader reader))
+			if (!TryRead(stream, expectedKind, out Reader? reader))
 			{
 				return false;
 			}

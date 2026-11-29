@@ -18,10 +18,7 @@
 
 		public StorageUnit(int bytes = 0)
 		{
-			if (bytes < 0)
-			{
-				throw new ArgumentOutOfRangeException(nameof(bytes));
-			}
+			ArgumentOutOfRangeException.ThrowIfNegative(bytes);
 
 			_bytes = (ulong)bytes;
 		}
@@ -33,10 +30,7 @@
 
 		public StorageUnit(long bytes)
 		{
-			if (bytes < 0)
-			{
-				throw new ArgumentOutOfRangeException(nameof(bytes));
-			}
+			ArgumentOutOfRangeException.ThrowIfNegative(bytes);
 
 			_bytes = (ulong) bytes;
 		}
@@ -76,7 +70,7 @@
 			return left.Add(right);
 		}
 
-		public override bool Equals(object that)
+		public override bool Equals(object? that)
 		{
 			if (that == null)
 			{

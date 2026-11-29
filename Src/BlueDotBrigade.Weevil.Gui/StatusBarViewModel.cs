@@ -33,8 +33,10 @@
 		private bool _wasFileJustOpened;
 		private bool _wereStatisticsJustPublished;
 
-		public StatusBarViewModel()
+		private StatusBarViewModel(IUiDispatcher uiDispatcher)
 		{
+			_uiDispatcher = uiDispatcher;
+
 			this.SourceFileDetails = new SourceFileOpenedBulletin();
 			this.FilterDetails = new FilterChangedBulletin();
 			this.BookmarkDetails = new BookmarksChangedBulletin();
@@ -65,10 +67,8 @@
 			_timer.Start();
 		}
 
-		public StatusBarViewModel(IUiDispatcher uiDispatcher, IBulletinMediator bulletinMediator) : this()
+		public StatusBarViewModel(IUiDispatcher uiDispatcher, IBulletinMediator bulletinMediator) : this(uiDispatcher)
 		{
-			_uiDispatcher = uiDispatcher;
-
 			// Note: All dependency property read and write operations must be performed by the UI dispatcher.
 			bulletinMediator.Subscribe<SourceFileOpenedBulletin>(this, x => OnFileChanged(x));
 			bulletinMediator.Subscribe<ClearRecordsBulletin>(this, x => OnClearOperation(x));
@@ -84,7 +84,7 @@
 		}
 
 		#region Event Handlers
-		private void OnTimerElapsed(object sender, ElapsedEventArgs e)
+		private void OnTimerElapsed(object? sender, ElapsedEventArgs e)
 		{
 			if (_filterChangedStopwatch.Elapsed >= DisplayMetricsDuration)
 			{
@@ -227,7 +227,7 @@
 
 		public SoftwareDetailsBulletin SoftwareDetails { get; private set; }
 
-		public string StatusMessage { get; private set; }
+		public string StatusMessage { get; private set; } = string.Empty;
 
 		public int TotalRecordCount { get; private set; }
 

@@ -10,7 +10,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// <summary>
 		/// The Downloads folder, which <see cref="Environment.SpecialFolder"/> lacks, or <see langword="null"/>.
 		/// </summary>
-		public static string GetDownloads()
+		public static string? GetDownloads()
 		{
 			if (!OperatingSystem.IsWindows())
 			{

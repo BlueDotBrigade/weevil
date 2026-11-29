@@ -19,7 +19,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			var row = rows[3];
 
 			rows[3].Should().BeSameAs(row);
-			((RowViewModel)row).LineNumber.Should().Be(4);
+			row.Should().BeOfType<RowViewModel>().Which.LineNumber.Should().Be(4);
 		}
 
 		[TestMethod]
@@ -69,7 +69,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			var rows = new RowList(R.WithLineNumbers(1, 10), annotations, Substitute.For<ISelect>(), dispatcher);
 			annotations.Changed += (_, e) => rows.QueueRefresh(e);
 			RowViewModel row = rows.GetRow(4);
-			var changedProperties = new List<string>();
+			var changedProperties = new List<string?>();
 			row.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
 
 			annotations.SetPinned(row.LineNumber, true);
@@ -104,7 +104,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			var rows = new RowList(R.WithLineNumbers(1, 5_000), annotations, Substitute.For<ISelect>(), dispatcher);
 			annotations.Changed += (_, e) => rows.QueueRefresh(e);
 			RowViewModel row = rows.GetRow(0);
-			var changedProperties = new List<string>();
+			var changedProperties = new List<string?>();
 			row.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
 
 			// None of them is the row's own line.
@@ -130,7 +130,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			annotations.SetPinned(5, true);
 			dispatcher.RunQueued();
 			RowViewModel row = rows.GetRow(4);
-			var changedProperties = new List<string>();
+			var changedProperties = new List<string?>();
 			row.PropertyChanged += (_, e) => changedProperties.Add(e.PropertyName);
 
 			annotations.SetPinned(new[] { 5, 6 }, false);
@@ -167,13 +167,13 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			Select(selector, results, 2, 5);
 			var rows = new RowList(results, new AnnotationStore(), selector, new UiDispatcherFake());
 			RowViewModel[] heldRows = new[] { rows.GetRow(1), rows.GetRow(2), rows.GetRow(4) };
-			IReadOnlyList<RowViewModel> reportedRows = null;
+			IReadOnlyList<RowViewModel>? reportedRows = null;
 			rows.SelectionRefreshed += (_, changedRows) => reportedRows = changedRows;
 
 			Select(selector, results, 3, 5);
 			rows.RefreshSelection();
 
-			reportedRows.Select(row => row.LineNumber).Should().BeEquivalentTo(new[] { 2, 3 });
+			(reportedRows ?? []).Select(row => row.LineNumber).Should().BeEquivalentTo(new[] { 2, 3 });
 			GC.KeepAlive(heldRows);
 		}
 

@@ -36,17 +36,14 @@
 		protected InvalidExpressionException(SerializationInfo info, StreamingContext context)
 			: base(info, context)
 		{
-			this.Expression = info.GetString(nameof(this.Expression));
+			this.Expression = info.GetString(nameof(this.Expression)) ?? string.Empty;
 		}
 
 		public string Expression { get; }
 
 		public override void GetObjectData(SerializationInfo info, StreamingContext context)
 		{
-			if (info == null)
-			{
-				throw new ArgumentNullException(nameof(info));
-			}
+			ArgumentNullException.ThrowIfNull(info);
 
 			info.AddValue(nameof(this.Expression), this.Expression);
 			base.GetObjectData(info, context);

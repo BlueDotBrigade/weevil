@@ -43,7 +43,7 @@
 		/// <remarks>
 		/// <b>KNOWN ISSUE:</b> The XML elements must be in alphabetical order. If not, then empty values will be returned.
 		/// </remarks>
-		public static T LoadFromXml<T>(string path)
+		public static T? LoadFromXml<T>(string path)
 		{
 			var result = default(T);
 
@@ -59,7 +59,7 @@
 		/// <remarks>
 		/// <b>KNOWN ISSUE:</b> The XML elements must be in alphabetical order. If not, then empty values will be returned.
 		/// </remarks>
-		public static T LoadFromXml<T>(Stream serializedData)
+		public static T? LoadFromXml<T>(Stream serializedData)
 		{
 			var result = default(T);
 
@@ -67,7 +67,7 @@
 			{
 				var deserializer = new DataContractSerializer(typeof(T));
 
-				result = (T)deserializer.ReadObject(reader, true);
+				result = (T?)deserializer.ReadObject(reader, true);
 
 				reader.Close();
 			}

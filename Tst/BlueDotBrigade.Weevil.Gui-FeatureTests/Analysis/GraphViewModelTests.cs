@@ -37,8 +37,8 @@ namespace BlueDotBrigade.Weevil.Gui.Analysis
 			firstSeries.Should().NotBeNull();
 			secondSeries.Should().NotBeNull();
 
-			firstSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().Should().ContainSingle();
-			secondSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().Should().ContainSingle();
+			firstSeries!.Values.Should().ContainSingle();
+			secondSeries!.Values.Should().ContainSingle();
 		}
 
 		[TestMethod]
@@ -170,9 +170,9 @@ namespace BlueDotBrigade.Weevil.Gui.Analysis
 			secondSeries.Should().NotBeNull();
 			thirdSeries.Should().NotBeNull();
 
-			firstSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().Should().ContainSingle();
-			secondSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().Should().ContainSingle();
-			thirdSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().Should().ContainSingle();
+			firstSeries!.Values.Should().ContainSingle();
+			secondSeries!.Values.Should().ContainSingle();
+			thirdSeries!.Values.Should().ContainSingle();
 		}
 
 		[TestMethod]
@@ -208,10 +208,10 @@ namespace BlueDotBrigade.Weevil.Gui.Analysis
 			thirdSeries.Should().NotBeNull();
 			fourthSeries.Should().NotBeNull();
 
-			firstSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().Should().ContainSingle();
-			secondSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().Should().ContainSingle();
-			thirdSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().Should().ContainSingle();
-			fourthSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().Should().ContainSingle();
+			firstSeries!.Values.Should().ContainSingle();
+			secondSeries!.Values.Should().ContainSingle();
+			thirdSeries!.Values.Should().ContainSingle();
+			fourthSeries!.Values.Should().ContainSingle();
 		}
 
 		[TestMethod]
@@ -244,10 +244,10 @@ namespace BlueDotBrigade.Weevil.Gui.Analysis
 			thirdSeries.Should().NotBeNull();
 			fourthSeries.Should().NotBeNull();
 
-			firstSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().Should().ContainSingle();
-			secondSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().Should().ContainSingle();
-			thirdSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().Should().ContainSingle();
-			fourthSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().Should().ContainSingle();
+			firstSeries!.Values.Should().ContainSingle();
+			secondSeries!.Values.Should().ContainSingle();
+			thirdSeries!.Values.Should().ContainSingle();
+			fourthSeries!.Values.Should().ContainSingle();
 		}
 
 		[TestMethod]
@@ -295,7 +295,7 @@ namespace BlueDotBrigade.Weevil.Gui.Analysis
 			series.Should().ContainSingle();
 			var lineSeries = series[0] as LineSeries<LiveChartsCore.Defaults.DateTimePoint>;
 			lineSeries.Should().NotBeNull();
-			var points = lineSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().ToList();
+			var points = (lineSeries!.Values ?? []).ToList();
 			points.Should().HaveCount(3);
 			points.All(p => p.Value == 1.0).Should().BeTrue();
 		}
@@ -319,7 +319,7 @@ namespace BlueDotBrigade.Weevil.Gui.Analysis
 			series.Should().ContainSingle();
 			var lineSeries = series[0] as LineSeries<LiveChartsCore.Defaults.DateTimePoint>;
 			lineSeries.Should().NotBeNull();
-			var points = lineSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().ToList();
+			var points = (lineSeries!.Values ?? []).ToList();
 			points.Should().HaveCount(3);
 			points.All(p => p.Value == 0.0).Should().BeTrue();
 		}
@@ -344,7 +344,7 @@ namespace BlueDotBrigade.Weevil.Gui.Analysis
 			series.Should().ContainSingle();
 			var lineSeries = series[0] as LineSeries<LiveChartsCore.Defaults.DateTimePoint>;
 			lineSeries.Should().NotBeNull();
-			var points = lineSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().ToList();
+			var points = (lineSeries!.Values ?? []).ToList();
 			points.Should().HaveCount(4);
 			points[0].Value.Should().Be(1.0);
 			points[1].Value.Should().Be(0.0);
@@ -370,7 +370,7 @@ namespace BlueDotBrigade.Weevil.Gui.Analysis
 			series.Should().ContainSingle();
 			var lineSeries = series[0] as LineSeries<LiveChartsCore.Defaults.DateTimePoint>;
 			lineSeries.Should().NotBeNull();
-			var points = lineSeries!.Values.Cast<LiveChartsCore.Defaults.DateTimePoint>().ToList();
+			var points = (lineSeries!.Values ?? []).ToList();
 			points.Should().ContainSingle();
 			points[0].Value.Should().Be(5.0);
 		}

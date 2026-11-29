@@ -66,9 +66,9 @@
 		/// <remarks>
 		/// <see cref="ICoreEngine.SourceFilePath"/>, and messages about the log such as <see cref="LogFileChangedException.Path"/>, give this path, while the copy is read.
 		/// A zip reads like a folder, as Explorer shows it: for example <c>C:\Logs\Archive.zip\App.log</c>. Reload keeps it.
-		/// Without it, both are the path given to the builder.
+		/// Without it, or given null or white space, both are the path given to the builder.
 		/// </remarks>
-		IEngineBuilder UsingDisplayPath(string displayPath);
+		IEngineBuilder UsingDisplayPath(string? displayPath);
 
 		/// <summary>
 		/// Names the engine this one replaces, as when an analyst opens a log in the window that shows another (#1254).

@@ -32,7 +32,7 @@
 		/// <param name="maximumLinesToSearch">Represents the number of lines that will be read while searching for the first record.</param>
 		/// <param name="storageMode">Whether the records keep their content, or read it back from the log, which must then be a file.</param>
 		/// <param name="displayPath">The log as the analyst knows it, when the file is a copy: see <see cref="LogFileSource.Path"/> (#1312).</param>
-		public SerializedRecordRepository(Stream log, IRecordParser recordParser, int maximumLinesToSearch, StorageMode storageMode = StorageMode.Ram, string displayPath = null)
+		public SerializedRecordRepository(Stream log, IRecordParser recordParser, int maximumLinesToSearch, StorageMode storageMode = StorageMode.Ram, string? displayPath = null)
 			: this(log, recordParser, FirstRecordByteOffset, FirstRecordLineNumber, LoggingEnabled, maximumLinesToSearch, storageMode, displayPath: displayPath)
 		{
 			// nothing to do
@@ -41,7 +41,7 @@
 		/// <param name="storageMode">Whether the records keep their content, or read it back from the log, which must then be a file.</param>
 		/// <param name="checksumStartOffset">Where the checksums of the bytes read start, at or before <paramref name="firstRecordByteOffset"/>: by default, there.</param>
 		/// <param name="displayPath">The log as the analyst knows it, when the file is a copy: see <see cref="LogFileSource.Path"/> (#1312).</param>
-		public SerializedRecordRepository(Stream log, IRecordParser recordParser, long firstRecordByteOffset, int firstRecordLineNumber, bool loggingEnabled, int maximumLinesToSearch = MultilineRecordParser.MaximumLinesToSearch, StorageMode storageMode = StorageMode.Ram, long checksumStartOffset = -1, string displayPath = null)
+		public SerializedRecordRepository(Stream log, IRecordParser recordParser, long firstRecordByteOffset, int firstRecordLineNumber, bool loggingEnabled, int maximumLinesToSearch = MultilineRecordParser.MaximumLinesToSearch, StorageMode storageMode = StorageMode.Ram, long checksumStartOffset = -1, string? displayPath = null)
 		{
 			_log = log;
 			_storageMode = storageMode;
@@ -68,7 +68,7 @@
 		/// <remarks>
 		/// <see langword="null"/> for a log read from a stream that is not a file, which only RAM mode accepts.
 		/// </remarks>
-		internal LogFileSource Source { get; private set; }
+		internal LogFileSource? Source { get; private set; }
 
 		public IRecord GetNext()
 		{

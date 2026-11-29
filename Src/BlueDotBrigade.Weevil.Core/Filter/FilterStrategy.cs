@@ -27,12 +27,12 @@
 		private readonly LogicalOrOperation _inclusiveFilter;
 		private readonly LogicalOrOperation _exclusiveFilter;
 
-		private readonly ExpressionBuilder _expressionBuilder;
+		private readonly ExpressionBuilder? _expressionBuilder;
 
 		private readonly bool _includePinned;
 		private readonly bool _includeBookmarks;
-		private readonly IBookmarkManager _bookmarkManager;
-		private readonly IRecordState _state;
+		private readonly IBookmarkManager? _bookmarkManager;
+		private readonly IRecordState? _state;
 
 		static FilterStrategy()
 		{
@@ -43,7 +43,10 @@
 
 		private FilterStrategy()
 		{
-			// nothing to do
+			// A marker with no expressions.
+			_filterCriteria = Weevil.Filter.FilterCriteria.None;
+			_inclusiveFilter = new LogicalOrOperation(ImmutableArray<IExpression>.Empty);
+			_exclusiveFilter = new LogicalOrOperation(ImmutableArray<IExpression>.Empty);
 		}
 
 
@@ -56,12 +59,12 @@
 			IRegionManager regionManager,
 			IBookmarkManager bookmarkManager,
 			IRecordState state,
-			ElapsedTimes previousElapsedTimes = null)
+			ElapsedTimes? previousElapsedTimes = null)
 		{
 			_filterType = filterType;
 			_filterCriteria = filterCriteria;
 			_bookmarkManager = bookmarkManager;
-			_state = state ?? throw new ArgumentNullException(nameof(state));
+			_state = state;
 
             _expressionBuilder = ExpressionBuilder.Create(coreExtension, context, filterType, filterCriteria, regionManager, bookmarkManager, _state, previousElapsedTimes ?? ElapsedTimes.None);
 
@@ -90,7 +93,7 @@
 			}
 		}
 
-		public ExpressionBuilder GetExpressionBuilder()
+		public ExpressionBuilder? GetExpressionBuilder()
 		{
 			return _expressionBuilder;
 		}
@@ -138,7 +141,7 @@
 			else
 			{
 				// Check if record should be kept due to pinned or bookmarked status first
-				var isPinned = _includePinned && _state.IsPinned(record);
+				var isPinned = _includePinned && _state != null && _state.IsPinned(record);
 				var isBookmarked = _includeBookmarks && _bookmarkManager != null && _bookmarkManager.TryGetBookmarkName(record.LineNumber, out _);
 
 				if (isPinned || isBookmarked)

@@ -110,7 +110,7 @@ namespace BlueDotBrigade.Weevil.Configuration.Sidecar
 					},
 					deleteBackup: true);
 
-				XElement data = XDocument.Load(sidecarFilePath).Root.Elements().First(e => e.Name.LocalName == "CommonData");
+				XElement data = XElement.Load(sidecarFilePath).Elements().First(e => e.Name.LocalName == "CommonData");
 				long ByteOffset(XElement relatesTo) => long.Parse(relatesTo.Elements().First(e => e.Name.LocalName == "ByteOffset").Value);
 				XElement Child(XElement parent, string name) => parent.Elements().First(e => e.Name.LocalName == name);
 

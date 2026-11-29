@@ -12,10 +12,7 @@
 
 		public static void ToDebug(this ICollection<IRecord> source, int maxToDisplay = All)
 		{
-			if (source == null)
-			{
-				throw new ArgumentNullException(nameof(source));
-			}
+			ArgumentNullException.ThrowIfNull(source);
 
 			var maxCount = maxToDisplay < 0 ? source.Count : maxToDisplay;
 			var index = 0;

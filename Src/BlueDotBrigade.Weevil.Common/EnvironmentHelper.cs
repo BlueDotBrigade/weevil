@@ -8,7 +8,8 @@
 	{
 		public static string GetExecutableDirectory()
 		{
-			return Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+			return Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)
+				?? throw new InvalidOperationException("The assembly's directory could not be determined.");
 		}
 
 		public static string GetBinDirectory()
@@ -23,7 +24,8 @@
 
 		public static string GetProjectDirectory()
 		{
-			var projectDirectory = Directory.GetParent(GetBinDirectory()).FullName;
+			var projectDirectory = Directory.GetParent(GetBinDirectory())?.FullName
+				?? throw new InvalidOperationException("The project directory could not be determined.");
 			return projectDirectory;
 		}
 
@@ -36,7 +38,8 @@
 		/// </remarks>
 		public static string GetSolutionDirectory()
 		{
-			var solutionDirectory = Directory.GetParent(GetProjectDirectory()).Parent.FullName;
+			var solutionDirectory = Directory.GetParent(GetProjectDirectory())?.Parent?.FullName
+				?? throw new InvalidOperationException("The solution directory could not be determined.");
 			return solutionDirectory;
 		}
 	}

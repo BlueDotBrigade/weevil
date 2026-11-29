@@ -3,6 +3,7 @@ namespace BlueDotBrigade.Weevil
 	using System;
 	using System.Collections.Immutable;
 	using System.Diagnostics;
+	using System.Diagnostics.CodeAnalysis;
 	using System.Linq;
 
 	/// <remarks>
@@ -22,7 +23,7 @@ namespace BlueDotBrigade.Weevil
 		/// <param name="writeLock">The lock that serializes writes, shared by every store of the session.</param>
 		internal BookmarkManager(object writeLock)
 		{
-			_writeLock = writeLock ?? throw new ArgumentNullException(nameof(writeLock));
+			_writeLock = writeLock;
 		}
 
 		public ImmutableArray<Bookmark> Bookmarks => _bookmarks;
@@ -38,7 +39,7 @@ namespace BlueDotBrigade.Weevil
 			}
 		}
 
-		public void Create(int id, string bookmarkName, int lineNumber)
+		public void Create(int id, string? bookmarkName, int lineNumber)
 		{
 			lock (_writeLock)
 			{
@@ -59,7 +60,7 @@ namespace BlueDotBrigade.Weevil
 				// remove any existing bookmark with that same ID first
 				if (id > 0)
 				{
-					Bookmark existingBookmarkWithSameId = bookmarks.FirstOrDefault(r => r.Id == id);
+					Bookmark? existingBookmarkWithSameId = bookmarks.FirstOrDefault(r => r.Id == id);
 					if (existingBookmarkWithSameId != null)
 					{
 						bookmarks = bookmarks.Remove(existingBookmarkWithSameId);
@@ -75,7 +76,7 @@ namespace BlueDotBrigade.Weevil
 			lock (_writeLock)
 			{
 				ImmutableArray<Bookmark> bookmarks = _bookmarks;
-				Bookmark existing = bookmarks.FirstOrDefault(r => r.Record.LineNumber == lineNumber);
+				Bookmark? existing = bookmarks.FirstOrDefault(r => r.Record.LineNumber == lineNumber);
 
 				if (existing == null)
 				{
@@ -108,13 +109,13 @@ namespace BlueDotBrigade.Weevil
 			return false;
 		}
 
-		public bool TryGetBookmarkById(int id, out Bookmark bookmark)
+		public bool TryGetBookmarkById(int id, [NotNullWhen(true)] out Bookmark? bookmark)
 		{
 			bookmark = _bookmarks.FirstOrDefault(r => r.Id == id);
 			return bookmark != null;
 		}
 
-		public bool TryGetBookmark(int lineNumber, out Bookmark bookmark)
+		public bool TryGetBookmark(int lineNumber, [NotNullWhen(true)] out Bookmark? bookmark)
 		{
 			bookmark = _bookmarks.FirstOrDefault(r => r.Record.LineNumber == lineNumber);
 			return bookmark != null;
@@ -138,7 +139,7 @@ namespace BlueDotBrigade.Weevil
 			lock (_writeLock)
 			{
 				ImmutableArray<Bookmark> bookmarks = _bookmarks;
-				Bookmark bookmark = bookmarks.FirstOrDefault(r => r.Record.LineNumber == lineNumber);
+				Bookmark? bookmark = bookmarks.FirstOrDefault(r => r.Record.LineNumber == lineNumber);
 
 				if (bookmark != null)
 				{

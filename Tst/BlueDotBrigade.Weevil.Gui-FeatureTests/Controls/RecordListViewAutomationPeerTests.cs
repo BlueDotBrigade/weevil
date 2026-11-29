@@ -24,12 +24,12 @@ namespace BlueDotBrigade.Weevil.Gui.Controls
 			RecordListViewAutomationPeer grid = CreateGridPeer(selectedLineNumber: 2);
 
 			var selectedRows = grid.GetSelectedRowPeers().ToList();
-			RecordItemAutomationPeer firstSelectedRow = grid.FindNextSelectedRowPeer(startAfter: null);
+			RecordItemAutomationPeer? firstSelectedRow = grid.FindNextSelectedRowPeer(startAfter: null);
 
 			((ISelectionProvider)grid.GetPattern(PatternInterface.Selection)).CanSelectMultiple.Should().BeTrue();
 			selectedRows.Select(row => row.LineNumber).Should().Equal(2);
 			SelectionItem(selectedRows[0]).IsSelected.Should().BeTrue();
-			firstSelectedRow.LineNumber.Should().Be(2);
+			firstSelectedRow!.LineNumber.Should().Be(2);
 			grid.FindNextSelectedRowPeer(firstSelectedRow).Should().BeNull();
 		}
 
@@ -37,13 +37,13 @@ namespace BlueDotBrigade.Weevil.Gui.Controls
 		public void GivenAnUnselectedRow_WhenAScreenReaderAddsItToTheSelection_ThenTheGridReportsACtrlClick()
 		{
 			RecordListViewAutomationPeer grid = CreateGridPeer(selectedLineNumber: 2);
-			var firstRow = new RecordItemAutomationPeer(grid.Rows.GetRow(0), grid);
-			RowPressedEventArgs pressed = null;
+			var firstRow = new RecordItemAutomationPeer(grid.Rows!.GetRow(0), grid);
+			RowPressedEventArgs? pressed = null;
 			((RecordListView)grid.Owner).RowPressed += (_, e) => pressed = e;
 
 			SelectionItem(firstRow).AddToSelection();
 
-			((RowViewModel)pressed.Item).LineNumber.Should().Be(1);
+			((RowViewModel)pressed!.Item).LineNumber.Should().Be(1);
 			pressed.Modifiers.Should().Be(ModifierKeys.Control);
 		}
 

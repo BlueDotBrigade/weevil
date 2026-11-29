@@ -3,6 +3,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 	using System;
 	using System.Collections.Generic;
 	using System.Diagnostics;
+	using System.Diagnostics.CodeAnalysis;
 	using System.IO;
 	using System.Threading;
 	using System.Threading.Tasks;
@@ -14,7 +15,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 	/// </summary>
 	public sealed class OpenAsResult
 	{
-		public OpenAsResult(BrowserItem item, string localPath, string extractedFolder)
+		public OpenAsResult(BrowserItem item, string localPath, string? extractedFolder)
 		{
 			this.Item = item;
 			this.LocalPath = localPath;
@@ -37,7 +38,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// <remarks>
 		/// With <see cref="OpenAsDialog.CopiesFolder"/>, a folder of that file's own, kept between opens; otherwise a temporary folder, for the host to delete when it is done.
 		/// </remarks>
-		public string ExtractedFolder { get; }
+		public string? ExtractedFolder { get; }
 	}
 
 	/// <summary>
@@ -63,12 +64,12 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// <summary>
 		/// Stops the extraction that is running, or <see langword="null"/>.
 		/// </summary>
-		private CancellationTokenSource _extraction;
+		private CancellationTokenSource? _extraction;
 
 		/// <summary>
 		/// A file double-clicked, or chosen with Enter, before the host's options were valid: it opens once they are.
 		/// </summary>
-		private BrowserItem _pendingActivation;
+		private BrowserItem? _pendingActivation;
 
 		public OpenAsDialog()
 		{
@@ -98,14 +99,14 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// <summary>
 		/// The item selected changed: a file, folder or zip, or nothing.
 		/// </summary>
-		public event EventHandler<BrowserItem> SelectionChanged;
+		public event EventHandler<BrowserItem?>? SelectionChanged;
 
 		public FileBrowser Browser => this.FileBrowserControl;
 
 		/// <summary>
 		/// The host's options, shown beside the browser.
 		/// </summary>
-		public object OptionsContent
+		public object? OptionsContent
 		{
 			get => GetValue(OptionsContentProperty);
 			set => SetValue(OptionsContentProperty, value);
@@ -115,7 +116,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// Optional: what the dialog shows just above Open, such as the terms the user accepts by opening a file, with a link to them.
 		/// Nothing is shown when it is <see langword="null"/>, the default.
 		/// </summary>
-		public object Notice
+		public object? Notice
 		{
 			get => GetValue(NoticeProperty);
 			set => SetValue(NoticeProperty, value);
@@ -130,18 +131,20 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 			set => SetValue(CanOpenProperty, value);
 		}
 
-		public string InitialLocation
+		public string? InitialLocation
 		{
 			get => this.Browser.InitialLocation;
 			set => this.Browser.InitialLocation = value;
 		}
 
+		[AllowNull]
 		public IReadOnlyList<FileTypeFilter> FileTypes
 		{
 			get => this.Browser.FileTypes;
 			set => this.Browser.FileTypes = value;
 		}
 
+		[AllowNull]
 		public IReadOnlyList<string> RecentFolders
 		{
 			get => this.Browser.RecentFolders;
@@ -157,7 +160,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// Where a file in a zip is extracted: to a folder of its own in here, named by <see cref="IContainerReader.GetCopyKey"/>,
 		/// so the same file opened again finds the companions kept beside it (#1253). <see langword="null"/> extracts to a new temporary folder each time.
 		/// </summary>
-		public string CopiesFolder { get; set; }
+		public string? CopiesFolder { get; set; }
 
 		/// <summary>
 		/// Checks the file chosen before it is extracted or the dialog closes, given the path it will have on disk: for a file in a zip, where it will be extracted to.
@@ -166,19 +169,19 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// <remarks>
 		/// Weevil checks that another instance doesn't have the log open, which would share the copy of a file in a zip (#1254).
 		/// </remarks>
-		public Action<string> CheckBeforeOpening { get; set; }
+		public Action<string>? CheckBeforeOpening { get; set; }
 
 		/// <summary>
 		/// The file chosen, once the dialog closes with Open: otherwise <see langword="null"/>.
 		/// </summary>
-		public OpenAsResult Result { get; private set; }
+		public OpenAsResult? Result { get; private set; }
 
 		/// <summary>
 		/// Writes what the dialog has to report to the host's log, as the dialog has no log of its own (#1333): how much it matters, a message,
 		/// and the exception behind it, or <see langword="null"/>. <see langword="null"/> logs nothing. Called on the UI thread, sometimes after the dialog closes.
 		/// An exception it throws is ignored, so that logging cannot stop the dialog cleaning up.
 		/// </summary>
-		public Action<TraceEventType, string, Exception> Log { get; set; }
+		public Action<TraceEventType, string, Exception?>? Log { get; set; }
 
 		/// <remarks>
 		/// Closing the window, for example with Cancel, stops an extraction that is running (#1251).
@@ -197,7 +200,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 			base.OnClosed(e);
 		}
 
-		private void WriteLog(TraceEventType level, string message, Exception exception)
+		private void WriteLog(TraceEventType level, string message, Exception? exception)
 		{
 			try
 			{
@@ -213,7 +216,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 
 		private async Task OpenAsync()
 		{
-			BrowserItem file = this.Browser.SelectedFile;
+			BrowserItem? file = this.Browser.SelectedFile;
 
 			if (file is null || !this.CanOpen || _isOpening)
 			{
@@ -236,7 +239,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 			{
 				// The copy finished as the window closed: nobody will open it. A copy in a kept folder stays: it may be the log the host has open,
 				// which the dialog cannot tell, and the next open of the same file uses it (#1253).
-				if (localPath is not null && file.Location.IsInArchive && this.CopiesFolder is null)
+				if (localPath is not null && destination is not null && file.Location.IsInArchive && this.CopiesFolder is null)
 				{
 					ContainerReader.TryDeleteFolder(destination);
 				}
@@ -257,11 +260,11 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// <returns>
 		/// The file on disk, or <see langword="null"/> when the extraction failed or was cancelled, leaving nothing behind; and the folder a file in a zip is extracted to.
 		/// </returns>
-		private async Task<(string LocalPath, string Destination)> ExtractAsync(BrowserItem file)
+		private async Task<(string? LocalPath, string? Destination)> ExtractAsync(BrowserItem file)
 		{
-			string destination = null;
+			string? destination = null;
 			var copiesFolder = this.CopiesFolder;
-			Action<string> checkBeforeOpening = this.CheckBeforeOpening;
+			Action<string>? checkBeforeOpening = this.CheckBeforeOpening;
 
 			using var extraction = new CancellationTokenSource();
 			_extraction = extraction;
@@ -277,6 +280,8 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 					destination = file.Location.IsInArchive && copiesFolder is not null
 						? Path.Combine(copiesFolder, reader.GetCopyKey(file.Location))
 						: Path.Combine(Path.GetTempPath(), "BlueDotBrigade.OpenAs.Extracted", Guid.NewGuid().ToString("N"));
+
+					Debug.Assert(!file.Location.IsComputer, "A file selected in the browser is never This PC.");
 
 					checkBeforeOpening?.Invoke(file.Location.IsInArchive ? Path.Combine(destination, file.Location.Name) : file.Location.FileSystemPath);
 

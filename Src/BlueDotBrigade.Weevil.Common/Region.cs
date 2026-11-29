@@ -39,7 +39,7 @@ namespace BlueDotBrigade.Weevil
 			};
 		}
 
-		public Region(string name, RelatesTo startsAt, RelatesTo endsAt)
+		public Region(string? name, RelatesTo startsAt, RelatesTo endsAt)
 		{
 			this.Name = name ?? string.Empty;
 			this.Minimum = startsAt ?? throw new ArgumentNullException(nameof(startsAt));

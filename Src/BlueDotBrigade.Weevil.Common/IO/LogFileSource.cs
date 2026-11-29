@@ -39,7 +39,7 @@ namespace BlueDotBrigade.Weevil.IO
 		private long _endOffset;
 
 		// The checksum of each block from the one holding `StartOffset`, over its bytes within the range parsed: null until the source is complete.
-		private ulong[] _checksums;
+		private ulong[]? _checksums;
 
 		private int _hasGrown;
 		private int _hasChanged;
@@ -50,7 +50,7 @@ namespace BlueDotBrigade.Weevil.IO
 		// The file read: a copy, for a log extracted from a zip, whose path the analyst never chose (#1312).
 		private readonly string _filePath;
 
-		internal LogFileSource(string filePath, string path, long startOffset, long lengthWhenOpened)
+		internal LogFileSource(string filePath, string? path, long startOffset, long lengthWhenOpened)
 		{
 			_filePath = filePath;
 			this.Path = string.IsNullOrEmpty(path) ? filePath : path;
@@ -105,7 +105,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <param name="lengthWhenOpened">The log's length now, so a log parsed only in part is not taken for one that grew.</param>
 		/// <param name="checksums">What <see cref="GetChecksums"/> returned for the same range: one checksum for each block it covers.</param>
 		/// <param name="displayPath">The log as the analyst knows it, when <paramref name="path"/> is a copy: see <see cref="Path"/>.</param>
-		public static LogFileSource Create(string path, long startOffset, long endOffset, long lengthWhenOpened, ReadOnlySpan<ulong> checksums, string displayPath = null)
+		public static LogFileSource Create(string path, long startOffset, long endOffset, long lengthWhenOpened, ReadOnlySpan<ulong> checksums, string? displayPath = null)
 		{
 			ArgumentException.ThrowIfNullOrEmpty(path);
 			ArgumentOutOfRangeException.ThrowIfNegative(startOffset);

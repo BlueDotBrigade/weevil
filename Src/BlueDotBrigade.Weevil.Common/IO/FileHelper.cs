@@ -118,7 +118,7 @@
 		/// <paramref name="mode" /> contains an invalid value.</exception>
 		public static FileStream Open(string path, FileMode mode, FileAccess access, FileShare share)
 		{
-			FileStream stream = null;
+			FileStream? stream = null;
 			Exception capturedException = new IOException($"An unknown problem has occurred while trying to open the requested file. Path={path}");
 
 			DateTime startedAt = DateTime.Now;

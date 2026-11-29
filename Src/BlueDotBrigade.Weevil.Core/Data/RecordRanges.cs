@@ -24,7 +24,6 @@ namespace BlueDotBrigade.Weevil.Data
 		/// </remarks>
 		public static (int Start, int End)[] Split(RecordList records, bool alignToChunks, int workerCount)
 		{
-			ArgumentNullException.ThrowIfNull(records);
 			ArgumentOutOfRangeException.ThrowIfLessThan(workerCount, 1);
 
 			var ranges = new List<(int Start, int End)>();

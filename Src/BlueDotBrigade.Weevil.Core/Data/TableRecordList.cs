@@ -15,7 +15,7 @@ namespace BlueDotBrigade.Weevil.Data
 		private readonly RecordTable _table;
 
 		// Null when the list holds every record of the table, in order.
-		private readonly int[] _recordNumbers;
+		private readonly int[]? _recordNumbers;
 
 		/// <summary>
 		/// The table, when the list holds every one of its records in order, as after a full parse: otherwise <see langword="null"/>.
@@ -23,7 +23,7 @@ namespace BlueDotBrigade.Weevil.Data
 		/// <remarks>
 		/// The saved index keeps this table, so a log can be reopened without parsing (#1023).
 		/// </remarks>
-		internal RecordTable WholeTable => _recordNumbers == null ? _table : null;
+		internal RecordTable? WholeTable => _recordNumbers == null ? _table : null;
 
 		public TableRecordList(RecordTable table)
 			: this(table, null)
@@ -31,9 +31,9 @@ namespace BlueDotBrigade.Weevil.Data
 			// nothing to do
 		}
 
-		private TableRecordList(RecordTable table, int[] recordNumbers)
+		private TableRecordList(RecordTable table, int[]? recordNumbers)
 		{
-			_table = table ?? throw new ArgumentNullException(nameof(table));
+			_table = table;
 			_recordNumbers = recordNumbers;
 		}
 

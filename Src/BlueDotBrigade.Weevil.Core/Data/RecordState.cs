@@ -23,8 +23,8 @@ namespace BlueDotBrigade.Weevil.Data
 
 		public RecordState(AnnotationStore annotations, FlagSet flags)
 		{
-			this.Annotations = annotations ?? throw new ArgumentNullException(nameof(annotations));
-			this.Flags = flags ?? throw new ArgumentNullException(nameof(flags));
+			this.Annotations = annotations;
+			this.Flags = flags;
 		}
 
 		/// <summary>
@@ -43,27 +43,77 @@ namespace BlueDotBrigade.Weevil.Data
 		public ElapsedTimes ElapsedTimes
 		{
 			get => Volatile.Read(ref _elapsedTimes);
-			set => Volatile.Write(ref _elapsedTimes, value ?? throw new ArgumentNullException(nameof(value)));
+			set => Volatile.Write(ref _elapsedTimes, value);
 		}
 
-		public string GetComment(IRecord record) => this.Annotations.GetComment(record.LineNumber);
+		public string GetComment(IRecord record)
+		{
+			ArgumentNullException.ThrowIfNull(record);
 
-		public bool HasComment(IRecord record) => this.Annotations.HasComment(record.LineNumber);
+			return this.Annotations.GetComment(record.LineNumber);
+		}
 
-		public bool IsPinned(IRecord record) => this.Annotations.IsPinned(record.LineNumber);
+		public bool HasComment(IRecord record)
+		{
+			ArgumentNullException.ThrowIfNull(record);
 
-		public bool IsFlagged(IRecord record) => this.Flags.IsFlagged(record.LineNumber);
+			return this.Annotations.HasComment(record.LineNumber);
+		}
 
-		public TimeSpan GetElapsedTime(IRecord record) => this.ElapsedTimes.Get(record.LineNumber);
+		public bool IsPinned(IRecord record)
+		{
+			ArgumentNullException.ThrowIfNull(record);
 
-		public void SetComment(IRecord record, string comment) => this.Annotations.SetComment(record.LineNumber, comment);
+			return this.Annotations.IsPinned(record.LineNumber);
+		}
 
-		public void AppendComment(IRecord record, string comment) => this.Annotations.AppendComment(record.LineNumber, comment);
+		public bool IsFlagged(IRecord record)
+		{
+			ArgumentNullException.ThrowIfNull(record);
 
-		public void SetPinned(IRecord record, bool isPinned) => this.Annotations.SetPinned(record.LineNumber, isPinned);
+			return this.Flags.IsFlagged(record.LineNumber);
+		}
 
-		public void SetFlagged(IRecord record, bool isFlagged) => this.Flags.SetFlagged(record.LineNumber, isFlagged);
+		public TimeSpan GetElapsedTime(IRecord record)
+		{
+			ArgumentNullException.ThrowIfNull(record);
 
-		public void SetFlagged(RecordList records, bool isFlagged) => this.Flags.SetFlagged(records, isFlagged);
+			return this.ElapsedTimes.Get(record.LineNumber);
+		}
+
+		public void SetComment(IRecord record, string comment)
+		{
+			ArgumentNullException.ThrowIfNull(record);
+
+			this.Annotations.SetComment(record.LineNumber, comment);
+		}
+
+		public void AppendComment(IRecord record, string comment)
+		{
+			ArgumentNullException.ThrowIfNull(record);
+
+			this.Annotations.AppendComment(record.LineNumber, comment);
+		}
+
+		public void SetPinned(IRecord record, bool isPinned)
+		{
+			ArgumentNullException.ThrowIfNull(record);
+
+			this.Annotations.SetPinned(record.LineNumber, isPinned);
+		}
+
+		public void SetFlagged(IRecord record, bool isFlagged)
+		{
+			ArgumentNullException.ThrowIfNull(record);
+
+			this.Flags.SetFlagged(record.LineNumber, isFlagged);
+		}
+
+		public void SetFlagged(RecordList records, bool isFlagged)
+		{
+			ArgumentNullException.ThrowIfNull(records);
+
+			this.Flags.SetFlagged(records, isFlagged);
+		}
 	}
 }

@@ -40,7 +40,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 		/// <summary>
 		/// Returns <see langword="true"/> when <paramref name="value"/> was produced by <see cref="Encrypt"/>.
 		/// </summary>
-		public static bool IsProtected(string value) =>
+		public static bool IsProtected(string? value) =>
 			!string.IsNullOrEmpty(value) && value.StartsWith(EncryptedPrefix, StringComparison.Ordinal);
 
 		/// <summary>

@@ -33,7 +33,7 @@
 		}
 
 		/// <param name="regex">The expression the user enters, or <see langword="null"/> when the user cancels.</param>
-		private static IUserDialog CreateDialog(string regex)
+		private static IUserDialog CreateDialog(string? regex)
 		{
 			var isCancelled = regex is null;
 			IUserDialog userDialog = Substitute.For<IUserDialog>();

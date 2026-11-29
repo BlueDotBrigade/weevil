@@ -12,7 +12,7 @@ namespace BlueDotBrigade.Weevil.Cli.Security
 
 		public SecureCommands(OutputOptions output)
 		{
-			_output = output ?? throw new System.ArgumentNullException(nameof(output));
+			_output = output;
 		}
 
 		[Command(

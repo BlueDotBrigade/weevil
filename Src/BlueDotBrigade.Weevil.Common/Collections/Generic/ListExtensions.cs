@@ -9,10 +9,7 @@
 	{
 		public static ImmutableArray<T> ToImmutableArray<T>(this IList<T> source)
 		{
-			if (source == null)
-			{
-				throw new ArgumentNullException(nameof(source));
-			}
+			ArgumentNullException.ThrowIfNull(source);
 
 			return ImmutableArray.Create(source.ToArray());
 		}
@@ -21,14 +18,8 @@
 			this IList<TValue> destination,
 			IEnumerable<TValue> source)
 		{
-			if (source == null)
-			{
-				throw new ArgumentNullException(nameof(source));
-			}
-			if (destination == null)
-			{
-				throw new ArgumentNullException(nameof(destination));
-			}
+			ArgumentNullException.ThrowIfNull(source);
+			ArgumentNullException.ThrowIfNull(destination);
 
 			foreach (TValue value in source)
 			{

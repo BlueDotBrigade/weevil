@@ -23,6 +23,12 @@
   <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
     <!-- BDB000: dsl.config.xml is missing or can't be parsed, so BlueDotBrigade.Analyzers checks nothing. An error, so a typo in the file fails the build (#1347). It has no location in a file, so .editorconfig's severities don't reach it. -->
     <WarningsAsErrors>$(WarningsAsErrors);BDB000</WarningsAsErrors>
+    <!-- Nullable reference types in every project (#1278): the compiler proves where null can go. Doc/Guides/NullHandling.md. -->
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <!-- Nullable warnings are build errors, except in the research projects, which are dated records and keep them as warnings. Their path is tested relative to the repository, so where the repository is checked out doesn't matter. -->
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj' and !$([MSBuild]::MakeRelative('$(MSBuildThisFileDirectory)', '$(MSBuildProjectDirectory)').Replace('\', '/').ToLowerInvariant().StartsWith('doc/research/'))">
+    <WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
   </PropertyGroup>
   <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
     <!-- Words the spelling rule accepts: CA1704, from Text.Analyzers, which only Common references (#1271). Text.Analyzers reads an .xml or .dic whose name contains "dictionary" or "custom". -->

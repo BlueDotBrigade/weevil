@@ -40,7 +40,7 @@
 		private readonly IUiDispatcher _uiDispatcher;
 		private readonly string _weevilDisplayVersion;
 		private readonly string _thirdPartyNoticesPath;
-		private readonly string _sourceFilePath;
+		private readonly string? _sourceFilePath;
 		private readonly Timer _timer;
 
 		internal AboutDialog(
@@ -48,7 +48,7 @@
 			string weevilDisplayVersion, 
 			string licensePath, 
 			string thirdPartyNoticesPath, 
-			string sourceFilePath)
+			string? sourceFilePath)
 		{
 			_uiDispatcher = uiDispatcher;
 			_weevilDisplayVersion = weevilDisplayVersion;
@@ -75,7 +75,7 @@
 			_timer.Start();
 		}
 
-		private void OnTimerElapsed(object sender, ElapsedEventArgs e)
+		private void OnTimerElapsed(object? sender, ElapsedEventArgs e)
 		{
 			_uiDispatcher.Invoke(() =>
 			{
@@ -104,7 +104,7 @@
 				$"Build Configuration: {BuildConfiguration}" + Environment.NewLine;
 		}
 
-		private static string GetMetrics(string sourceFilePath)
+		private static string GetMetrics(string? sourceFilePath)
 		{
 			var result = string.Empty;
 
@@ -146,7 +146,7 @@
 			return result;
 		}
 
-		private static StorageUnit GetFileSize(string sourceFilePath)
+		private static StorageUnit GetFileSize(string? sourceFilePath)
 		{
 			StorageUnit fileSize = StorageUnit.Zero;
 

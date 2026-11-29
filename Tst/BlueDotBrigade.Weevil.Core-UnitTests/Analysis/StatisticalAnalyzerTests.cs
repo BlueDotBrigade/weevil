@@ -111,7 +111,7 @@ namespace BlueDotBrigade.Weevil.Analysis
 
 			results.Data["Count"].Should().Be(2d);
 			results.Data["Mean"].Should().Be(15d);
-			var range = (RangeResult)results.Data["Range"];
+			RangeResult range = results.Data["Range"].Should().BeOfType<RangeResult>().Subject;
 			range.StartAt.Should().BeNull();
 			range.EndAt.Should().BeNull();
 		}
@@ -136,7 +136,7 @@ namespace BlueDotBrigade.Weevil.Analysis
 
 			results.Data["Count"].Should().Be(3d);
 			results.Data["Mean"].Should().Be(2d);
-			var range = (RangeResult)results.Data["Range"];
+			RangeResult range = results.Data["Range"].Should().BeOfType<RangeResult>().Subject;
 			range.StartAt.Should().Be(knownTime1);
 			range.EndAt.Should().Be(knownTime2);
 		}

@@ -25,7 +25,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 			try
 			{
 				tracker.StartSession("WeevilGui.exe", new Version(1, 2, 3), firstPath);
-				Guid firstSessionId = tracker.CurrentSession.SessionId;
+				Guid firstSessionId = tracker.CurrentSession!.SessionId;
 
 				tracker.StartSession("WeevilGui.exe", new Version(1, 2, 3), secondPath);
 
@@ -63,7 +63,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 				tracker.StartSession("WeevilGui.exe", new Version(3, 1), sourcePath);
 				tracker.RecordHelpOpen();
 				tracker.RecordHelpOpen();
-				TelemetrySession endedSession = tracker.EndSession();
+				TelemetrySession? endedSession = tracker.EndSession();
 
 				endedSession.Should().NotBeNull();
 				endedSession!.Metrics.Single(m => m.MetricKey == "Help.Opened").MetricCount.Should().Be(2);
@@ -195,7 +195,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 			{
 				tracker.StartSession("WeevilCli.exe", new Version(2, 0), sourcePath);
 				tracker.RecordActivity(TelemetryActivityKind.RecordSelectionChanged);
-				TelemetrySession endedSession = tracker.EndSession();
+				TelemetrySession? endedSession = tracker.EndSession();
 
 				endedSession.Should().NotBeNull();
 				endedSession!.SessionActiveMinutes.Should().Be(20);
@@ -223,7 +223,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 			{
 				tracker.StartSession("WeevilGui.exe", new Version(1, 0), sourcePath);
 				tracker.RecordActivity(TelemetryActivityKind.RecordSelectionChanged);
-				TelemetrySession ended = tracker.EndSession();
+				TelemetrySession? ended = tracker.EndSession();
 
 				ended.Should().NotBeNull();
 				ended!.SessionActiveMinutes.Should().Be(12);
@@ -253,7 +253,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 				tracker.StartSession("WeevilGui.exe", new Version(1, 0), sourcePath);
 				tracker.RecordActivity(TelemetryActivityKind.ViewportChanged);
 				tracker.RecordActivity(TelemetryActivityKind.ViewportChanged);
-				TelemetrySession ended = tracker.EndSession();
+				TelemetrySession? ended = tracker.EndSession();
 
 				ended.Should().NotBeNull();
 				ended!.SessionActiveMinutes.Should().Be(30);
@@ -283,7 +283,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 				tracker.StartSession("WeevilGui.exe", new Version(1, 0), sourcePath);
 				tracker.RecordActivity(TelemetryActivityKind.FilterApplied);
 				tracker.RecordActivity(TelemetryActivityKind.RecordSelectionChanged);
-				TelemetrySession ended = tracker.EndSession();
+				TelemetrySession? ended = tracker.EndSession();
 
 				ended.Should().NotBeNull();
 				ended!.SessionActiveMinutes.Should().Be(25);
@@ -311,7 +311,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 			{
 				tracker.StartSession("WeevilGui.exe", new Version(1, 0), sourcePath);
 				tracker.RecordActivity(TelemetryActivityKind.RecordSelectionChanged);
-				TelemetrySession ended = tracker.EndSession();
+				TelemetrySession? ended = tracker.EndSession();
 
 				ended.Should().NotBeNull();
 				ended!.SessionActiveMinutes.Should().Be(17);
@@ -337,7 +337,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 			try
 			{
 				tracker.StartSession("WeevilGui.exe", new Version(1, 0), sourcePath);
-				TelemetrySession ended = tracker.EndSession();
+				TelemetrySession? ended = tracker.EndSession();
 
 				ended.Should().NotBeNull();
 				ended!.SessionActiveMinutes.Should().Be(15);
@@ -369,7 +369,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 				tracker.StartSession("WeevilGui.exe", new Version(3, 1), sourcePath);
 				tracker.Increment(TelemetryMetrics.FilterApplied);
 				tracker.Increment(TelemetryMetrics.FilterApplied);
-				TelemetrySession endedSession = tracker.EndSession();
+				TelemetrySession? endedSession = tracker.EndSession();
 
 				endedSession.Should().NotBeNull();
 				endedSession!.Metrics.Single(m => m.MetricKey == "Filter.Applied").MetricCount.Should().Be(2);
@@ -397,7 +397,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 			try
 			{
 				tracker.StartSession("WeevilGui.exe", new Version(1, 0), firstPath);
-				Guid firstSessionId = tracker.CurrentSession.SessionId;
+				Guid firstSessionId = tracker.CurrentSession!.SessionId;
 				uploadWorker.Reset();
 
 				tracker.StartSession("WeevilGui.exe", new Version(1, 0), secondPath);
@@ -427,10 +427,10 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 			try
 			{
 				tracker.StartSession("WeevilCli.exe", new Version(2, 0), sourcePath);
-				Guid sessionId = tracker.CurrentSession.SessionId;
+				Guid sessionId = tracker.CurrentSession!.SessionId;
 				uploadWorker.Reset();
 
-				TelemetrySession endedSession = tracker.EndSession();
+				TelemetrySession? endedSession = tracker.EndSession();
 
 				store.SavedSessions.Should().ContainSingle()
 					.Which.SessionId.Should().Be(sessionId);
@@ -503,7 +503,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 			{
 				tracker.StartSession("WeevilGui.exe", new Version(1, 0), sourcePath);
 				tracker.RecordHelpOpen();
-				TelemetrySession endedSession = tracker.EndSession();
+				TelemetrySession? endedSession = tracker.EndSession();
 
 				tracker.CurrentSession.Should().BeNull();
 				endedSession.Should().NotBeNull();

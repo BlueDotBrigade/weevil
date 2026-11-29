@@ -29,9 +29,9 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 		public TelemetrySessionLifecycle(
 			Func<DateTime> utcNow,
 			TimeSpan activityLeaseDuration,
-			ITelemetrySessionStore sessionStore = null,
-			ITelemetryUploadWorker uploadWorker = null,
-			Func<bool> isTelemetryEnabled = null)
+			ITelemetrySessionStore? sessionStore = null,
+			ITelemetryUploadWorker? uploadWorker = null,
+			Func<bool>? isTelemetryEnabled = null)
 		{
 			_gate = new object();
 			_utcNow = utcNow ?? throw new ArgumentNullException(nameof(utcNow));
@@ -48,9 +48,9 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 			DefaultActivityLeaseDuration,
 			isTelemetryEnabled: TelemetryConsent.IsEnabled);
 
-		public TelemetrySession CurrentSession { get; private set; }
+		public TelemetrySession? CurrentSession { get; private set; }
 
-		public TelemetrySession LastEndedSession { get; private set; }
+		public TelemetrySession? LastEndedSession { get; private set; }
 
 		/// <summary>
 		/// Configures the telemetry client used to upload session data.
@@ -60,7 +60,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 		/// </param>
 		// Intentional broad exception catching: telemetry failures must never propagate to the user workflow.
 #pragma warning disable CA1031
-		public void Configure(ITelemetryClient client)
+		public void Configure(ITelemetryClient? client)
 		{
 			try
 			{
@@ -80,7 +80,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 #pragma warning disable CA1031
 		public void StartSession(
 			string application,
-			Version version,
+			Version? version,
 			string sourceFilePath,
 			long installedRamMb = 0,
 			string installedCpu = "",
@@ -93,7 +93,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 					return;
 				}
 
-				TelemetrySession endedSession;
+				TelemetrySession? endedSession;
 
 				lock (_gate)
 				{
@@ -136,9 +136,9 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 
 		// Intentional broad exception catching: telemetry failures must never propagate to the user workflow.
 #pragma warning disable CA1031
-		public TelemetrySession EndSession()
+		public TelemetrySession? EndSession()
 		{
-			TelemetrySession endedSession = null;
+			TelemetrySession? endedSession = null;
 
 			try
 			{
@@ -312,7 +312,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 			this.CurrentSession.SessionActiveMinutes = _activeUsageAccumulator.ActiveMinutes;
 		}
 
-		private TelemetrySession EndCurrentSessionInternal(DateTime endedAtUtc)
+		private TelemetrySession? EndCurrentSessionInternal(DateTime endedAtUtc)
 		{
 			if (this.CurrentSession is null)
 			{

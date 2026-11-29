@@ -59,7 +59,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// and the application log says why it isn't locked. A log that doesn't exist isn't locked either: opening it fails anyway.
 		/// </returns>
 		/// <exception cref="LogInUseException">Another instance of Weevil, or another engine in this one, has the log open.</exception>
-		public static LogLock Acquire(string logPath)
+		public static LogLock? Acquire(string logPath)
 		{
 			if (!System.IO.File.Exists(logPath))
 			{
@@ -250,7 +250,7 @@ namespace BlueDotBrigade.Weevil.IO
 
 		private static LogInUseException Refuse(string logPath, string lockPath, IOException reason)
 		{
-			(string User, string Computer) owner = ReadOwner(lockPath);
+			(string? User, string? Computer) owner = ReadOwner(lockPath);
 			var refusal = new LogInUseException(logPath, owner.User, owner.Computer, reason);
 
 			Log.Default.Write(LogSeverityType.Warning, $"{refusal.Message} Path={logPath}");
@@ -270,10 +270,10 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <returns>
 		/// Who holds the lock, or <see langword="null"/> for what can't be read, for example while the other Weevil is still writing it.
 		/// </returns>
-		private static (string User, string Computer) ReadOwner(string lockPath)
+		private static (string? User, string? Computer) ReadOwner(string lockPath)
 		{
-			string user = null;
-			string computer = null;
+			string? user = null;
+			string? computer = null;
 
 			try
 			{

@@ -45,9 +45,9 @@
 
 			foreach (IExpression expression in _expressions)
 			{
-				if (expression is RegularExpression)
+				if (expression is RegularExpression regularExpression)
 				{
-					results.Add(expression as RegularExpression);
+					results.Add(regularExpression);
 				}
 			}
 

@@ -12,5 +12,5 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 	/// <param name="DisplayPath">For a log in a zip, the path the analyst knows it by, with the zip read like a folder (#1312): otherwise <see langword="null"/>.</param>
 	/// <param name="Part">The part of the log to open: the whole log when <see langword="null"/> (#1214).</param>
 	/// <param name="Context">What the log's plugin needs to read it, from its own options (#1216): none when <see langword="null"/>.</param>
-	internal sealed record OpenAsChoice(string LogPath, string ExtractedFolder, StorageMode StorageMode, OpenAsAdvice Advice, string DisplayPath = null, LogPart Part = null, ContextDictionary Context = null);
+	internal sealed record OpenAsChoice(string LogPath, string? ExtractedFolder, StorageMode StorageMode, OpenAsAdvice? Advice, string? DisplayPath = null, LogPart? Part = null, ContextDictionary? Context = null);
 }

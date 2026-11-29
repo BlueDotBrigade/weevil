@@ -113,7 +113,7 @@
 			}
 		}
 
-		private static void ApplyCaretBrush(TextBox textBox, Brush brush)
+		private static void ApplyCaretBrush(TextBox textBox, Brush? brush)
 		{
 			if (brush == null)
 			{

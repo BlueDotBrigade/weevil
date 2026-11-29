@@ -26,7 +26,7 @@ namespace BlueDotBrigade.Weevil.Cli.Analysis
 
 		public InsightCommands(OutputOptions output)
 		{
-			_output = output ?? throw new ArgumentNullException(nameof(output));
+			_output = output;
 		}
 
 		[Command(

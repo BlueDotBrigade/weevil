@@ -13,7 +13,7 @@
 
 		public UiDispatcher(Dispatcher dispatcher)
 		{
-			_dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
+			_dispatcher = dispatcher;
 		}
 
 		public void Invoke(Action callback)

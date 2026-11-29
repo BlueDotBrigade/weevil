@@ -16,7 +16,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// </summary>
 		public static readonly LogPart Whole = new LogPart(null, null, Range.All);
 
-		private LogPart(string sectionName, string regionName, Range lines)
+		private LogPart(string? sectionName, string? regionName, Range lines)
 		{
 			this.SectionName = sectionName;
 			this.RegionName = regionName;
@@ -26,12 +26,12 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <summary>
 		/// The name of the level-1 section open: otherwise <see langword="null"/>.
 		/// </summary>
-		public string SectionName { get; }
+		public string? SectionName { get; }
 
 		/// <summary>
 		/// The name of the region open: otherwise <see langword="null"/>.
 		/// </summary>
-		public string RegionName { get; }
+		public string? RegionName { get; }
 
 		/// <summary>
 		/// The line numbers asked for: <see cref="Range.All"/> for the whole log, and for a section or region, its lines when it was opened.

@@ -20,7 +20,7 @@
 		private readonly CoreEngine _coreEngine;
 		private readonly ITelemetryMetricRecorder _telemetryRecorder;
 
-		internal AnalysisManager(CoreEngine coreEngine, ICoreExtension coreExtension, ITelemetryMetricRecorder telemetryRecorder = null)
+		internal AnalysisManager(CoreEngine coreEngine, ICoreExtension coreExtension, ITelemetryMetricRecorder? telemetryRecorder = null)
 		{
 			_coreEngine = coreEngine;
 			_coreExtension = coreExtension;

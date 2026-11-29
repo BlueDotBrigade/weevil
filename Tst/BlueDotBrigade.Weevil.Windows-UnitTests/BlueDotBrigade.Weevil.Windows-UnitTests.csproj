@@ -3,7 +3,6 @@
 	<PropertyGroup>
 		<TargetFramework>$(WeevilTargetFramework)-windows</TargetFramework>
 		<OutputType>Library</OutputType>
-		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<RootNamespace>BlueDotBrigade.Weevil.Windows</RootNamespace>
 		<PlatformTarget>x64</PlatformTarget>

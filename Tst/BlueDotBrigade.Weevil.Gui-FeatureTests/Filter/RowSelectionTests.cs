@@ -10,13 +10,12 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 	[TestClass]
 	public class RowSelectionTests
 	{
-		private string _logPath = string.Empty;
-		private IEngine _engine;
+		private readonly string _logPath;
+		private readonly IEngine _engine;
+		private readonly RowSelection _selection;
 		private RowList _rows;
-		private RowSelection _selection;
 
-		[TestInitialize]
-		public void Setup()
+		public RowSelectionTests()
 		{
 			// One record per line: line N is at position N - 1.
 			_logPath = Path.Combine(Path.GetTempPath(), $"RowSelectionTests.{Guid.NewGuid():N}.log");

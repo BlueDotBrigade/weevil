@@ -24,7 +24,7 @@ namespace BlueDotBrigade.Weevil.PowerShell
     public class GetRecordsCmdlet : Cmdlet
     {
         [Parameter(Position = 0, Mandatory = true)]
-        public string FilePath { get; set; }
+        public string FilePath { get; set; } = string.Empty;
 
         [Parameter(Position = 1, Mandatory = false)]
         public FilterType FilterType { get; set; } = FilterType.RegularExpression;
@@ -48,13 +48,13 @@ namespace BlueDotBrigade.Weevil.PowerShell
         /// Opens only this region, one of those the log's sidecar lists (#1213). By default, the whole log is opened.
         /// </summary>
         [Parameter(Mandatory = false, HelpMessage = "Opens only this region, one of those the log's sidecar lists.")]
-        public string Region { get; set; }
+        public string? Region { get; set; }
 
         /// <summary>
         /// Opens only this level-1 section, one of those the log's sidecar lists, with the sections nested in it (#1212). By default, the whole log is opened.
         /// </summary>
         [Parameter(Mandatory = false, HelpMessage = "Opens only this level-1 section, one of those the log's sidecar lists, with the sections nested in it.")]
-        public string Section { get; set; }
+        public string? Section { get; set; }
 
         protected override void ProcessRecord()
         {

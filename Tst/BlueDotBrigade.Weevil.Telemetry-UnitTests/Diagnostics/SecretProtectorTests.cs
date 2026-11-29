@@ -41,7 +41,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 		[TestMethod]
 		public void GivenNullSecret_WhenEncryptCalled_ThenThrowsArgumentNullException()
 		{
-			Action act = () => SecretProtector.Encrypt(null);
+			Action act = () => SecretProtector.Encrypt(null!);
 
 			act.Should().Throw<ArgumentNullException>();
 		}

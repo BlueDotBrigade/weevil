@@ -10,7 +10,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		private readonly Stack<Location> _back = new Stack<Location>();
 		private readonly Stack<Location> _forward = new Stack<Location>();
 
-		public Location Current { get; private set; }
+		public Location? Current { get; private set; }
 
 		public bool CanGoBack => _back.Count > 0;
 
@@ -34,14 +34,22 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 
 		public Location GoBack()
 		{
-			_forward.Push(this.Current);
+			if (this.Current is not null)
+			{
+				_forward.Push(this.Current);
+			}
+
 			this.Current = _back.Pop();
 			return this.Current;
 		}
 
 		public Location GoForward()
 		{
-			_back.Push(this.Current);
+			if (this.Current is not null)
+			{
+				_back.Push(this.Current);
+			}
+
 			this.Current = _forward.Pop();
 			return this.Current;
 		}

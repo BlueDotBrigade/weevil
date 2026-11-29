@@ -83,8 +83,8 @@
 
 		internal DashboardDialog(Version weevilVersion, IEngine engine, IBulletinMediator bulletinMediator)
 		{
-			_engine = engine ?? throw new ArgumentNullException(nameof(engine));
-			_bulletinMediator = bulletinMediator ?? throw new ArgumentNullException(nameof(bulletinMediator));
+			_engine = engine;
+			_bulletinMediator = bulletinMediator;
 
 			InitializeComponent();
 

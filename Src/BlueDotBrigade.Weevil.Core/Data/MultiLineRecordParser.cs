@@ -155,7 +155,7 @@
 			var isMultiLine = false;
 
 			// Built only for a record that keeps a string, and only when continuation lines are found, because most records are a single line.
-			StringBuilder multilineContent = null;
+			StringBuilder? multilineContent = null;
 
 			while (_dataSource.TryReadLine(out var offset, out var length, out var line))
 			{
@@ -205,7 +205,7 @@
 		/// A single-line <see cref="Record"/> is kept as the parser created it; it is immutable, so no copy is needed.
 		/// A multi-line record is created again, because whether it is multi-line is fixed when a record is created (#1012).
 		/// </remarks>
-		private static IRecord KeepString(IRecord record, StringBuilder multilineContent)
+		private static IRecord KeepString(IRecord record, StringBuilder? multilineContent)
 		{
 			if (multilineContent != null || !(record is Record))
 			{
@@ -226,7 +226,7 @@
 		/// </summary>
 		private void CompleteChunk(long endOffset)
 		{
-			ContentChunk chunk = null;
+			ContentChunk? chunk = null;
 
 			foreach (ReadRecord read in _unchunked)
 			{
@@ -255,26 +255,26 @@
 		internal readonly struct ParsedRecord
 		{
 			private readonly ReadRecord _read;
-			private readonly ContentChunk _chunk;
+			private readonly ContentChunk? _chunk;
 
-			public ParsedRecord(ReadRecord read, ContentChunk chunk)
+			public ParsedRecord(ReadRecord read, ContentChunk? chunk)
 			{
 				_read = read;
 				_chunk = chunk;
 			}
 
-			public int LineNumber => _chunk == null ? _read.Record.LineNumber : _read.LineNumber;
+			public int LineNumber => _chunk == null ? this.Kept.LineNumber : _read.LineNumber;
 
 			public IRecord CreateRecord()
 			{
 				return _chunk == null
-					? _read.Record
+					? this.Kept
 					: new Record(
 						_read.LineNumber,
 						_read.CreatedAt,
 						_read.Severity,
 						_chunk,
-						this.ContentOffset,
+						GetContentOffset(_chunk),
 						_read.Length,
 						_read.IsMultiLine,
 						_read.WasGeneratedByUi);
@@ -284,16 +284,19 @@
 			{
 				if (_chunk == null)
 				{
-					IRecord record = _read.Record;
+					IRecord record = this.Kept;
 					table.Add(record.LineNumber, record.CreatedAt, new RecordFacts(record.Severity, record.IsMultiLine, record.WasGeneratedByUi), record.Content);
 				}
 				else
 				{
-					table.Add(_read.LineNumber, _read.CreatedAt, new RecordFacts(_read.Severity, _read.IsMultiLine, _read.WasGeneratedByUi), _chunk, this.ContentOffset, _read.Length);
+					table.Add(_read.LineNumber, _read.CreatedAt, new RecordFacts(_read.Severity, _read.IsMultiLine, _read.WasGeneratedByUi), _chunk, GetContentOffset(_chunk), _read.Length);
 				}
 			}
 
-			private int ContentOffset => (int)(_read.Offset - _chunk.FileOffset);
+			// A record without a chunk keeps its string.
+			private IRecord Kept => _read.Record ?? throw new InvalidOperationException("The record is in a chunk, so it keeps no string.");
+
+			private int GetContentOffset(ContentChunk chunk) => (int)(_read.Offset - chunk.FileOffset);
 		}
 
 		/// <summary>
@@ -346,7 +349,7 @@
 			}
 
 			// Only for a record that keeps its string; for the others, only what the parser found is kept, so its line's text can be collected (#1133).
-			public IRecord Record { get; }
+			public IRecord? Record { get; }
 
 			public int LineNumber { get; }
 

@@ -39,7 +39,7 @@ namespace BlueDotBrigade.Weevil.IO
 			this.StorageMode = storageMode;
 			this.StartOffset = startOffset;
 			this.EndOffset = endOffset;
-			this.Checksums = checksums ?? throw new ArgumentNullException(nameof(checksums));
+			this.Checksums = checksums;
 		}
 
 		public string PluginName { get; }
@@ -72,9 +72,6 @@ namespace BlueDotBrigade.Weevil.IO
 		/// </summary>
 		public static SavedParse Create(IPlugin plugin, StorageMode storageMode, LogFileSource parsed)
 		{
-			ArgumentNullException.ThrowIfNull(plugin);
-			ArgumentNullException.ThrowIfNull(parsed);
-
 			return new SavedParse(
 				plugin.Name,
 				GetBuildId(plugin.GetType()),
@@ -94,8 +91,6 @@ namespace BlueDotBrigade.Weevil.IO
 		/// </param>
 		public bool IsSameParser(IPlugin plugin, StorageMode storageMode, bool isQuickToDecode)
 		{
-			ArgumentNullException.ThrowIfNull(plugin);
-
 			return this.PluginName == (plugin.Name ?? string.Empty) &&
 			       this.PluginBuildId == GetBuildId(plugin.GetType()) &&
 			       this.CoreBuildId == GetBuildId(typeof(SavedParse)) &&
@@ -106,7 +101,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <summary>
 		/// The same parse of the same bytes: every field is equal.
 		/// </summary>
-		public bool IsSameAs(SavedParse other)
+		public bool IsSameAs(SavedParse? other)
 		{
 			return other != null &&
 			       this.PluginName == other.PluginName &&
@@ -127,8 +122,6 @@ namespace BlueDotBrigade.Weevil.IO
 		/// </remarks>
 		public bool HasSameBytesAs(SavedParse other)
 		{
-			ArgumentNullException.ThrowIfNull(other);
-
 			if (this.StartOffset != other.StartOffset)
 			{
 				return false;
@@ -177,7 +170,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <remarks>
 		/// The number of checksums is checked against the range when a source is created from them: see <see cref="LogFileSource.Create"/>.
 		/// </remarks>
-		internal static SavedParse Read(IndexSection.Reader section, long logLength)
+		internal static SavedParse? Read(IndexSection.Reader section, long logLength)
 		{
 			BinaryReader reader = section.Binary;
 

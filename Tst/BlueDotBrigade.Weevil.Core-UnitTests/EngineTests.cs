@@ -145,7 +145,7 @@ namespace BlueDotBrigade.Weevil
 		public void GivenSubscribedToFilterHistory_WhenFilteringAfterClear_ThenSenderIsTheCurrentIncludeHistory()
 		{
 			using IEngine engine = OpenCopy();
-			var senders = new List<object>();
+			var senders = new List<object?>();
 			engine.FilterHistoryChanged += (sender, e) => senders.Add(sender);
 
 			engine.Selector.Select(lineNumber: 101);
@@ -185,6 +185,17 @@ namespace BlueDotBrigade.Weevil
 			engine.Annotations.Should().BeSameAs(annotations);
 			lines.Should().Equal(engine.Records[0].LineNumber);
 			annotations.IsPinned(engine.Records[0].LineNumber).Should().BeTrue();
+		}
+
+		[TestMethod]
+		public void GivenAnOpenLog_WhenRecordStateIsGivenANullRecord_ThenThrowsArgumentNullException()
+		{
+			// Plugin analyzers get the engine's record state, so it checks its arguments at run time (#1278).
+			using IEngine engine = OpenCopy();
+
+			Action getComment = () => engine.RecordState.GetComment(null!);
+
+			getComment.Should().Throw<ArgumentNullException>();
 		}
 
 		[TestMethod]
@@ -602,9 +613,9 @@ namespace BlueDotBrigade.Weevil
 
 				Engine.UsingPath(logPath).UsingStorage(storageMode).Open().Dispose();
 
-				IO.SavedParse parse = ReadSavedParse(logPath);
+				IO.SavedParse? parse = ReadSavedParse(logPath);
 				parse.Should().NotBeNull();
-				parse.StorageMode.Should().Be(storageMode);
+				parse!.StorageMode.Should().Be(storageMode);
 				parse.PluginName.Should().NotBeNullOrEmpty();
 				parse.EndOffset.Should().Be(new FileInfo(logPath).Length, "the whole log was parsed");
 				parse.Checksums.Should().HaveCount((int)((parse.EndOffset - 1) / IO.LogFileSource.BlockSize) + 1);
@@ -796,14 +807,14 @@ namespace BlueDotBrigade.Weevil
 			static string[] Describe(RecordList records) => records.Select(r => $"{r.LineNumber}|{r.CreatedAt:O}|{r.Severity}|{r.IsMultiLine}|{r.Content}").ToArray();
 		}
 
-		private static IO.SavedParse ReadSavedParse(string logPath)
+		private static IO.SavedParse? ReadSavedParse(string logPath)
 		{
 			using var log = new FileStream(logPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
 			using var index = new FileStream($"{logPath}.{IO.SavedIndex.FileExtension}", FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-			IO.IndexFile.TryRead(index, log.Length, out IO.LineIndex lineIndex, out IO.IndexFile file).Should().BeTrue();
-			lineIndex.Matches(log).Should().BeTrue();
+			IO.IndexFile.TryRead(index, log.Length, out IO.LineIndex? lineIndex, out IO.IndexFile? file).Should().BeTrue();
+			lineIndex!.Matches(log).Should().BeTrue();
 
-			return file.Parse;
+			return file!.Parse;
 		}
 
 		[TestMethod]
@@ -1005,6 +1016,19 @@ namespace BlueDotBrigade.Weevil
 		}
 
 		[TestMethod]
+		public void GivenAnOpenLog_WhenSearchingForNullText_ThenTheSearchIsRejected()
+		{
+			// Engine.Navigate is public, so a caller without nullable can pass null: it's rejected, not reported as "not found".
+			using IEngine engine = OpenCopy();
+
+			Action findContent = () => engine.Navigate.NextContent(null!, isCaseSensitive: true);
+			Action findComment = () => engine.Navigate.NextCommentWithText(null!, isCaseSensitive: true);
+
+			findContent.Should().Throw<ArgumentNullException>().WithParameterName("text");
+			findComment.Should().Throw<ArgumentNullException>().WithParameterName("text");
+		}
+
+		[TestMethod]
 		public void GivenAnAnalyzer_WhenItIsAborted_ThenItStops()
 		{
 			// The engine passes Abort's token to the analyzer (#1027).
@@ -1134,10 +1158,10 @@ namespace BlueDotBrigade.Weevil
 		{
 			private readonly ILogWriter _original = Log.Default;
 			private readonly ConcurrentQueue<(LogSeverityType Severity, string Message, IDictionary<string, object> Metadata)> _entries = new();
-			private Action<string> _onWrite;
+			private Action<string>? _onWrite;
 
 			/// <param name="onWrite">Runs as each message is written, so a test can act at a point the application logs.</param>
-			public static CapturingLogWriter Register(Action<string> onWrite = null)
+			public static CapturingLogWriter Register(Action<string>? onWrite = null)
 			{
 				var writer = new CapturingLogWriter { _onWrite = onWrite };
 				Log.Register(writer);
@@ -1171,11 +1195,11 @@ namespace BlueDotBrigade.Weevil
 
 			public void Dispose() => Log.Register(_original);
 
-			public void Write(string message) => Write(LogSeverityType.Debug, message, null);
+			public void Write(string message) => Write(LogSeverityType.Debug, message, []);
 
 			public void Write(string message, IEnumerable<KeyValuePair<string, object>> metadata) => Write(LogSeverityType.Debug, message, metadata);
 
-			public void Write(LogSeverityType severity, string message) => Write(severity, message, null);
+			public void Write(LogSeverityType severity, string message) => Write(severity, message, []);
 
 			public void Write(LogSeverityType severity, string message, IEnumerable<KeyValuePair<string, object>> metadata)
 			{
@@ -1183,9 +1207,9 @@ namespace BlueDotBrigade.Weevil
 				_onWrite?.Invoke(message);
 			}
 
-			public void Write(LogSeverityType severity, Exception exception) => Write(severity, exception.Message, null);
+			public void Write(LogSeverityType severity, Exception exception) => Write(severity, exception.Message, []);
 
-			public void Write(LogSeverityType severity, Exception exception, string message) => Write(severity, message, null);
+			public void Write(LogSeverityType severity, Exception exception, string message) => Write(severity, message, []);
 
 			public void Write(LogSeverityType severity, Exception exception, string message, IEnumerable<KeyValuePair<string, object>> metadata) => Write(severity, message, metadata);
 		}

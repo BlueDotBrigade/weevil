@@ -25,7 +25,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		private readonly IAnnotations _annotations;
 		private readonly ISelect _selector;
 		private readonly IUiDispatcher _uiDispatcher;
-		private readonly Action<Exception> _reportFailedRead;
+		private readonly Action<Exception>? _reportFailedRead;
 
 		// Guards the cache and the queued changes. Rows are read on the UI thread, but changes arrive on any thread.
 		private readonly object _padlock = new object();
@@ -37,19 +37,19 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		private bool _refreshesEveryRow;
 
 		/// <param name="reportFailedRead">Given to each row: told when a row's text cannot be read from its log on disk (#1028).</param>
-		public RowList(RecordList results, IAnnotations annotations, ISelect selector, IUiDispatcher uiDispatcher, Action<Exception> reportFailedRead = null)
+		public RowList(RecordList results, IAnnotations annotations, ISelect selector, IUiDispatcher uiDispatcher, Action<Exception>? reportFailedRead = null)
 		{
 			_reportFailedRead = reportFailedRead;
 			_results = results ?? RecordList.Empty;
-			_annotations = annotations ?? throw new ArgumentNullException(nameof(annotations));
-			_selector = selector ?? throw new ArgumentNullException(nameof(selector));
-			_uiDispatcher = uiDispatcher ?? throw new ArgumentNullException(nameof(uiDispatcher));
+			_annotations = annotations;
+			_selector = selector;
+			_uiDispatcher = uiDispatcher;
 		}
 
 		/// <summary>
 		/// Raised by <see cref="RefreshSelection"/> with the rows still held whose selection changed.
 		/// </summary>
-		public event EventHandler<IReadOnlyList<RowViewModel>> SelectionRefreshed;
+		public event EventHandler<IReadOnlyList<RowViewModel>>? SelectionRefreshed;
 
 		public int Count => _results.Count;
 
@@ -66,7 +66,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 
 		public object SyncRoot => this;
 
-		public object this[int index]
+		public object? this[int index]
 		{
 			get => GetRow(index);
 			set => throw new NotSupportedException();
@@ -81,7 +81,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 
 			lock (_padlock)
 			{
-				if (_rows.TryGetValue(position, out WeakReference<RowViewModel> reference) && reference.TryGetTarget(out RowViewModel row))
+				if (_rows.TryGetValue(position, out WeakReference<RowViewModel>? reference) && reference.TryGetTarget(out RowViewModel? row))
 				{
 					return row;
 				}
@@ -157,7 +157,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			{
 				foreach (WeakReference<RowViewModel> reference in _rows.Values)
 				{
-					if (reference.TryGetTarget(out RowViewModel row))
+					if (reference.TryGetTarget(out RowViewModel? row))
 					{
 						liveRows.Add(row);
 					}
@@ -216,12 +216,12 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			}
 		}
 
-		public int IndexOf(object value)
+		public int IndexOf(object? value)
 		{
 			return value is RowViewModel row ? IndexOfLineNumber(row.LineNumber) : -1;
 		}
 
-		public bool Contains(object value)
+		public bool Contains(object? value)
 		{
 			return IndexOf(value) >= 0;
 		}
@@ -284,13 +284,13 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			}
 		}
 
-		public int Add(object value) => throw new NotSupportedException();
+		public int Add(object? value) => throw new NotSupportedException();
 
 		public void Clear() => throw new NotSupportedException();
 
-		public void Insert(int index, object value) => throw new NotSupportedException();
+		public void Insert(int index, object? value) => throw new NotSupportedException();
 
-		public void Remove(object value) => throw new NotSupportedException();
+		public void Remove(object? value) => throw new NotSupportedException();
 
 		public void RemoveAt(int index) => throw new NotSupportedException();
 
@@ -311,7 +311,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 
 				foreach (WeakReference<RowViewModel> reference in _rows.Values)
 				{
-					if (reference.TryGetTarget(out RowViewModel row))
+					if (reference.TryGetTarget(out RowViewModel? row))
 					{
 						liveRows[row.LineNumber] = row;
 					}
@@ -330,7 +330,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			{
 				foreach (AnnotationChangedEventArgs change in changes)
 				{
-					if (liveRows.TryGetValue(change.LineNumber, out RowViewModel row))
+					if (liveRows.TryGetValue(change.LineNumber, out RowViewModel? row))
 					{
 						row.Refresh(change.Source);
 					}

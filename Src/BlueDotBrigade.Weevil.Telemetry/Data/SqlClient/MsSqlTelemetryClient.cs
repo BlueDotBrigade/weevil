@@ -2,6 +2,7 @@ namespace BlueDotBrigade.Weevil.Data.SqlClient
 {
 	using System;
 	using System.Diagnostics;
+	using System.Diagnostics.CodeAnalysis;
 	using System.Threading;
 	using System.Threading.Tasks;
 	using BlueDotBrigade.Weevil.Diagnostics;
@@ -157,7 +158,7 @@ namespace BlueDotBrigade.Weevil.Data.SqlClient
 
 		private static TelemetryUploadStatus ClassifyUploadException(Exception exception)
 		{
-			if (TryGetSqlException(exception, out SqlException sqlException))
+			if (TryGetSqlException(exception, out SqlException? sqlException))
 			{
 				if (sqlException.Number == 2601 || sqlException.Number == 2627)
 				{
@@ -175,9 +176,9 @@ namespace BlueDotBrigade.Weevil.Data.SqlClient
 				: TelemetryUploadStatus.Failed;
 		}
 
-		private static bool TryGetSqlException(Exception exception, out SqlException sqlException)
+		private static bool TryGetSqlException(Exception exception, [NotNullWhen(true)] out SqlException? sqlException)
 		{
-			for (Exception current = exception; current != null; current = current.InnerException)
+			for (Exception? current = exception; current != null; current = current.InnerException)
 			{
 				if (current is SqlException foundException)
 				{

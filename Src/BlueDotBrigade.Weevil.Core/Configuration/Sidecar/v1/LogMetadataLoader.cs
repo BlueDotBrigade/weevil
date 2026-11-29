@@ -11,7 +11,7 @@
 	{
 		private readonly IFile _file;
 		private readonly string _filePath;
-		private LogMetadata _metadata;
+		private LogMetadata? _metadata;
 
 		public LogMetadataLoader(string filePath)
 		{
@@ -29,7 +29,7 @@
 				{
 					FixNamespaceCompatibilityIssues(_file, _filePath);
 
-					_metadata = TypeFactory.LoadFromXml<LogMetadata>(_filePath);
+					_metadata = TypeFactory.LoadFromXml<LogMetadata>(_filePath) ?? throw new SerializationException("The sidecar's root element is empty.");
 					canLoad = true;
 				}
 			}
@@ -46,6 +46,11 @@
 
 		public void Apply(RecordList allRecords, IAnnotations annotations)
 		{
+			if (_metadata is null)
+			{
+				throw new InvalidOperationException("The sidecar must be loaded before its data can be applied.");
+			}
+
 			foreach (Label label in _metadata.Labels)
 			{
 				if (allRecords.TryRecordOfLineNumber(label.LineNumber, out IRecord record))
@@ -56,7 +61,7 @@
 							LogSeverityType.Warning,
 							$"Overwriting current user comment with the value found in the sidecar. LineNumber={label.LineNumber}");
 					}
-					annotations.SetComment(record.LineNumber, label.Name);
+					annotations.SetComment(record.LineNumber, label.Name ?? string.Empty);
 				}
 				else
 				{

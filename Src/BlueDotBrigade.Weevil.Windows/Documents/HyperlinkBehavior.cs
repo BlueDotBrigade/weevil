@@ -23,7 +23,7 @@
 
 		private static void OnIsExternalChanged(object sender, DependencyPropertyChangedEventArgs args)
 		{
-			var hyperlink = sender as Hyperlink;
+			var hyperlink = (Hyperlink)sender;
 
 			if ((bool)args.NewValue)
 			{

@@ -202,69 +202,14 @@
     <Rule Id="CS8519" Action="None" />
     <Rule Id="CS8520" Action="None" />
     <Rule Id="CS8524" Action="None" />
-    <Rule Id="CS8597" Action="None" />
-    <Rule Id="CS8600" Action="None" />
-    <Rule Id="CS8601" Action="None" />
-    <Rule Id="CS8602" Action="None" />
-    <Rule Id="CS8603" Action="None" />
-    <Rule Id="CS8604" Action="None" />
-    <Rule Id="CS8605" Action="None" />
-    <Rule Id="CS8607" Action="None" />
-    <Rule Id="CS8608" Action="None" />
-    <Rule Id="CS8609" Action="None" />
-    <Rule Id="CS8610" Action="None" />
-    <Rule Id="CS8611" Action="None" />
-    <Rule Id="CS8612" Action="None" />
-    <Rule Id="CS8613" Action="None" />
-    <Rule Id="CS8614" Action="None" />
-    <Rule Id="CS8615" Action="None" />
-    <Rule Id="CS8616" Action="None" />
-    <Rule Id="CS8617" Action="None" />
-    <Rule Id="CS8618" Action="None" />
-    <Rule Id="CS8619" Action="None" />
-    <Rule Id="CS8620" Action="None" />
-    <Rule Id="CS8621" Action="None" />
-    <Rule Id="CS8622" Action="None" />
-    <Rule Id="CS8624" Action="None" />
-    <Rule Id="CS8625" Action="None" />
-    <Rule Id="CS8629" Action="None" />
-    <Rule Id="CS8631" Action="None" />
-    <Rule Id="CS8632" Action="None" />
-    <Rule Id="CS8633" Action="None" />
-    <Rule Id="CS8634" Action="None" />
-    <Rule Id="CS8643" Action="None" />
-    <Rule Id="CS8644" Action="None" />
-    <Rule Id="CS8645" Action="None" />
-    <Rule Id="CS8655" Action="None" />
     <Rule Id="CS8656" Action="None" />
-    <Rule Id="CS8667" Action="None" />
-    <Rule Id="CS8669" Action="None" />
-    <Rule Id="CS8670" Action="None" />
-    <Rule Id="CS8714" Action="None" />
-    <Rule Id="CS8762" Action="None" />
-    <Rule Id="CS8763" Action="None" />
-    <Rule Id="CS8764" Action="None" />
-    <Rule Id="CS8765" Action="None" />
-    <Rule Id="CS8766" Action="None" />
-    <Rule Id="CS8767" Action="None" />
-    <Rule Id="CS8768" Action="None" />
-    <Rule Id="CS8769" Action="None" />
-    <Rule Id="CS8770" Action="None" />
-    <Rule Id="CS8774" Action="None" />
-    <Rule Id="CS8775" Action="None" />
-    <Rule Id="CS8776" Action="None" />
-    <Rule Id="CS8777" Action="None" />
     <Rule Id="CS8778" Action="None" />
     <Rule Id="CS8784" Action="None" />
     <Rule Id="CS8785" Action="None" />
     <Rule Id="CS8793" Action="None" />
     <Rule Id="CS8794" Action="None" />
-    <Rule Id="CS8819" Action="None" />
-    <Rule Id="CS8824" Action="None" />
-    <Rule Id="CS8825" Action="None" />
     <Rule Id="CS8826" Action="None" />
     <Rule Id="CS8846" Action="None" />
-    <Rule Id="CS8847" Action="None" />
     <Rule Id="CS8848" Action="None" />
     <Rule Id="CS8850" Action="None" />
     <Rule Id="CS8851" Action="None" />

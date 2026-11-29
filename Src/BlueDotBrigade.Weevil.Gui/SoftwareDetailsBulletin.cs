@@ -12,27 +12,24 @@
 			this.IsUpdateAvailable = false;
 		}
 
-		public SoftwareDetailsBulletin(Version currentVersion, ApplicationInfo latestReleaseDetails)
+		public SoftwareDetailsBulletin(Version? currentVersion, ApplicationInfo? latestReleaseDetails)
 		{
 			this.CurrentVersion = currentVersion ?? new Version();
 			this.LatestReleaseDetails = latestReleaseDetails ?? ApplicationInfo.NotSpecified;
 
-			if (this.LatestReleaseDetails != null)
+			if (!this.LatestReleaseDetails.Equals(ApplicationInfo.NotSpecified))
 			{
-				if (!this.LatestReleaseDetails.Equals(ApplicationInfo.NotSpecified))
-				{
-					var current = new Version(
-						currentVersion.Major, 
-						currentVersion.Minor, 
-						currentVersion.Build);
-					
-					var latest = new Version(
-						latestReleaseDetails.LatestReleaseVersion.Major, 
-						latestReleaseDetails.LatestReleaseVersion.Minor, 
-						latestReleaseDetails.LatestReleaseVersion.Build);
+				var current = new Version(
+					this.CurrentVersion.Major, 
+					this.CurrentVersion.Minor, 
+					this.CurrentVersion.Build);
+				
+				var latest = new Version(
+					this.LatestReleaseDetails.LatestReleaseVersion.Major, 
+					this.LatestReleaseDetails.LatestReleaseVersion.Minor, 
+					this.LatestReleaseDetails.LatestReleaseVersion.Build);
 
-					this.IsUpdateAvailable = latest > current;
-				}
+				this.IsUpdateAvailable = latest > current;
 			}
 		}
 		public bool IsUpdateAvailable { get; }

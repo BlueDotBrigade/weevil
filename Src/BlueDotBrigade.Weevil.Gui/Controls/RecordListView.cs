@@ -30,9 +30,9 @@ namespace BlueDotBrigade.Weevil.Gui.Controls
 		/// Raised when a mouse button is pressed on a row, outside its pin box and comment box,
 		/// and when a UI Automation client, such as a screen reader, selects or unselects a row, as a click would.
 		/// </summary>
-		public event EventHandler<RowPressedEventArgs> RowPressed;
+		public event EventHandler<RowPressedEventArgs>? RowPressed;
 
-		public ListViewItem ContainerFromPosition(int position)
+		public ListViewItem? ContainerFromPosition(int position)
 		{
 			return this.ItemContainerGenerator.ContainerFromIndex(position) as ListViewItem;
 		}
@@ -94,7 +94,7 @@ namespace BlueDotBrigade.Weevil.Gui.Controls
 			this.RowPressed?.Invoke(this, new RowPressedEventArgs(item, MouseButton.Left, modifiers));
 		}
 
-		private void OnSelectionRefreshed(object sender, IReadOnlyList<RowViewModel> changedRows)
+		private void OnSelectionRefreshed(object? sender, IReadOnlyList<RowViewModel> changedRows)
 		{
 			// The peer exists only once a UI Automation client has asked for it.
 			(UIElementAutomationPeer.FromElement(this) as RecordListViewAutomationPeer)?.RaiseSelectionChanged(changedRows);

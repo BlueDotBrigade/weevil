@@ -22,7 +22,7 @@
 		public ElapsedGreaterThanExpression(string serializedExpression, ElapsedTimes previousElapsedTimes)
 		{
 			_userSpecifiedValue = DefaultElapsedTime;
-			_previousElapsedTimes = previousElapsedTimes ?? throw new ArgumentNullException(nameof(previousElapsedTimes));
+			_previousElapsedTimes = previousElapsedTimes;
 
 			// Elapsed times are calculated by line number on their first lookup (#1150). The filter builds this expression before
 			// its loop, so it is done once here rather than on one of the loop's threads while the others wait.

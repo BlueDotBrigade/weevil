@@ -17,7 +17,7 @@
 	/// </summary>
 	internal class StableValueRunsAnalyzer : RegularExpressionAnalyzer
 	{
-		public StableValueRunsAnalyzer(FilterStrategy filterStrategy, IFilterAliasExpander aliasExpander = null)
+		public StableValueRunsAnalyzer(FilterStrategy filterStrategy, IFilterAliasExpander? aliasExpander = null)
 			: base(filterStrategy, aliasExpander)
 		{
 		}
@@ -55,7 +55,7 @@
 				{
 					matchedKeys.Add(currentState.Key);
 
-					if (activeRuns.TryGetValue(currentState.Key, out ValueRun existingRun))
+					if (activeRuns.TryGetValue(currentState.Key, out ValueRun? existingRun))
 					{
 						if (existingRun.Value == currentState.Value)
 						{
@@ -81,7 +81,7 @@
 
 					foreach (var key in keysToFinalize)
 					{
-						if (activeRuns.TryGetValue(key, out ValueRun run))
+						if (activeRuns.TryGetValue(key, out ValueRun? run))
 						{
 							FinalizeRun(key, run);
 						}

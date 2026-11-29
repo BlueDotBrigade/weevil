@@ -6,8 +6,8 @@
 	/// <seealso href="https://brianlagunas.com/a-better-way-to-data-bind-enums-in-wpf/">A Better Way to Data Bind Enums</seealso>
 	public class EnumBindingSourceExtension : MarkupExtension
 	{
-		private Type _enumType;
-		public Type EnumType
+		private Type? _enumType;
+		public Type? EnumType
 		{
 			get => _enumType;
 			set

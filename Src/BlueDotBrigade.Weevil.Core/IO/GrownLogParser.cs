@@ -3,6 +3,7 @@ namespace BlueDotBrigade.Weevil.IO
 	using System;
 	using System.Collections.Generic;
 	using System.Diagnostics;
+	using System.Diagnostics.CodeAnalysis;
 	using System.IO;
 	using System.Text;
 	using BlueDotBrigade.Weevil.Data;
@@ -39,9 +40,9 @@ namespace BlueDotBrigade.Weevil.IO
 			IRecordParser parser,
 			StorageMode storageMode,
 			Encoding encoding,
-			string displayPath,
-			out RecordTable table,
-			out LogFileSource parsed)
+			string? displayPath,
+			[NotNullWhen(true)] out RecordTable? table,
+			[NotNullWhen(true)] out LogFileSource? parsed)
 		{
 			table = null;
 			parsed = null;

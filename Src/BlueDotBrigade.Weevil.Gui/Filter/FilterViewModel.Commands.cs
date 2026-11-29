@@ -294,7 +294,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		{
 			try
 			{
-				var customAnalyzerKey = parameters[0].ToString();
+				var customAnalyzerKey = parameters[0].ToString() ?? string.Empty;
 
 				Log.Default.Write(
 					LogSeverityType.Information,

@@ -33,7 +33,7 @@ namespace BlueDotBrigade.Weevil.Gui.Threading
 
 		public void RunQueued()
 		{
-			while (_queued.TryDequeue(out Action callback))
+			while (_queued.TryDequeue(out Action? callback))
 			{
 				callback.Invoke();
 			}

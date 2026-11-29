@@ -31,7 +31,7 @@
             var userInput = Console.ReadLine();
             var useDefault = string.IsNullOrWhiteSpace(userInput);
 
-            value = useDefault ? defaultValue : userInput;
+            value = useDefault || userInput is null ? defaultValue : userInput;
 
             return !useDefault;
         }

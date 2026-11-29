@@ -67,7 +67,7 @@
 		/// <summary>
 		/// The metric's value, or <see langword="null"/> for a time that is <see cref="Record.CreationTimeUnknown"/>, such as when the first gap occurred in a log that has none.
 		/// </summary>
-		private static object KnownOrNull(object value)
+		private static object? KnownOrNull(object value)
 		{
 			return value is DateTime time && time == Record.CreationTimeUnknown ? null : value;
 		}

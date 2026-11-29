@@ -27,10 +27,10 @@
 		/// Reads the sidecar beside the log, if there is one, into the session's stores and the context.
 		/// </summary>
 		public void Load(
-			RecordList allRecords,
-			AnnotationStore annotations,
+			RecordList? allRecords,
+			AnnotationStore? annotations,
 			out ContextDictionary context,
-			out string sourceFileRemarks,
+			out string? sourceFileRemarks,
 			out List<string> inclusiveFilterHistory,
 			out List<string> exclusiveFilterHistory,
 			out List<Section> tableOfContents,
@@ -77,7 +77,7 @@
 						x => x.Load(),
 						x =>
 						{
-							if (annotations != null)
+							if (allRecords != null && annotations != null)
 							{
 								x.Apply(allRecords, annotations);
 							}

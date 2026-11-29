@@ -78,7 +78,7 @@ namespace BlueDotBrigade.Weevil.Data
 		/// <summary>
 		/// Returns the position of the record on the same line as <paramref name="record"/>, or -1.
 		/// </summary>
-		public virtual int IndexOf(IRecord record)
+		public virtual int IndexOf(IRecord? record)
 		{
 			if (record is null)
 			{
@@ -96,7 +96,7 @@ namespace BlueDotBrigade.Weevil.Data
 			return -1;
 		}
 
-		public bool Contains(IRecord record)
+		public bool Contains(IRecord? record)
 		{
 			return IndexOf(record) >= 0;
 		}
@@ -200,16 +200,18 @@ namespace BlueDotBrigade.Weevil.Data
 			private readonly RecordList _records;
 			private readonly int _count;
 			private int _position;
+			private IRecord? _current;
 
 			internal Enumerator(RecordList records)
 			{
 				_records = records;
 				_count = records.Count;
 				_position = -1;
-				this.Current = null;
+				_current = null;
 			}
 
-			public IRecord Current { get; private set; }
+			// Undefined before MoveNext and after the last record, as for List<T>.Enumerator.
+			public IRecord Current => _current!;
 
 			object IEnumerator.Current => this.Current;
 
@@ -218,19 +220,19 @@ namespace BlueDotBrigade.Weevil.Data
 				if (_position + 1 < _count)
 				{
 					_position++;
-					this.Current = _records[_position];
+					_current = _records[_position];
 					return true;
 				}
 
 				_position = _count;
-				this.Current = null;
+				_current = null;
 				return false;
 			}
 
 			public void Reset()
 			{
 				_position = -1;
-				this.Current = null;
+				_current = null;
 			}
 
 			public void Dispose()

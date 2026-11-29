@@ -82,13 +82,13 @@
 			}, canExecuteMethod);
 		}
 
-		public event EventHandler CanExecuteChanged
+		public event EventHandler? CanExecuteChanged
 		{
 			add { CommandManager.RequerySuggested += value; }
 			remove { CommandManager.RequerySuggested -= value; }
 		}
 
-		bool ICommand.CanExecute(object parameter)
+		bool ICommand.CanExecute(object? parameter)
 		{
 			var command = _command as ICommand;
 			return command.CanExecute(parameter);
@@ -99,7 +99,7 @@
 			return _command.CanExecute();
 		}
 
-		void ICommand.Execute(object parameter)
+		void ICommand.Execute(object? parameter)
 		{
 			Log.Default.Write(
 				LogSeverityType.Information,

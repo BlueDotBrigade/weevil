@@ -4,6 +4,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 	using System.Collections.Generic;
 	using System.Collections.ObjectModel;
 	using System.ComponentModel;
+	using System.Diagnostics.CodeAnalysis;
 	using System.IO;
 	using System.Linq;
 	using System.Runtime.CompilerServices;
@@ -42,13 +43,13 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// </summary>
 		private readonly CancellationTokenSource _closing = new CancellationTokenSource();
 
-		private Location _currentLocation;
+		private Location? _currentLocation;
 		private string _pathText = string.Empty;
 		private string _nameFilter = string.Empty;
 		private IReadOnlyList<FileTypeFilter> _fileTypes = new[] { FileTypeFilter.AllFiles };
 		private FileTypeFilter _selectedFileType = FileTypeFilter.AllFiles;
-		private BrowserItem _selectedItem;
-		private string _error;
+		private BrowserItem? _selectedItem;
+		private string? _error;
 		private bool _isBusy;
 		private SortColumn _sortColumn = SortColumn.Name;
 		private bool _isSortDescending;
@@ -63,17 +64,17 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 			AddPlace("Downloads", Glyphs.Download, KnownFolders.GetDownloads());
 		}
 
-		public event PropertyChangedEventHandler PropertyChanged;
+		public event PropertyChangedEventHandler? PropertyChanged;
 
 		/// <summary>
 		/// The analyst opened a file: by double-clicking it, or pressing Enter on it.
 		/// </summary>
-		public event EventHandler<BrowserItem> FileActivated;
+		public event EventHandler<BrowserItem>? FileActivated;
 
 		/// <summary>
 		/// A navigation finished, and the list shows the new place.
 		/// </summary>
-		public event EventHandler Navigated;
+		public event EventHandler? Navigated;
 
 		public IContainerReader Reader { get; }
 
@@ -92,6 +93,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// <remarks>
 		/// Setting it reads no disk: on the UI thread, a folder on a share that doesn't answer would freeze the window (#1218).
 		/// </remarks>
+		[AllowNull]
 		public IReadOnlyList<string> SavedRecentFolders
 		{
 			get => _savedRecentFolders;
@@ -113,7 +115,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 			.Take(MaxRecentFolders)
 			.ToList();
 
-		public Location CurrentLocation
+		public Location? CurrentLocation
 		{
 			get => _currentLocation;
 			private set
@@ -150,6 +152,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// <summary>
 		/// The text of the path box: where the browser is, or what the analyst is typing.
 		/// </summary>
+		[AllowNull]
 		public string PathText
 		{
 			get => _pathText;
@@ -159,6 +162,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// <summary>
 		/// Shows only the items whose name contains this text, in place of Windows' search.
 		/// </summary>
+		[AllowNull]
 		public string NameFilter
 		{
 			get => _nameFilter;
@@ -171,6 +175,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 			}
 		}
 
+		[AllowNull]
 		public IReadOnlyList<FileTypeFilter> FileTypes
 		{
 			get => _fileTypes;
@@ -183,6 +188,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 			}
 		}
 
+		[AllowNull]
 		public FileTypeFilter SelectedFileType
 		{
 			get => _selectedFileType;
@@ -195,7 +201,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 			}
 		}
 
-		public BrowserItem SelectedItem
+		public BrowserItem? SelectedItem
 		{
 			get => _selectedItem;
 			set => Set(ref _selectedItem, value);
@@ -204,7 +210,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// <summary>
 		/// Why the current place could not be listed, or <see langword="null"/>.
 		/// </summary>
-		public string Error
+		public string? Error
 		{
 			get => _error;
 			private set
@@ -256,14 +262,14 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// <summary>
 		/// Goes to the folder or zip that holds this place, and selects where the browser came from, as Explorer does.
 		/// </summary>
-		public Task GoUpAsync() => this.CanGoUp ? NavigateAsync(_currentLocation.GetParent(), _currentLocation.Name, isBackOrForward: false) : Task.CompletedTask;
+		public Task GoUpAsync() => this.CanGoUp && _currentLocation?.GetParent() is { } parent ? NavigateAsync(parent, _currentLocation.Name, isBackOrForward: false) : Task.CompletedTask;
 
 		public Task RefreshAsync() => _currentLocation is null ? Task.CompletedTask : NavigateAsync(_currentLocation, _selectedItem?.Name, isBackOrForward: true);
 
 		/// <summary>
 		/// Opens a folder or zip, or reports a file as opened.
 		/// </summary>
-		public Task ActivateAsync(BrowserItem item)
+		public Task ActivateAsync(BrowserItem? item)
 		{
 			if (item is null)
 			{
@@ -289,12 +295,12 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// When the analyst goes somewhere while the most recent is looked for, the browser stays there.
 		/// Once the browser closes, no other saved folder is looked for. One already being looked for can't be interrupted: it ends when Windows gives up on it.
 		/// </remarks>
-		public async Task StartAsync(string initialLocation, string defaultLocation)
+		public async Task StartAsync(string? initialLocation, string defaultLocation)
 		{
 			IReadOnlyList<string> saved = _savedRecentFolders;
 			CancellationToken closing = _closing.Token;
 			var navigation = _navigation;
-			var mostRecent = new TaskCompletionSource<Location>(TaskCreationOptions.RunContinuationsAsynchronously);
+			var mostRecent = new TaskCompletionSource<Location?>(TaskCreationOptions.RunContinuationsAsynchronously);
 			Task<List<Location>> finding = Task.Run(() =>
 			{
 				var found = new List<Location>();
@@ -328,7 +334,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 			{
 				this.IsBusy = true;
 				OnPropertyChanged(nameof(this.StatusText));
-				Location first = await mostRecent.Task;
+				Location? first = await mostRecent.Task;
 
 				if (closing.IsCancellationRequested)
 				{
@@ -364,9 +370,9 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 			var navigation = ++_navigation;
 			this.IsBusy = true;
 
-			(Location location, ItemKind? kind) = await Task.Run(() =>
+			(Location? location, ItemKind? kind) = await Task.Run(() =>
 			{
-				Location parsed = string.Equals(text?.Trim(), Location.Computer.Name, StringComparison.OrdinalIgnoreCase)
+				Location? parsed = string.Equals(text?.Trim(), Location.Computer.Name, StringComparison.OrdinalIgnoreCase)
 					? Location.Computer
 					: Location.Parse(text, this.Reader.IsContainerName);
 				return (parsed, parsed is null ? null : this.Reader.GetKind(parsed));
@@ -379,13 +385,13 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 
 			this.IsBusy = false;
 
-			if (kind is null)
+			if (location is null || kind is null)
 			{
 				this.Error = $"`{text}` was not found.";
 				return;
 			}
 
-			if (kind == ItemKind.File)
+			if (kind == ItemKind.File && location.GetParent() is { } folder)
 			{
 				// A file the selected type hides, such as one given on a host's command line, is shown under the first type that takes it, so it can be selected.
 				if (!_selectedFileType.Matches(location.Name) && _fileTypes.FirstOrDefault(type => type.Matches(location.Name)) is { } showingType)
@@ -393,7 +399,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 					this.SelectedFileType = showingType;
 				}
 
-				await NavigateAsync(location.GetParent(), location.Name, isBackOrForward: false);
+				await NavigateAsync(folder, location.Name, isBackOrForward: false);
 			}
 			else
 			{
@@ -414,7 +420,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 			this.Reader.Dispose();
 		}
 
-		private async Task NavigateAsync(Location location, string selectName, bool isBackOrForward)
+		private async Task NavigateAsync(Location location, string? selectName, bool isBackOrForward)
 		{
 			var navigation = ++_navigation;
 			this.IsBusy = true;
@@ -501,7 +507,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// <remarks>
 		/// For a folder in a zip, only the zip is looked for: reading the zip, or copying a zip inside it, would cost every open for one entry of the list.
 		/// </remarks>
-		private Location FindRecent(string text) => Location.Parse(text, this.Reader.IsContainerName);
+		private Location? FindRecent(string text) => Location.Parse(text, this.Reader.IsContainerName);
 
 		/// <summary>
 		/// Lists the recent folders found, newest first, after any the analyst visited meanwhile.
@@ -531,7 +537,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 
 		private void RememberRecent(Location location)
 		{
-			Place existing = this.RecentFolders.FirstOrDefault(place => place.Location.Equals(location));
+			Place? existing = this.RecentFolders.FirstOrDefault(place => place.Location.Equals(location));
 
 			if (existing is not null)
 			{
@@ -546,7 +552,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 			}
 		}
 
-		private void AddPlace(string name, string glyph, string path)
+		private void AddPlace(string name, string glyph, string? path)
 		{
 			if (!string.IsNullOrEmpty(path) && System.IO.Directory.Exists(path))
 			{
@@ -554,7 +560,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 			}
 		}
 
-		private bool Set<T>(ref T field, T value, [CallerMemberName] string name = null)
+		private bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
 		{
 			if (EqualityComparer<T>.Default.Equals(field, value))
 			{
@@ -566,6 +572,6 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 			return true;
 		}
 
-		private void OnPropertyChanged(string name) => this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+		private void OnPropertyChanged(string? name) => this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 	}
 }

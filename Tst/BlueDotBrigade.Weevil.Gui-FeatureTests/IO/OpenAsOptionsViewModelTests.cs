@@ -70,7 +70,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 			release.Set();
 			await slowSelection;
 
-			options.Advice.FileName.Should().Be("Small.log");
+			options.Advice!.FileName.Should().Be("Small.log");
 			options.ChosenMode.Should().Be(StorageMode.Ram);
 		}
 
@@ -107,7 +107,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 			await options.SelectAsync(LargeLog);
 			monitor.Should().RaisePropertyChangeFor(o => o.HasSections, "the view enables the section list only when it is told");
 			monitor.Should().RaisePropertyChangeFor(o => o.HasRegions);
-			options.Part.IsWhole.Should().BeTrue("the whole log is opened unless another part is picked");
+			options.Part!.IsWhole.Should().BeTrue("the whole log is opened unless another part is picked");
 			options.Sections.Should().Equal("Startup (lines 1 – 119)", "Shutdown (from line 300)");
 
 			options.ChosenSectionIndex = 1;
@@ -126,7 +126,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 			var options = new OpenAsOptionsViewModel(Advise, ReadParts);
 			await options.SelectAsync(LargeLog);
 			options.ChosenPart = PartKind.Region;
-			options.Part.RegionName.Should().Be("Docking", "choosing Region picks the first region");
+			options.Part!.RegionName.Should().Be("Docking", "choosing Region picks the first region");
 			options.ChosenRegionIndex.Should().Be(0, "the list shows the region picked");
 
 			await options.SelectAsync(SmallLog);
@@ -163,7 +163,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 
 			options.FirstLine = "10";
 			options.LastLine = "40";
-			options.Part.Lines.Should().Be(new Range(10, 40));
+			options.Part!.Lines.Should().Be(new Range(10, 40));
 			options.CanOpen.Should().BeTrue();
 			options.PartError.Should().BeEmpty();
 
@@ -183,7 +183,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 			await options.SelectAsync(LargeLog);
 
 			options.ChosenPart.Should().Be(PartKind.Whole);
-			options.Part.IsWhole.Should().BeTrue();
+			options.Part!.IsWhole.Should().BeTrue();
 			options.FirstLine.Should().BeEmpty("the lines typed were for the other log");
 		}
 
@@ -200,7 +200,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 			await options.SelectAsync(Log("Small.log"));
 
 			options.ChosenPart.Should().Be(PartKind.Lines);
-			options.Part.Lines.Should().Be(new Range(10, 40));
+			options.Part!.Lines.Should().Be(new Range(10, 40));
 		}
 
 		[TestMethod]

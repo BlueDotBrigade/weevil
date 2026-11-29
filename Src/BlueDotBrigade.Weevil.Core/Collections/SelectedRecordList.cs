@@ -17,7 +17,7 @@ namespace BlueDotBrigade.Weevil.Collections
 
 		public SelectedRecordList(PositionRanges selection, RecordList results)
 		{
-			_results = results ?? throw new ArgumentNullException(nameof(results));
+			_results = results;
 			_ranges = selection.Ranges.ToArray();
 			_rangeStarts = new int[_ranges.Length];
 

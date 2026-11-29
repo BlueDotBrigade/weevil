@@ -2,6 +2,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 {
 	using System;
 	using System.Collections.Generic;
+	using System.Diagnostics.CodeAnalysis;
 	using System.IO;
 	using System.Linq;
 
@@ -21,16 +22,20 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		/// </summary>
 		public static readonly Location Computer = new Location(null, Array.Empty<string>());
 
-		private Location(string fileSystemPath, IReadOnlyList<string> archivePath)
+		private Location(string? fileSystemPath, IReadOnlyList<string> archivePath)
 		{
 			this.FileSystemPath = fileSystemPath;
 			this.ArchivePath = archivePath;
 		}
 
-		public string FileSystemPath { get; }
+		/// <summary>
+		/// The file or folder on disk, or the outermost zip: <see langword="null"/> for <see cref="Computer"/>.
+		/// </summary>
+		public string? FileSystemPath { get; }
 
 		public IReadOnlyList<string> ArchivePath { get; }
 
+		[MemberNotNullWhen(false, nameof(FileSystemPath))]
 		public bool IsComputer => this.FileSystemPath is null;
 
 		public bool IsInArchive => this.ArchivePath.Count > 0;
@@ -112,7 +117,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		/// <summary>
 		/// The folder or zip that holds this place: <see cref="Computer"/> above a drive, and <see langword="null"/> above the computer.
 		/// </summary>
-		public Location GetParent()
+		public Location? GetParent()
 		{
 			if (this.IsComputer)
 			{
@@ -151,7 +156,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 		/// </summary>
 		/// <param name="isContainerName">Says whether a file name is a zip's, from its extension.</param>
 		/// <returns><see langword="null"/> when the text is empty, or no part of it exists on disk.</returns>
-		public static Location Parse(string text, Func<string, bool> isContainerName)
+		public static Location? Parse(string? text, Func<string, bool> isContainerName)
 		{
 			text = text?.Trim().Trim('"');
 
@@ -210,14 +215,14 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs.Storage
 			return null;
 		}
 
-		public bool Equals(Location other)
+		public bool Equals(Location? other)
 		{
 			return other is not null &&
 			       string.Equals(this.FileSystemPath, other.FileSystemPath, StringComparison.OrdinalIgnoreCase) &&
 			       this.ArchivePath.SequenceEqual(other.ArchivePath, StringComparer.OrdinalIgnoreCase);
 		}
 
-		public override bool Equals(object obj) => Equals(obj as Location);
+		public override bool Equals(object? obj) => Equals(obj as Location);
 
 		public override int GetHashCode()
 		{

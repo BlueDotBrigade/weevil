@@ -25,7 +25,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		private bool _isLogFileOpening;
 		private bool _isCloseDeferred;
 		private bool _hadFocusWhenHidden;
-		private ScrollViewer _scrollViewer;
+		private ScrollViewer? _scrollViewer;
 
 		public FilterView()
 		{
@@ -33,7 +33,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			{
 				if (args.OldValue != null)
 				{
-					var viewModel = args.OldValue as FilterViewModel;
+					var viewModel = (FilterViewModel)args.OldValue;
 
 					viewModel.FileOpened -= OnFileOpened;
 					viewModel.ResultsChanged -= OnResultsChanged;
@@ -43,7 +43,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 				}
 				if (args.NewValue != null)
 				{
-					var viewModel = args.NewValue as FilterViewModel;
+					var viewModel = (FilterViewModel)args.NewValue;
 
 					viewModel.FileOpened += OnFileOpened;
 					viewModel.ResultsChanged += OnResultsChanged;
@@ -70,7 +70,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			RowFontSizeSlider.Value = Settings.Default.RowFontSize;
 		}
 
-		private void OnWindowClosing(object sender, System.ComponentModel.CancelEventArgs e)
+		private void OnWindowClosing(object? sender, System.ComponentModel.CancelEventArgs e)
 		{
 			if (this.ViewModel != null)
 			{
@@ -82,11 +82,10 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 					// Do not wait for it here: the work needs the UI thread for its prompts and to finish.
 					e.Cancel = true;
 
-					if (!_isCloseDeferred)
+					if (!_isCloseDeferred && sender is Window window)
 					{
 						_isCloseDeferred = true;
 
-						var window = (Window)sender;
 						backgroundWork.ContinueWith(
 							_ =>
 							{
@@ -110,17 +109,17 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			}
 		}
 
-		private void OnFileOpened(object sender, EventArgs e)
+		private void OnFileOpened(object? sender, EventArgs e)
 		{
 			_isLogFileOpening = true;
 		}
 
-		private void OnRegionsChanged(object sender, EventArgs e)
+		private void OnRegionsChanged(object? sender, EventArgs e)
 		{
 			RefreshRows();
 		}
 
-		private void OnBookmarksChanged(object sender, EventArgs e)
+		private void OnBookmarksChanged(object? sender, EventArgs e)
 		{
 			RefreshRows();
 		}
@@ -143,7 +142,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			}
 		}
 
-		private void OnResultsChanged(object sender, EventArgs e)
+		private void OnResultsChanged(object? sender, EventArgs e)
 		{
 			// Keep the caret's row in view, as Weevil 2.12 did, even when the filter started from the filter box.
 			ScrollToRow(this.ViewModel?.CaretPosition ?? -1);
@@ -208,7 +207,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			}
 		}
 
-		private void OnScrollRequested(object sender, int position)
+		private void OnScrollRequested(object? sender, int position)
 		{
 			FocusRow(position);
 		}
@@ -229,7 +228,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		/// <returns><see langword="false"/> when there is no row at <paramref name="position"/>.</returns>
 		private bool ScrollToRow(int position)
 		{
-			RowList rows = this.ViewModel?.Rows;
+			RowList? rows = this.ViewModel?.Rows;
 
 			if (rows == null || position < 0 || position >= rows.Count)
 			{
@@ -251,13 +250,13 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			return System.Math.Max(1, (int)(_scrollViewer?.ViewportHeight ?? 20) - 1);
 		}
 
-		private static T FindDescendant<T>(DependencyObject parent)
+		private static T? FindDescendant<T>(DependencyObject parent)
 			where T : DependencyObject
 		{
 			for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
 			{
 				DependencyObject child = VisualTreeHelper.GetChild(parent, i);
-				T found = child as T ?? FindDescendant<T>(child);
+				T? found = child as T ?? FindDescendant<T>(child);
 
 				if (found != null)
 				{

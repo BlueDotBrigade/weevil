@@ -1,5 +1,6 @@
 ﻿namespace BlueDotBrigade.Weevil.Filter.Expressions
 {
+	using System.Diagnostics.CodeAnalysis;
 	using Data;
 
 	public sealed class SurrogateExpression : IExpression
@@ -20,7 +21,7 @@
 
 		public static IExpression Instance => _instance;
 
-		public static bool IsSurrogateOrNull(IExpression expression)
+		public static bool IsSurrogateOrNull([NotNullWhen(false)] IExpression? expression)
 		{
 			if (expression == null)
 			{
@@ -32,7 +33,7 @@
 			}
 		}
 
-		public static bool IsReal(IExpression expression)
+		public static bool IsReal([NotNullWhen(true)] IExpression? expression)
 		{
 			return !IsSurrogateOrNull(expression);
 		}

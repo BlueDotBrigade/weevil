@@ -81,7 +81,7 @@
 		/// and not the elapsed times of the current view (<see cref="IRecordState.GetElapsedTime"/>).
 		/// </remarks>
 		/// <param name="state">Not used when <paramref name="canUpdateMetadata"/> is <see langword="false"/>.</param>
-		public Results Analyze(RecordList records, IRecordState state, TimeSpan maximumAllowedPeriod, bool canUpdateMetadata)
+		public Results Analyze(RecordList records, IRecordState? state, TimeSpan maximumAllowedPeriod, bool canUpdateMetadata)
 		{
 			Log.Default.Write(LogSeverityType.Debug, $"Time gap analysis is starting... Analyzer={this.Key}");
 
@@ -92,6 +92,8 @@
 
 			if (canUpdateMetadata)
 			{
+				ArgumentNullException.ThrowIfNull(state);
+
 				// One step, by line number, so clearing a flag creates no record (#1150).
 				state.SetFlagged(records, false);
 			}
@@ -135,7 +137,7 @@
 		/// <param name="position">The row of <paramref name="records"/> to check. Its record is created only if it is flagged (#1150).</param>
 		/// <param name="createdAt">When the row's record was created.</param>
 		/// <param name="previousCreatedAt">When the timestamped row before it was created, or <paramref name="createdAt"/> for the first one.</param>
-		protected virtual void CheckForTimeGap(RecordList records, int position, DateTime createdAt, DateTime previousCreatedAt, IRecordState state,
+		protected virtual void CheckForTimeGap(RecordList records, int position, DateTime createdAt, DateTime previousCreatedAt, IRecordState? state,
 			TimeSpan maximumAllowedPeriod, bool canUpdateMetadata)
 		{
 			TimeSpan elapsedTime = createdAt - previousCreatedAt;
@@ -157,6 +159,8 @@
 
 				if (canUpdateMetadata)
 				{
+					ArgumentNullException.ThrowIfNull(state);
+
 					IRecord currentRecord = records[position];
 
 					state.SetFlagged(currentRecord, true);

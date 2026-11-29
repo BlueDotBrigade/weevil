@@ -15,7 +15,7 @@
 	/// </summary>
 	internal class StateTransitionsAnalyzer : RegularExpressionAnalyzer
 	{
-		public StateTransitionsAnalyzer(FilterStrategy filterStrategy, IFilterAliasExpander aliasExpander = null)
+		public StateTransitionsAnalyzer(FilterStrategy filterStrategy, IFilterAliasExpander? aliasExpander = null)
 			: base(filterStrategy, aliasExpander)
 		{
 		}

@@ -5,6 +5,7 @@
 	using System.Collections.Immutable;
 	using System.Collections.ObjectModel;
 	using System.ComponentModel;
+	using System.Diagnostics.CodeAnalysis;
 	using System.Globalization;
 	using System.Linq;
 	using System.Runtime.CompilerServices;
@@ -65,24 +66,25 @@
 		private readonly RecordList _records;
 		private readonly string _xAxisTimeFormat;
 
-		private IEnumerable<ISeries> _series;
-		private IEnumerable<ICartesianAxis> _xAxes;
-		private IEnumerable<ICartesianAxis> _yAxes;
+		// Empty until the first update draws the graph.
+		private IEnumerable<ISeries> _series = Array.Empty<ISeries>();
+		private IEnumerable<ICartesianAxis> _xAxes = Array.Empty<ICartesianAxis>();
+		private IEnumerable<ICartesianAxis> _yAxes = Array.Empty<ICartesianAxis>();
 		private ObservableCollection<SeriesMetrics> _seriesMetrics;
 
-		private string _xAxisLabel;
-		private string _windowTitle;
-		private string _sourceFilePath;
+		private string? _xAxisLabel;
+		private string _windowTitle = string.Empty;
+		private string _sourceFilePath = string.Empty;
 
-		private string _regularExpression;
-		private string _dataDetected;
-		private string _sampleData;
+		private string _regularExpression = string.Empty;
+		private string _dataDetected = string.Empty;
+		private string _sampleData = string.Empty;
 		private int _tooltipWidth;
 
-		private string _series1Name;
-		private string _series2Name;
-		private string _series3Name;
-		private string _series4Name;
+		private string? _series1Name;
+		private string? _series2Name;
+		private string? _series3Name;
+		private string? _series4Name;
 		private string _series1Axis = YAxisLeft;
 		private string _series2Axis = YAxisLeft;
 		private string _series3Axis = YAxisLeft;
@@ -140,7 +142,7 @@
 			}
 		}
 
-		public string XAxisLabel
+		public string? XAxisLabel
 		{
 			get
 			{
@@ -245,7 +247,7 @@
 			}
 		}
 
-		public string Series1Name
+		public string? Series1Name
 		{
 			get => _series1Name;
 			set
@@ -258,7 +260,7 @@
 			}
 		}
 
-		public string Series2Name
+		public string? Series2Name
 		{
 			get => _series2Name;
 			set
@@ -271,7 +273,7 @@
 			}
 		}
 
-		public string Series3Name
+		public string? Series3Name
 		{
 			get => _series3Name;
 			set
@@ -284,7 +286,7 @@
 			}
 		}
 
-		public string Series4Name
+		public string? Series4Name
 		{
 			get => _series4Name;
 			set
@@ -356,6 +358,7 @@
 		public ObservableCollection<SeriesMetrics> SeriesMetrics
 		{
 			get => _seriesMetrics;
+			[MemberNotNull(nameof(_seriesMetrics))]
 			set
 			{
 				_seriesMetrics = value;
@@ -451,15 +454,15 @@
 					
 					for (var i = 0; i < MaxSeriesCount; i++)
 					{
-						if (i < seriesList.Count && !string.IsNullOrEmpty(allSeriesNames[i]))
+						if (i < seriesList.Count && allSeriesNames[i] is { Length: > 0 } seriesName)
 						{
 							if (allSeriesAxes[i] == YAxisLeft)
 							{
-								leftSeriesNames.Add(allSeriesNames[i]);
+								leftSeriesNames.Add(seriesName);
 							}
 							else
 							{
-								rightSeriesNames.Add(allSeriesNames[i]);
+								rightSeriesNames.Add(seriesName);
 							}
 						}
 					}
@@ -476,7 +479,7 @@
 				else
 				{
 					// Single axis - use the combined name of all series or first available
-					IEnumerable<string> allNames = new[] { this.Series1Name, this.Series2Name, this.Series3Name, this.Series4Name }
+					IEnumerable<string?> allNames = new[] { this.Series1Name, this.Series2Name, this.Series3Name, this.Series4Name }
 						.Where(name => !string.IsNullOrEmpty(name))
 						.Take(seriesList.Count);
 					var axisName = allNames.Any() ? string.Join(" / ", allNames) : DefaultYAxisLabel;
@@ -508,14 +511,14 @@
 			}
 		}
 
-		public event PropertyChangedEventHandler PropertyChanged;
+		public event PropertyChangedEventHandler? PropertyChanged;
 
-		protected virtual void RaisePropertyChanged([CallerMemberName] string propertyName = null)
+		protected virtual void RaisePropertyChanged([CallerMemberName] string? propertyName = null)
 		{
 			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 		}
 
-        private static IEnumerable<ICartesianAxis> GetXAxes(string name, TimeSpan unitWidth, string labelFormat)
+        private static IEnumerable<ICartesianAxis> GetXAxes(string? name, TimeSpan unitWidth, string labelFormat)
 		{
 			return new Axis[]
 			{
@@ -887,7 +890,7 @@
 			return seriesNames;
 		}
 
-		private static IEnumerable<ISeries> GetSeries(RecordList records, string regularExpression, string[] seriesNames, string[] seriesAxes)
+		private static IEnumerable<ISeries> GetSeries(RecordList records, string regularExpression, string?[] seriesNames, string[] seriesAxes)
 		{
 			var seriesValues = new ObservableCollection<DateTimePoint>[MaxSeriesCount];
 			var hasSeriesData = new bool[MaxSeriesCount];
@@ -1019,7 +1022,7 @@
 
 			foreach (ISeries s in series)
 			{
-				if (s is LineSeries<DateTimePoint> lineSeries)
+				if (s is LineSeries<DateTimePoint> lineSeries && lineSeries.Values is not null)
 				{
 					Color seriesColor = System.Windows.Media.Colors.Gray;
 					if (lineSeries.Stroke is SolidColorPaint solidPaint)
@@ -1035,7 +1038,7 @@
 						// Filter out null values to avoid skewing statistics
 						var values = points
 							.Where(p => p.Value.HasValue)
-							.Select(p => p.Value.Value)
+							.Select(p => p.Value.GetValueOrDefault())
 							.ToList();
 						var timestamps = points.Select(p => p.DateTime).ToList();
 						
@@ -1122,10 +1125,7 @@
 		/// <returns>Formatted metrics data as a string.</returns>
 		public string SerializeMetrics(IOutputFormatter formatter)
 		{
-			if (formatter == null)
-			{
-				throw new ArgumentNullException(nameof(formatter));
-			}
+			ArgumentNullException.ThrowIfNull(formatter);
 
 			if (this.SeriesMetrics == null || !this.SeriesMetrics.Any())
 			{

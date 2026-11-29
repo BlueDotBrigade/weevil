@@ -1,6 +1,7 @@
 namespace BlueDotBrigade.Weevil.IO
 {
 	using System;
+	using System.Diagnostics.CodeAnalysis;
 	using System.IO;
 	using System.Linq;
 	using System.Text;
@@ -11,7 +12,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <summary>
 		/// Reads a saved index as an open does: it must be intact, and the log must still have the content its line index scanned.
 		/// </summary>
-		private static bool TryRead(Stream saved, Stream log, out LineIndex lines, out IndexFile file)
+		private static bool TryRead(Stream saved, Stream log, [NotNullWhen(true)] out LineIndex? lines, [NotNullWhen(true)] out IndexFile? file)
 		{
 			return IndexFile.TryRead(saved, log.Length, out lines, out file) && lines.Matches(log);
 		}
@@ -25,12 +26,12 @@ namespace BlueDotBrigade.Weevil.IO
 			IndexFile.Write(saved, original);
 			saved.Position = 0;
 
-			var wasRead = TryRead(saved, source, out LineIndex index, out IndexFile file);
+			var wasRead = TryRead(saved, source, out LineIndex? index, out IndexFile? file);
 
 			wasRead.Should().BeTrue();
-			index.LineCount.Should().Be(original.LineCount);
+			index!.LineCount.Should().Be(original.LineCount);
 			index.IndexedLength.Should().Be(original.IndexedLength);
-			file.Parse.Should().BeNull();
+			file!.Parse.Should().BeNull();
 			file.HasTable.Should().BeFalse();
 			LineIndexTests.ShouldMatchReadLine(index, source, new UTF8Encoding(false));
 		}
@@ -45,8 +46,8 @@ namespace BlueDotBrigade.Weevil.IO
 			saved.Position = 0;
 			source.Write(Encoding.UTF8.GetBytes("\nc\nd"));
 
-			TryRead(saved, source, out LineIndex index, out _).Should().BeTrue();
-			index.Update(source);
+			TryRead(saved, source, out LineIndex? index, out _).Should().BeTrue();
+			index!.Update(source);
 
 			LineIndexTests.ShouldMatchReadLine(index, source, new UTF8Encoding(false));
 		}
@@ -83,9 +84,9 @@ namespace BlueDotBrigade.Weevil.IO
 			IndexFile.Write(saved, LineIndex.Build(source), parse);
 			saved.Position = 0;
 
-			TryRead(saved, source, out _, out IndexFile file).Should().BeTrue();
+			TryRead(saved, source, out _, out IndexFile? file).Should().BeTrue();
 
-			file.Parse.IsSameAs(parse).Should().BeTrue();
+			file!.Parse!.IsSameAs(parse).Should().BeTrue();
 			file.Parse.PluginName.Should().Be(parse.PluginName);
 			file.Parse.Checksums.Should().Equal(parse.Checksums);
 			file.HasTable.Should().BeFalse();

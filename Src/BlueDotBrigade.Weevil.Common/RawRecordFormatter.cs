@@ -7,10 +7,7 @@
 	{
 		public string Format(IRecord record)
 		{
-			if (record == null)
-			{
-				throw new ArgumentNullException(nameof(record));
-			}
+			ArgumentNullException.ThrowIfNull(record);
 
 			return record.Content;
 		}

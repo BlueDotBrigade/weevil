@@ -21,23 +21,23 @@ namespace BlueDotBrigade.Weevil.Data
 	/// </remarks>
 	public sealed class ContentBuffer
 	{
-		private IRecord _record;
+		private IRecord? _record;
 
 		// The record's string, or null when its bytes were decoded into the first `_length` characters of `_chars`.
-		private string _content = string.Empty;
+		private string? _content = string.Empty;
 		private char[] _chars = [];
 		private int _length;
 
 		// The chunk on file whose bytes are the first `_fileChunk.Length` of `_fileBytes`, or null.
-		private ContentChunk _fileChunk;
+		private ContentChunk? _fileChunk;
 		private byte[] _fileBytes = [];
 
 		// The chunk on file that the last read reached, and the offset of the record whose blocks it read, or null.
-		private ContentChunk _partlyReadChunk;
+		private ContentChunk? _partlyReadChunk;
 		private int _partlyReadOffset;
 
 		// The chunks on file this buffer has read whole, or null before the first.
-		private HashSet<ContentChunk> _chunksReadWhole;
+		private HashSet<ContentChunk>? _chunksReadWhole;
 
 		/// <summary>
 		/// Returns the content of <paramref name="record"/>, and reads it only if this buffer does not hold it already.
@@ -51,7 +51,7 @@ namespace BlueDotBrigade.Weevil.Data
 				// Forgotten first, so a read that fails is not mistaken for this record's content.
 				_record = null;
 
-				if (record is Record stored && stored.TryGetContentBytes(out ContentChunk chunk, out var offset, out var length))
+				if (record is Record stored && stored.TryGetContentBytes(out ContentChunk? chunk, out var offset, out var length))
 				{
 					_length = Decode(chunk, offset, length, stored.IsMultiLine);
 					_content = null;

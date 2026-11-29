@@ -64,7 +64,7 @@
 					Path.GetExtension(logPath);
 
 				var destinationFilePath = Path.Combine(
-					Path.GetDirectoryName(logPath),
+					Path.GetDirectoryName(logPath) ?? string.Empty,
 					destinationFile);
 
 				// A log renamed, deleted or replaced meanwhile is not reloaded: the analyst runs the command again (#1247).

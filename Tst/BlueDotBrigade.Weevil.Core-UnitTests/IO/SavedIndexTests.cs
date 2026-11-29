@@ -11,19 +11,22 @@ namespace BlueDotBrigade.Weevil.IO
 	[TestClass]
 	public class SavedIndexTests
 	{
-		private string _directory;
-		private string _logFilePath;
-		private string _indexFilePath;
+		private readonly string _directory;
+		private readonly string _logFilePath;
+		private readonly string _indexFilePath;
+
+		public SavedIndexTests()
+		{
+			// Not under the temporary folder: files there are treated as extracted from a compressed archive, and the index is not saved.
+			_directory = Path.Combine(AppContext.BaseDirectory, nameof(SavedIndexTests), Guid.NewGuid().ToString("N"));
+			_logFilePath = Path.Combine(_directory, "Application.log");
+			_indexFilePath = _logFilePath + ".idx";
+		}
 
 		[TestInitialize]
 		public void Setup()
 		{
-			// Not under the temporary folder: files there are treated as extracted from a compressed archive, and the index is not saved.
-			_directory = Path.Combine(AppContext.BaseDirectory, nameof(SavedIndexTests), Guid.NewGuid().ToString("N"));
 			System.IO.Directory.CreateDirectory(_directory);
-
-			_logFilePath = Path.Combine(_directory, "Application.log");
-			_indexFilePath = _logFilePath + ".idx";
 		}
 
 		[TestCleanup]
@@ -201,8 +204,8 @@ namespace BlueDotBrigade.Weevil.IO
 			index.LineCount.Should().Be(4);
 			using FileStream logSource = System.IO.File.OpenRead(_logFilePath);
 			using FileStream indexSource = System.IO.File.OpenRead(_indexFilePath);
-			IndexFile.TryRead(indexSource, logSource.Length, out LineIndex saved, out _).Should().BeTrue();
-			saved.LineCount.Should().Be(4);
+			IndexFile.TryRead(indexSource, logSource.Length, out LineIndex? saved, out _).Should().BeTrue();
+			saved!.LineCount.Should().Be(4);
 		}
 
 		[TestMethod]

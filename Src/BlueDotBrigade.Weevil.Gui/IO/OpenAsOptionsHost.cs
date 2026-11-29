@@ -19,7 +19,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 	{
 		private readonly IOpenAsOptions _weevilOptions;
 		private readonly object _weevilView;
-		private readonly Func<BrowserItem, IOpenAsOptionsProvider> _findProvider;
+		private readonly Func<BrowserItem, IOpenAsOptionsProvider?> _findProvider;
 		private readonly Dictionary<IOpenAsOptionsProvider, (IOpenAsOptions Options, object View)> _pluginOptions = new Dictionary<IOpenAsOptionsProvider, (IOpenAsOptions Options, object View)>();
 
 		/// <summary>
@@ -40,11 +40,11 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// <param name="weevilOptions">Weevil's options, shown unless the log's plugin supplies its own.</param>
 		/// <param name="weevilView">What the dialog shows for <paramref name="weevilOptions"/>.</param>
 		/// <param name="findProvider">Finds the options provider of a log's plugin, off the UI thread, or returns <see langword="null"/> when its plugin has none.</param>
-		public OpenAsOptionsHost(IOpenAsOptions weevilOptions, object weevilView, Func<BrowserItem, IOpenAsOptionsProvider> findProvider)
+		public OpenAsOptionsHost(IOpenAsOptions weevilOptions, object weevilView, Func<BrowserItem, IOpenAsOptionsProvider?> findProvider)
 		{
-			_weevilOptions = weevilOptions ?? throw new ArgumentNullException(nameof(weevilOptions));
+			_weevilOptions = weevilOptions;
 			_weevilView = weevilView;
-			_findProvider = findProvider ?? throw new ArgumentNullException(nameof(findProvider));
+			_findProvider = findProvider;
 
 			this.Options = weevilOptions;
 			this.View = weevilView;
@@ -54,7 +54,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// <summary>
 		/// Raised on the UI thread when other options are shown, or when whether the log can be opened may have changed.
 		/// </summary>
-		public event EventHandler Changed;
+		public event EventHandler? Changed;
 
 		/// <summary>
 		/// The options shown, which say how to open the log.
@@ -77,7 +77,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// <remarks>
 		/// The provider is found off the UI thread, since a plugin may read the log to tell whether it is one of its logs.
 		/// </remarks>
-		public async Task SelectAsync(BrowserItem file)
+		public async Task SelectAsync(BrowserItem? file)
 		{
 			if (_isDisposed)
 			{
@@ -89,7 +89,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 			_isChoosing = true;
 			OnChanged();
 
-			IOpenAsOptionsProvider provider = file is { IsFile: true }
+			IOpenAsOptionsProvider? provider = file is { IsFile: true }
 				? await Task.Run(() => FindProvider(file))
 				: null;
 
@@ -144,7 +144,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// <summary>
 		/// Shows the log in <paramref name="options"/>. When a plugin's options fail, Weevil's are shown in their place: browsing must never stop Weevil.
 		/// </summary>
-		private async Task SelectAsync(IOpenAsOptions options, BrowserItem file, int selection)
+		private async Task SelectAsync(IOpenAsOptions options, BrowserItem? file, int selection)
 		{
 			try
 			{
@@ -170,7 +170,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 		/// <summary>
 		/// The options provider of the log's plugin, or none when it can't be found: browsing must never stop Weevil.
 		/// </summary>
-		private IOpenAsOptionsProvider FindProvider(BrowserItem file)
+		private IOpenAsOptionsProvider? FindProvider(BrowserItem file)
 		{
 			try
 			{
@@ -183,7 +183,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 			}
 		}
 
-		private void Show(IOpenAsOptionsProvider provider)
+		private void Show(IOpenAsOptionsProvider? provider)
 		{
 			(IOpenAsOptions options, var view) = provider is null ? (_weevilOptions, _weevilView) : GetOptions(provider);
 
@@ -240,7 +240,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 			}
 		}
 
-		private void OnOptionsChanged(object sender, PropertyChangedEventArgs e)
+		private void OnOptionsChanged(object? sender, PropertyChangedEventArgs e)
 		{
 			if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(IOpenAsOptions.CanOpen))
 			{

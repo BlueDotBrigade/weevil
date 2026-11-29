@@ -29,11 +29,11 @@
 		private readonly string _sourceFilePath;
 
 		// The log as the analyst knows it, when the file read is a copy: otherwise null.
-		private readonly string _displayPath;
+		private readonly string? _displayPath;
 		private readonly Encoding _sourceFileEncoding;
 		private readonly ContextDictionary _context;
 		private readonly StorageMode _storageMode;
-		private readonly LogFileSource _source;
+		private readonly LogFileSource? _source;
 		private readonly LoadCriteria _loadCriteria;
 		private readonly LogPart _part;
 
@@ -82,7 +82,7 @@
 		/// <remarks>
 		/// <see langword="null"/> for the engine without records that Reload uses.
 		/// </remarks>
-		internal LogFileSource Source => _source;
+		internal LogFileSource? Source => _source;
 
 		/// <summary>
 		/// What the builder was asked to load, which Reload asks for again (#1219). Clear and the engine without records that Reload uses keep it.
@@ -115,8 +115,8 @@
 			RecordState recordState,
 			ITelemetryMetricRecorder telemetryRecorder,
 			StorageMode storageMode,
-			LogFileSource source,
-			string displayPath,
+			LogFileSource? source,
+			string? displayPath,
 			LoadCriteria loadCriteria,
 			LogPart part,
 			bool hasReadLog)
@@ -258,7 +258,7 @@
 		/// <param name="comparedElapsedTimes">
 		/// The elapsed times the filter compared, which applying it again compares too (#1224), or <see langword="null"/> for those of the results shown.
 		/// </param>
-		internal CoreEngine WithoutRecords(FilterType filterType, IFilterCriteria criteria, ElapsedTimes comparedElapsedTimes)
+		internal CoreEngine WithoutRecords(FilterType filterType, IFilterCriteria criteria, ElapsedTimes? comparedElapsedTimes)
 		{
 			var empty = new CoreEngine(
 				_sourceFilePath,
@@ -292,7 +292,9 @@
 		/// <seealso href="https://developercommunity.visualstudio.com/content/problem/315285/assemblygetentryassembly-returns-null-in-unit-test.html">MSDN: Assembly.GetEntryAssembly() returns null in unit test projects</seealso>
 		private void LogCoreEngineVersion()
 		{
-			if (Assembly.GetEntryAssembly() == null)
+			var entryAssembly = Assembly.GetEntryAssembly();
+
+			if (entryAssembly == null)
 			{
 				Log.Default.Write(
 					LogSeverityType.Warning,
@@ -300,7 +302,7 @@
 			}
 			else
 			{
-				Version version = Assembly.GetEntryAssembly().GetName().Version;
+				Version? version = entryAssembly.GetName().Version;
 				Log.Default.Write($"The core engine has been created. Version={version}");
 			}
 		}
@@ -354,7 +356,7 @@
 		/// <summary>
 		/// The folder of the file read, where exports, reports and splits are saved: for a log read from a copy, the copy's folder (#1253, #1312).
 		/// </summary>
-		public string SourceDirectory => Path.GetDirectoryName(_sourceFilePath);
+		public string SourceDirectory => Path.GetDirectoryName(_sourceFilePath) ?? string.Empty;
 
 		/// <summary>
 		/// The file read, which <see cref="SourceFilePath"/> names as the analyst knows it.
@@ -364,7 +366,7 @@
 		/// <summary>
 		/// The path given by <see cref="CoreEngineBuilder.UsingDisplayPath"/>, which Reload keeps: otherwise <see langword="null"/>.
 		/// </summary>
-		internal string DisplayPath => _displayPath;
+		internal string? DisplayPath => _displayPath;
 
 		public int InstanceId => _instanceId;
 		#endregion
@@ -468,7 +470,7 @@
 			return kept.Count < records.Count;
 		}
 
-		private void OnResultsChanged(object sender, ResultsChangedEventArgs e)
+		private void OnResultsChanged(object? sender, ResultsChangedEventArgs e)
 		{
 			// Before anyone else hears of the new results, so they read the selection that matches them (#1015).
 			var stopwatch = Stopwatch.StartNew();
@@ -491,7 +493,7 @@
 
 		public void Save(bool deleteBackup)
 		{
-			using FileStream log = TryOpenSourceFile();
+			using FileStream? log = TryOpenSourceFile();
 
 			var sidecarData = new SidecarData
 			{
@@ -512,7 +514,7 @@
 		/// <summary>
 		/// Opens the log so that byte offsets can be taken from the line index, or returns <see langword="null"/> if it is gone.
 		/// </summary>
-		private FileStream TryOpenSourceFile()
+		private FileStream? TryOpenSourceFile()
 		{
 			try
 			{
@@ -525,7 +527,7 @@
 			}
 		}
 
-		private long GetByteOffset(Stream log, int lineNumber)
+		private long GetByteOffset(Stream? log, int lineNumber)
 		{
 			return log != null && lineNumber >= 1 && lineNumber <= _lineIndex.LineCount
 				? _lineIndex.GetByteOffset(log, lineNumber)

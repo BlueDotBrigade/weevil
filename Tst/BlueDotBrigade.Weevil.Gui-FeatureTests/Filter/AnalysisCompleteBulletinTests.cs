@@ -9,7 +9,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		public void GivenDataWithNullValues_WhenBulletinCreated_ThenNullValuesDisplayAsNA()
 		{
 			// Regression: Issue #931
-			var data = new Dictionary<string, object>
+			var data = new Dictionary<string, object?>
 			{
 				{ "Count", 0d },
 				{ "Min", null },
@@ -31,7 +31,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 		[TestMethod]
 		public void GivenDataWithDoubleValues_WhenBulletinCreated_ThenDoubleValuesAreFormattedWithThreeDecimalPlaces()
 		{
-			var data = new Dictionary<string, object>
+			var data = new Dictionary<string, object?>
 			{
 				{ "Mean", 2.1666666d },
 			};

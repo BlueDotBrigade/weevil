@@ -270,7 +270,7 @@ namespace BlueDotBrigade.Weevil.Gui.Analysis
 			var viewModel = new GraphViewModel(records, expression, "title", "source");
 
 			// Act & Assert
-			Action act = () => viewModel.SerializeMetrics(null);
+			Action act = () => viewModel.SerializeMetrics(null!);
 			act.Should().Throw<ArgumentNullException>()
 				.WithParameterName("formatter");
 		}
