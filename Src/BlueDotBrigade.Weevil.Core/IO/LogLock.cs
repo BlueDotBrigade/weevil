@@ -308,25 +308,14 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <returns>0, or the errno.</returns>
 		private static int Flock(SafeFileHandle handle, int operation)
 		{
-			var isReferenced = false;
-
-			try
-			{
-				// Kept open while flock uses its descriptor.
-				handle.DangerousAddRef(ref isReferenced);
-
-				return FlockNative(handle.DangerousGetHandle().ToInt32(), operation) == 0 ? 0 : Marshal.GetLastPInvokeError();
-			}
-			finally
-			{
-				if (isReferenced)
-				{
-					handle.DangerousRelease();
-				}
-			}
+			return FlockNative(handle, operation) == 0 ? 0 : Marshal.GetLastPInvokeError();
 		}
 
+		/// <remarks>
+		/// .NET keeps the handle open while <c>flock</c> uses its descriptor, as it does for any <see cref="SafeHandle"/> passed to native code.
+		/// It passes the descriptor as a pointer-sized number, where <c>flock</c> takes an <c>int</c>. The x64 and arm64 calling conventions of Linux, macOS and FreeBSD pass both in the same register, from which <c>flock</c> reads the low 32 bits, which hold the descriptor. Check this again before supporting another architecture.
+		/// </remarks>
 		[DllImport("libc", EntryPoint = "flock", SetLastError = true)]
-		private static extern int FlockNative(int fileDescriptor, int operation);
+		private static extern int FlockNative(SafeFileHandle handle, int operation);
 	}
 }
