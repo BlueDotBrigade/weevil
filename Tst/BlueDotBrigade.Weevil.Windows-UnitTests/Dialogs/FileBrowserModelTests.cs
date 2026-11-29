@@ -8,7 +8,8 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 	[TestClass]
 	public class FileBrowserModelTests
 	{
-		private static readonly Location Logs = Location.ForFileSystem(Path.Combine(Path.GetTempPath(), "Logs"));
+		private static readonly string LogsPath = Path.Combine(Path.GetTempPath(), "Logs");
+		private static readonly Location Logs = Location.ForFileSystem(LogsPath);
 		private static readonly Location Archive = Logs.Combine("Archive", entersContainer: false);
 		private static readonly Location Gone = Location.ForFileSystem(Path.Combine(Path.GetTempPath(), $"Weevil.Deleted.{Guid.NewGuid():N}"));
 
@@ -138,7 +139,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		[TestMethod]
 		public async Task GivenAZip_WhenEntered_ThenTheItemCountSaysItIsInAZip()
 		{
-			var bundle = Location.ForArchive(Path.Combine(Logs.FileSystemPath, "Bundle.zip"));
+			var bundle = Location.ForArchive(Path.Combine(LogsPath, "Bundle.zip"));
 			_reader.List(bundle).Returns(new ListingResult(bundle, new[] { File(bundle, "a.log"), File(bundle, "b.log") }));
 
 			await _model.NavigateAsync(Logs);
