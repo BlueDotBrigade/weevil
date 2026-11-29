@@ -27,7 +27,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <!-- Nullable warnings are build errors, except in the research projects, which are dated records and keep them as warnings. -->
-  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj' and !$(MSBuildProjectDirectory.Replace('\', '/').Contains('/Doc/Research/'))">
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj' and !$(MSBuildProjectDirectory.Replace('\', '/').ToLowerInvariant().Contains('/doc/research/'))">
     <WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
   </PropertyGroup>
   <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
