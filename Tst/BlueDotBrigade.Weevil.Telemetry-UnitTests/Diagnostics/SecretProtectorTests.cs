@@ -33,7 +33,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 		[TestMethod]
 		public void GivenNullString_WhenIsProtectedCalled_ThenReturnsFalse()
 		{
-			SecretProtector.IsProtected(null).Should().BeFalse();
+			SecretProtector.IsProtected(null!).Should().BeFalse();
 		}
 
 		// ─── Encrypt ───────────────────────────────────────────────────────────────
@@ -41,7 +41,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 		[TestMethod]
 		public void GivenNullSecret_WhenEncryptCalled_ThenThrowsArgumentNullException()
 		{
-			Action act = () => SecretProtector.Encrypt(null);
+			Action act = () => SecretProtector.Encrypt(null!);
 
 			act.Should().Throw<ArgumentNullException>();
 		}

@@ -30,7 +30,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 			var client = new NullTelemetryClient();
 
 			// Act
-			Func<Task> act = async () => await client.UploadAsync(null, new CancellationToken(canceled: true));
+			Func<Task> act = async () => await client.UploadAsync(null!, new CancellationToken(canceled: true));
 
 			// Assert
 			await act.Should().NotThrowAsync();

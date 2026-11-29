@@ -127,7 +127,7 @@ namespace BlueDotBrigade.Weevil.Diagnostics
 				Environment.SetEnvironmentVariable(UserNameVariable, "telemetry-user");
 				Environment.SetEnvironmentVariable(SecretVariable, "ENC:not-valid-base64$$");
 
-				ITelemetryClient client = null;
+				ITelemetryClient? client = null;
 				Action act = () => client = TelemetryClientFactory.Create();
 
 				act.Should().NotThrow();

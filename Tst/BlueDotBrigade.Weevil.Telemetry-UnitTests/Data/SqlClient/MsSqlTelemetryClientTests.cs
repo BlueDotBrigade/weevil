@@ -20,7 +20,7 @@ namespace BlueDotBrigade.Weevil.Data.SqlClient
 		[TestMethod]
 		public void GivenNullOptions_WhenConstructed_ThenThrowsArgumentNullException()
 		{
-			Action act = () => new MsSqlTelemetryClient(null);
+			Action act = () => new MsSqlTelemetryClient(null!);
 
 			act.Should().Throw<ArgumentNullException>();
 		}
@@ -162,7 +162,7 @@ namespace BlueDotBrigade.Weevil.Data.SqlClient
 		{
 			MsSqlTelemetryClient client = CreateClientWithFakeConnection(commandTimeoutSeconds: 1);
 
-			Func<Task> act = async () => await client.UploadAsync(null, CancellationToken.None);
+			Func<Task> act = async () => await client.UploadAsync(null!, CancellationToken.None);
 
 			await act.Should().NotThrowAsync();
 		}
