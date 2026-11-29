@@ -313,7 +313,7 @@ namespace BlueDotBrigade.Weevil.IO
 
 		/// <remarks>
 		/// .NET keeps the handle open while <c>flock</c> uses its descriptor, as it does for any <see cref="SafeHandle"/> passed to native code.
-		/// It passes the descriptor as a pointer-sized number, where <c>flock</c> takes an <c>int</c>: on a 64-bit system, <c>flock</c> reads its low 32 bits, which hold the descriptor; on a 32-bit system, the two are the same size.
+		/// It passes the descriptor as a pointer-sized number, where <c>flock</c> takes an <c>int</c>. The x64 and arm64 calling conventions of Linux, macOS and FreeBSD pass both in the same register, from which <c>flock</c> reads the low 32 bits, which hold the descriptor. Check this again before supporting another architecture.
 		/// </remarks>
 		[DllImport("libc", EntryPoint = "flock", SetLastError = true)]
 		private static extern int FlockNative(SafeFileHandle handle, int operation);
