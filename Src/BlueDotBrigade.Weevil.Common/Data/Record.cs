@@ -117,10 +117,7 @@
 		/// </summary>
 		public static bool ValidateCreationTime(IRecord record)
 		{
-			if (record is null)
-			{
-				throw new ArgumentNullException(nameof(record));
-			}
+			ArgumentNullException.ThrowIfNull(record);
 
 			return record.CreatedAt != CreationTimeUnknown;
 		}

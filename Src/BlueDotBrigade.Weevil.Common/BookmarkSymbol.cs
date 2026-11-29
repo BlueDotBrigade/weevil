@@ -110,7 +110,7 @@ namespace BlueDotBrigade.Weevil
 		{
 			foreach (var keyword in keywords)
 			{
-				if (normalizedLabel.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0)
+				if (normalizedLabel.Contains(keyword, StringComparison.OrdinalIgnoreCase))
 				{
 					return true;
 				}

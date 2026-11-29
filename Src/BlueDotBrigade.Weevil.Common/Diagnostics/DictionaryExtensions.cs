@@ -11,10 +11,7 @@
 
 		public static void ToDebugStream(this IDictionary<int, IRecord> dictionary, int count = All)
 		{
-			if (dictionary == null)
-			{
-				throw new ArgumentNullException(nameof(dictionary));
-			}
+			ArgumentNullException.ThrowIfNull(dictionary);
 
 			var maxCount = count < 0 ? dictionary.Count : count;
 			var index = 0;

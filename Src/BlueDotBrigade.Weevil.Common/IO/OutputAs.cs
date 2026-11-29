@@ -16,10 +16,7 @@ namespace BlueDotBrigade.Weevil.IO
 		/// <exception cref="ArgumentException">The option has no value, or names a format that Weevil does not write, such as <c>xml</c> (#837).</exception>
 		public static OutputFormat ResolveFormat(IReadOnlyList<string> arguments, OutputFormat fallbackFormat)
 		{
-			if (arguments is null)
-			{
-				throw new ArgumentNullException(nameof(arguments));
-			}
+			ArgumentNullException.ThrowIfNull(arguments);
 
 			if (!TryGetValue(arguments, out var value))
 			{
@@ -55,10 +52,7 @@ namespace BlueDotBrigade.Weevil.IO
 
 		public static string[] RemoveFromArguments(IReadOnlyList<string> arguments)
 		{
-			if (arguments is null)
-			{
-				throw new ArgumentNullException(nameof(arguments));
-			}
+			ArgumentNullException.ThrowIfNull(arguments);
 
 			var sanitized = new List<string>(arguments.Count);
 

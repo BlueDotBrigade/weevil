@@ -25,6 +25,8 @@
 
 	<PropertyGroup>
 		<AnalysisLevel>latest-all</AnalysisLevel>
+		<!-- Text.Analyzers turns .NET's analyzers off; turn them back on. -->
+		<EnableNETAnalyzers>true</EnableNETAnalyzers>
 	</PropertyGroup>
 
 	<ItemGroup>
