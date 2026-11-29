@@ -9,12 +9,12 @@ namespace BlueDotBrigade.Weevil.Configuration.Sidecar
 
 	public class SidecarData
 	{
-		public required RecordList Records { get; set; }
+		public RecordList Records { get; set; } = RecordList.Empty;
 
 		/// <summary>
 		/// The comments and pins, by line number.
 		/// </summary>
-		public required IAnnotations Annotations { get; set; }
+		public IAnnotations Annotations { get; set; } = new AnnotationStore();
 		public ContextDictionary? Context { get; set; }
 		public IFilterTraits? FilterTraits { get; set; }
 		public TableOfContents? TableOfContents { get; set; }
