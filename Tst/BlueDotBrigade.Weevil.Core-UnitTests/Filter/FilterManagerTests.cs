@@ -250,19 +250,10 @@ namespace BlueDotBrigade.Weevil.Filter
 			FilterManager filter = CreateFilterManager(records, Substitute.For<IMetricCollector>());
 			filter.Apply(FilterType.RegularExpression, new FilterCriteria("Request"));
 
-			Exception? thrown = null;
-			try
-			{
-				filter.Apply(FilterType.RegularExpression, new FilterCriteria("^(a+)+$"));
-			}
-			catch (Exception exception)
-			{
-				thrown = exception;
-			}
-
-			// Exactly this type, not one wrapped in an AggregateException, which FluentAssertions' Throw would accept: callers catch this type.
-			thrown.Should().BeOfType<InvalidExpressionException>()
-				.Which.Message.Should().Contain("took longer than 5 seconds");
+			// ThrowExactly, because Throw also accepts the exception wrapped in an AggregateException, and callers catch this type itself.
+			filter.Invoking(f => f.Apply(FilterType.RegularExpression, new FilterCriteria("^(a+)+$")))
+				.Should().ThrowExactly<InvalidExpressionException>()
+				.WithMessage("*took longer than 5 seconds*");
 			filter.Results.Should().HaveCount(2);
 		}
 

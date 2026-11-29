@@ -21,7 +21,7 @@ A filter first builds a `FilterStrategy` from its `FilterCriteria`: include text
 
 - Plain text and regular expressions are case-sensitive unless `IsCaseSensitive` is `false`.
 - A regular expression is compiled, and each thread gets its own copy, so threads do not share its runner. An invalid one throws `InvalidExpressionException` here, before any record is read.
-- A regular expression may spend at most `RegularExpression.MatchTimeout`, 5 seconds, matching one record (#1363). One that takes longer, such as `(a+)+$`, stops the filter with an `InvalidExpressionException` that says why, and the results stay as they were. Find, comment search and Weevil's own patterns use the same limit.
+- A regular expression may spend at most `RegularExpression.MatchTimeout`, 5 seconds, matching one record (#1363). One that takes longer, such as `(a+)+$`, stops the filter with an `InvalidExpressionException` that says why, and the results stay as they were. Find, comment search and Weevil's own patterns use the same limit. On Reload, the records shown before are already freed, so a filter that times out on the reloaded log leaves every record shown.
 - `@Elapsed` calculates the elapsed times it compares here, so no worker waits for them.
 
 `FilterStrategy.CanKeep(record, content)` then decides:

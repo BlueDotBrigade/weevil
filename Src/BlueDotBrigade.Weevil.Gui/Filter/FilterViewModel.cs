@@ -2734,7 +2734,7 @@
 
 						_uiDispatcher.Invoke(() =>
 						{
-							MessageBox.Show(message, "Invalid Expression", MessageBoxButton.OK, MessageBoxImage.Error);
+							MessageBox.Show(message, isTooSlow ? "Expression Too Slow" : "Invalid Expression", MessageBoxButton.OK, MessageBoxImage.Error);
 						});
 					}
 					catch (Exception e) when (e is IOException or UnauthorizedAccessException)

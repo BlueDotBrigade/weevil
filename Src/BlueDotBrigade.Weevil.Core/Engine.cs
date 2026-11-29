@@ -304,6 +304,8 @@
 			// Before the filter, which then narrows the selection as any filter does (#1062).
 			_coreEngine.Selector.Restore(selection);
 
+			// An expression that takes too long on the reloaded log (#1363) is not caught: the records shown before are already freed (#1126),
+			// so every record is shown, and the filter stays in its history for the analyst to simplify.
 			try
 			{
 				// Not a filter the user asked for, so not counted as one (#1185).
