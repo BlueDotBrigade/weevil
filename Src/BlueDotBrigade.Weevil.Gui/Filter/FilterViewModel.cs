@@ -709,7 +709,9 @@
 				else
 				{
 					// Only the log is deleted: what an open that failed saved beside it, and what earlier opens kept there, stays (#1253).
+#pragma warning disable S8949 // "Pass a cancellation token" doesn't apply here (#1375).
 					await Task.Run(extracted.Delete);
+#pragma warning restore S8949
 				}
 			}
 		}
@@ -736,7 +738,9 @@
 			// The same file opened again from the same zip reuses its copy, which the open log still reads (#1253).
 			return previous == null || (extracted != null && extracted.Contains(previous.LogPath))
 				? Task.CompletedTask
+#pragma warning disable S8949 // "Pass a cancellation token" doesn't apply here (#1375).
 				: Task.Run(previous.Delete);
+#pragma warning restore S8949
 		}
 
 		/// <summary>
@@ -1126,7 +1130,9 @@
 			// Creating a background thread for processing.
 			// ... Risk: any events raised by the Weevil library will execute on a background thead,
 			// ... and not the UI thread which is required in order update/change the UI.
+#pragma warning disable S8949 // "Pass a cancellation token" doesn't apply here (#1375).
 			Task.Run(async () =>
+#pragma warning restore S8949
 			{
 				try
 				{
@@ -1202,7 +1208,9 @@
 
 			if (_engine.StorageMode != StorageMode.Disk)
 			{
+#pragma warning disable S8949 // "Pass a cancellation token" doesn't apply here (#1375).
 				SetClipboardText(ClipboardHelper.FormatRaw(selected, addLineNumberPrefix, formatter));
+#pragma warning restore S8949
 				return Task.CompletedTask;
 			}
 
@@ -1701,7 +1709,9 @@
 				return Task.CompletedTask;
 			}
 
+#pragma warning disable S8949 // "Pass a cancellation token" doesn't apply here (#1375).
 			return Task.Run(() =>
+#pragma warning restore S8949
 			{
 				var wasCleared = false;
 
@@ -2477,7 +2487,9 @@
 			if (progressDelay > TimeSpan.Zero)
 			{
 				// Showing the progress bar once the operation has ended does nothing.
+#pragma warning disable S8949 // "Pass a cancellation token" doesn't apply here (#1375).
 				_ = Task.Delay(progressDelay).ContinueWith(
+#pragma warning restore S8949
 					_ =>
 					{
 						if (!operation.Ended.IsCompleted)
@@ -2488,7 +2500,9 @@
 					TaskScheduler.Default);
 			}
 
+#pragma warning disable S8949 // "Pass a cancellation token" doesn't apply here (#1375).
 			this.BackgroundTask = Task.Run(() =>
+#pragma warning restore S8949
 			{
 				try
 				{

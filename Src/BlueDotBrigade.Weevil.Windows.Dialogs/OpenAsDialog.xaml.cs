@@ -274,7 +274,9 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 				IContainerReader reader = this.Browser.Reader;
 				IReadOnlyList<string> companionSuffixes = this.CompanionSuffixes;
 
+#pragma warning disable S8949 // "Pass a cancellation token" doesn't apply here (#1375).
 				return await Task.Run(() =>
+#pragma warning restore S8949
 				{
 					// The key reads the zip's directory, so it is worked out off the UI thread too.
 					destination = file.Location.IsInArchive && copiesFolder is not null
