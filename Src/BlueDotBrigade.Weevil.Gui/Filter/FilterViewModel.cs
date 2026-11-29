@@ -25,6 +25,7 @@
 	using BlueDotBrigade.Weevil.Diagnostics;
 	using BlueDotBrigade.Weevil.Filter;
 	using BlueDotBrigade.Weevil.Filter.Expressions;
+	using BlueDotBrigade.Weevil.Filter.Expressions.Regular;
 	using BlueDotBrigade.Weevil.Gui.Analysis;
 	using BlueDotBrigade.Weevil.Gui.Help;
 	using BlueDotBrigade.Weevil.Gui.IO;
@@ -2187,7 +2188,7 @@
 
 				if (!string.IsNullOrWhiteSpace(fileRegex))
 				{
-					Match match = Regex.Match(logEntry, fileRegex);
+					Match match = Regex.Match(logEntry, fileRegex, RegexOptions.None, RegularExpression.MatchTimeout);
 					if (match.Success && match.Groups["path"].Success && match.Groups["line"].Success)
 					{
 						var path = match.Groups["path"].Value.Trim();
@@ -2198,7 +2199,7 @@
 
 				if (!string.IsNullOrWhiteSpace(symbolRegex))
 				{
-					Match match = Regex.Match(logEntry, symbolRegex);
+					Match match = Regex.Match(logEntry, symbolRegex, RegexOptions.None, RegularExpression.MatchTimeout);
 					if (match.Success)
 					{
 						return match.Groups["symbol"].Success ? match.Groups["symbol"].Value.Trim() : match.Value.Trim();
@@ -2717,10 +2718,13 @@
 					}
 					catch (InvalidExpressionException e)
 					{
-						var error = e.InnerException == null ? "Not specified." : e.InnerException.Message;
+						// An expression that took too long to match a record says why in its own message (#1363).
+						var isTooSlow = e.InnerException is RegexMatchTimeoutException;
+						var problem = isTooSlow ? "The filter expression took too long." : "The provided filter expression is invalid.";
+						var error = isTooSlow ? e.Message : e.InnerException?.Message ?? "Not specified.";
 
 						var message =
-							$"Filter operation could not be completed. The provided filter expression is invalid.\r\n\r\n" +
+							$"Filter operation could not be completed. {problem}\r\n\r\n" +
 							$"Expression: {e.Expression}\r\n" +
 							$"Error: {error}";
 

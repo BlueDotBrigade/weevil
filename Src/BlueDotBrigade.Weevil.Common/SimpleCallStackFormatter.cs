@@ -4,6 +4,7 @@
 	using System.Linq;
 	using System.Text.RegularExpressions;
 	using BlueDotBrigade.Weevil.Data;
+	using BlueDotBrigade.Weevil.Filter.Expressions.Regular;
 
 	public class SimpleCallStackFormatter : IRecordFormatter
 	{
@@ -16,22 +17,23 @@
 
 			FilePathPattern = new Regex(
 				@"in [a-zA-Z]:[\\\/].*\.cs:line",
-				options);
+				options,
+				RegularExpression.MatchTimeout);
 
 			// Note: The "end of line assertion" ($) in .NET does not consume the carriage return & line feed (\r\n).
 			// https://stackoverflow.com/a/8618642/949681
 			var patterns = new List<Regex>()
 			{
-				new Regex(@"^\s+at System\..*\r?\n?", options),
-				new Regex(@"^\s+at Microsoft\..*\r?\n?", options),
-				new Regex(@"^\s+at MS.Win32\..*\r?\n?", options),
-				new Regex(@"^\s+at MS.Internal\..*\r?\n?", options),
-				new Regex(@"^\s+at FluentAssertions\..*\r?\n?", options),
-				new Regex(@"^\s+at TechTalk.SpecFlow\..*\r?\n?", options),
-				new Regex(@"^\s+at Reqnroll\..*\r?\n?", options),
-				new Regex(@"^\s+at Boa.Constrictor.Screenplay\..*\r?\n?", options),
-				new Regex(@".*--- End of inner exception stack trace", options),
-				new Regex(@".*--- End of stack trace from previous location\r?\n?", options),
+				new Regex(@"^\s+at System\..*\r?\n?", options, RegularExpression.MatchTimeout),
+				new Regex(@"^\s+at Microsoft\..*\r?\n?", options, RegularExpression.MatchTimeout),
+				new Regex(@"^\s+at MS.Win32\..*\r?\n?", options, RegularExpression.MatchTimeout),
+				new Regex(@"^\s+at MS.Internal\..*\r?\n?", options, RegularExpression.MatchTimeout),
+				new Regex(@"^\s+at FluentAssertions\..*\r?\n?", options, RegularExpression.MatchTimeout),
+				new Regex(@"^\s+at TechTalk.SpecFlow\..*\r?\n?", options, RegularExpression.MatchTimeout),
+				new Regex(@"^\s+at Reqnroll\..*\r?\n?", options, RegularExpression.MatchTimeout),
+				new Regex(@"^\s+at Boa.Constrictor.Screenplay\..*\r?\n?", options, RegularExpression.MatchTimeout),
+				new Regex(@".*--- End of inner exception stack trace", options, RegularExpression.MatchTimeout),
+				new Regex(@".*--- End of stack trace from previous location\r?\n?", options, RegularExpression.MatchTimeout),
 			};
 			CallStackPatterns = patterns.ToArray();
 		}

@@ -5,6 +5,7 @@
 	using System.Text.RegularExpressions;
 	using System.Threading;
 	using BlueDotBrigade.Weevil.Data;
+	using BlueDotBrigade.Weevil.Filter.Expressions.Regular;
 
 	[DebuggerDisplay("ActiveIndex={_activeRecord.Index}, LineNumber={_activeRecord.Record.LineNumber}")]
 	internal class ContentNavigator : IContentNavigator
@@ -52,7 +53,7 @@
 		{
 			if (useRegex)
 			{
-				var regex = new Regex(value, isCaseSensitive ? RegexOptions.None : RegexOptions.IgnoreCase);
+				var regex = new Regex(value, isCaseSensitive ? RegexOptions.None : RegexOptions.IgnoreCase, RegularExpression.MatchTimeout);
 
 				return text => regex.IsMatch(text);
 			}

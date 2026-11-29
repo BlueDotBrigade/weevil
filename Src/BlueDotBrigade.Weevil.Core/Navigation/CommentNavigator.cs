@@ -4,6 +4,7 @@
 	using System.Diagnostics;
 	using System.Text.RegularExpressions;
 	using Data;
+	using Filter.Expressions.Regular;
 
 	[DebuggerDisplay("ActiveIndex={_activeRecord.Index}, LineNumber={_activeRecord.Record.LineNumber}")]
 	internal class CommentNavigator : ICommentNavigator
@@ -48,7 +49,7 @@
 				RegexOptions regexOptions = isCaseSensitive
 					? RegexOptions.Compiled
 					: RegexOptions.Compiled | RegexOptions.IgnoreCase;
-				var regex = new Regex(value, regexOptions);
+				var regex = new Regex(value, regexOptions, RegularExpression.MatchTimeout);
 
 				var resultAt = _activeRecord
 					.DataSource
@@ -81,7 +82,7 @@
 				RegexOptions regexOptions = isCaseSensitive
 					? RegexOptions.Compiled
 					: RegexOptions.Compiled | RegexOptions.IgnoreCase;
-				var regex = new Regex(value, regexOptions);
+				var regex = new Regex(value, regexOptions, RegularExpression.MatchTimeout);
 
 				var resultAt = _activeRecord
 					.DataSource
