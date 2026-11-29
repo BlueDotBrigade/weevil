@@ -2,6 +2,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 {
 	using System;
 	using System.Diagnostics;
+	using System.IO;
 	using System.Windows;
 	using System.Windows.Controls;
 	using BlueDotBrigade.Weevil.Diagnostics;
@@ -36,7 +37,10 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 
 				try
 				{
-					Process.Start(new ProcessStartInfo("notepad.exe") { ArgumentList = { licensePath }, UseShellExecute = false });
+					// By its full path, so a notepad.exe in another folder Windows searches, such as Weevil's own, never runs instead (#1362).
+					var notepad = Path.Combine(Environment.SystemDirectory, "notepad.exe");
+
+					Process.Start(new ProcessStartInfo(notepad) { ArgumentList = { licensePath }, UseShellExecute = false });
 				}
 				catch (Exception notepadFailure)
 				{
