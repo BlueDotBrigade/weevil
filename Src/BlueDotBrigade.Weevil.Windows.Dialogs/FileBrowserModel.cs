@@ -9,7 +9,6 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 	using System.Linq;
 	using System.Runtime.CompilerServices;
 	using System.Runtime.InteropServices;
-	using System.Threading;
 	using System.Threading.Tasks;
 	using BlueDotBrigade.Weevil.Windows.Dialogs.Storage;
 
@@ -39,9 +38,9 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		private IReadOnlyList<string> _savedRecentFolders = Array.Empty<string>();
 
 		/// <summary>
-		/// Cancelled when the browser closes, so the saved recent folders not looked for yet are left alone.
+		/// Set when the browser closes, so the saved recent folders not looked for yet are left alone.
 		/// </summary>
-		private readonly CancellationTokenSource _closing = new CancellationTokenSource();
+		private volatile bool _isClosed;
 
 		private Location? _currentLocation;
 		private string _pathText = string.Empty;
@@ -298,7 +297,6 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		public async Task StartAsync(string? initialLocation, string defaultLocation)
 		{
 			IReadOnlyList<string> saved = _savedRecentFolders;
-			CancellationToken closing = _closing.Token;
 			var navigation = _navigation;
 			var mostRecent = new TaskCompletionSource<Location?>(TaskCreationOptions.RunContinuationsAsynchronously);
 			Task<List<Location>> finding = Task.Run(() =>
@@ -309,7 +307,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 				{
 					foreach (var text in saved)
 					{
-						if (closing.IsCancellationRequested)
+						if (_isClosed)
 						{
 							break;
 						}
@@ -336,7 +334,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 				OnPropertyChanged(nameof(this.StatusText));
 				Location? first = await mostRecent.Task;
 
-				if (closing.IsCancellationRequested)
+				if (_isClosed)
 				{
 					return;
 				}
@@ -416,7 +414,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 
 		public void Dispose()
 		{
-			_closing.Cancel();
+			_isClosed = true;
 			this.Reader.Dispose();
 		}
 
@@ -514,7 +512,7 @@ namespace BlueDotBrigade.Weevil.Windows.Dialogs
 		/// </summary>
 		private void ShowRecent(IEnumerable<Location> found)
 		{
-			if (_closing.IsCancellationRequested)
+			if (_isClosed)
 			{
 				return;
 			}

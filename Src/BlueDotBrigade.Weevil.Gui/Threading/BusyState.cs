@@ -51,7 +51,7 @@
 		/// <returns>The operation, which ends when it is disposed, or <see langword="null"/> when another is running.</returns>
 		public Operation? TryBegin(string name, bool isShowingProgress, bool isFilterLocked, bool canCancel = false)
 		{
-			var operation = new Operation(this, name, isShowingProgress, isFilterLocked, canCancel);
+			Operation operation;
 
 			lock (_padlock)
 			{
@@ -60,6 +60,8 @@
 					return null;
 				}
 
+				// Created only when it runs, because one never run would never be disposed.
+				operation = new Operation(this, name, isShowingProgress, isFilterLocked, canCancel);
 				_current = operation;
 			}
 
@@ -141,6 +143,9 @@
 				_isFilterLocked = isFilterLocked;
 				this.Name = name;
 				this.CanCancel = canCancel;
+
+				// Read now, because the source's Token throws once the operation has ended and disposed it.
+				this.CancellationToken = _cancellation.Token;
 			}
 
 			public string Name { get; }
@@ -148,9 +153,9 @@
 			public bool CanCancel { get; }
 
 			/// <summary>
-			/// Cancelled when Abort (Escape) is pressed, if <see cref="CanCancel"/>.
+			/// Cancelled when Abort (Escape) is pressed, if <see cref="CanCancel"/>. It can still be read once the operation has ended.
 			/// </summary>
-			public CancellationToken CancellationToken => _cancellation.Token;
+			public CancellationToken CancellationToken { get; }
 
 			/// <summary>
 			/// Completes once the operation has ended.
@@ -196,8 +201,12 @@
 				}
 			}
 
+			/// <summary>
+			/// Called once, when the operation has ended. It is no longer current, and <see cref="BusyState.Cancel"/> runs on the UI thread too, so nothing cancels its source once it is disposed.
+			/// </summary>
 			internal void Complete()
 			{
+				_cancellation.Dispose();
 				_ended.TrySetResult();
 			}
 		}
