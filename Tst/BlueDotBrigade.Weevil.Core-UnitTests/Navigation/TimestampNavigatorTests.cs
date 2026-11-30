@@ -35,6 +35,21 @@
 		}
 
 		[TestMethod]
+		[WorkItem(1391)]
+		public void GivenNoSelectedRecord_WhenGoingToATimeOnly_ThenTheRecordAtThatTimeOnTheFirstDayIsFound()
+		{
+			// With nothing selected, Record.Dummy's year-1 time was used as the date, so Go To found the first record whatever the time.
+			RecordList records = R.Create()
+				.WithCreatedAt(1, "2024-01-01 09:00:00")
+				.WithCreatedAt(2, "2024-01-01 11:00:00")
+				.GetRecords();
+
+			IRecord result = new TimestampNavigator(new ActiveRecord(records)).Find("11:00:00");
+
+			result.LineNumber.Should().Be(2);
+		}
+
+		[TestMethod]
 		public void GoTo_TimeOnlySpanningMultipleDays_UsesActiveRecordDate()
 		{
 			// Records span two days: Jan 1 and Jan 2

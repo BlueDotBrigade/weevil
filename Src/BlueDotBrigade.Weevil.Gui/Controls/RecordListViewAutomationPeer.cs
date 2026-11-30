@@ -119,7 +119,9 @@ namespace BlueDotBrigade.Weevil.Gui.Controls
 
 			if (rows != null)
 			{
-				foreach (var position in rows.GetSelectedPositions(startAfter?.LineNumber ?? -1))
+				var position = rows.GetSelectedPositions(startAfter?.LineNumber ?? -1).FirstOrDefault(-1);
+
+				if (position >= 0)
 				{
 					return (RecordItemAutomationPeer)FindOrCreateItemAutomationPeer(rows.GetRow(position));
 				}

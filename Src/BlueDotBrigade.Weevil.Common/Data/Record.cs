@@ -9,6 +9,12 @@
 	public sealed class Record : IRecord, IEquatable<IRecord>
 	{
 		/// <summary>
+		/// Indicates the system was unable to determine when the record was generated.
+		/// </summary>
+		// Declared before Dummy, which reads it: static fields are set in the order they are written (#1391).
+		public static readonly DateTime CreationTimeUnknown = DateTime.MaxValue;
+
+		/// <summary>
 		/// Represents a surrogate that is used when a genuine record is not available.
 		/// </summary>
 		[SuppressMessage("Microsoft.Security", "CA2104")]
@@ -17,11 +23,6 @@
 			CreationTimeUnknown,
 			SeverityType.Verbose,
 			string.Empty);
-
-		/// <summary>
-		/// Indicates the system was unable to determine when the record was generated.
-		/// </summary>
-		public static readonly DateTime CreationTimeUnknown = DateTime.MaxValue;
 
 		private readonly RecordFacts _facts;
 
