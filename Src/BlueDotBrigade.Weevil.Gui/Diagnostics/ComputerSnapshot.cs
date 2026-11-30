@@ -1,6 +1,7 @@
 ﻿namespace BlueDotBrigade.Weevil.Gui.Diagnostics
 {
 	using System;
+	using System.Linq;
 	using System.Management;
 	using System.Runtime.InteropServices;
 	using BlueDotBrigade.Weevil.Diagnostics;
@@ -84,14 +85,16 @@
 				{
 					using (ManagementObjectCollection results = searcher.Get())
 					{
-						foreach (ManagementBaseObject result in results)
+						// Only the first processor is read.
+						ManagementBaseObject? result = results.Cast<ManagementBaseObject>().FirstOrDefault();
+
+						if (result != null)
 						{
 							var managementObject = (ManagementObject)result;
 
 							snapshot.CpuName = managementObject["Name"] as string ?? DefaultString;
 							snapshot.CpuProcessors = (uint)managementObject["NumberOfLogicalProcessors"];
 							snapshot.CpuCores = (uint)managementObject["NumberOfCores"];
-							break;
 						}
 					}
 				}
@@ -102,7 +105,10 @@
 				{
 					using (ManagementObjectCollection results = searcher.Get())
 					{
-						foreach (ManagementBaseObject result in results)
+						// Windows reports one operating system: the one running.
+						ManagementBaseObject? result = results.Cast<ManagementBaseObject>().FirstOrDefault();
+
+						if (result != null)
 						{
 							var managementObject = (ManagementObject)result;
 
@@ -120,8 +126,6 @@
 
 							var totalFreeKb = (ulong)managementObject["FreePhysicalMemory"];
 							snapshot.RamTotalFree += new StorageUnit(totalFreeKb * StorageUnit.BytesPerKilobyte);
-
-							break;
 						}
 					}
 				}

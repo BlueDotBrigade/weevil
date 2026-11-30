@@ -195,12 +195,12 @@ function New-PartStream {
     )
 }
 
-$input = $null
-$output = $null
+$inputStream = $null
+$outputStream = $null
 
 try {
     $readBufferSize = $ReadBufferMB * 1MB
-    $input = New-Object System.IO.FileStream (
+    $inputStream = New-Object System.IO.FileStream (
         $fullPath,
         [System.IO.FileMode]::Open,
         [System.IO.FileAccess]::Read,
@@ -210,7 +210,7 @@ try {
     )
 
     $bomProbe = New-Object byte[] 4
-    $bomRead = $input.Read($bomProbe, 0, $bomProbe.Length)
+    $bomRead = $inputStream.Read($bomProbe, 0, $bomProbe.Length)
     if ($bomRead -gt 0) {
         $actualBom = New-Object byte[] $bomRead
         [Array]::Copy($bomProbe, 0, $actualBom, 0, $bomRead)
@@ -218,7 +218,7 @@ try {
     else {
         $actualBom = [byte[]]@()
     }
-    $input.Position = 0
+    $inputStream.Position = 0
 
     $patterns = Get-NewlinePatterns -BomBytes $actualBom -Mode $EncodingMode
 
@@ -230,7 +230,7 @@ try {
     $bytesInPart = 0L
 
     while ($true) {
-        $bytesRead = $input.Read($readBuffer, 0, $readBuffer.Length)
+        $bytesRead = $inputStream.Read($readBuffer, 0, $readBuffer.Length)
         if ($bytesRead -eq 0) {
             break
         }
@@ -249,14 +249,14 @@ try {
         $offset = 0
 
         while ($offset -lt $workCount) {
-            if ($null -eq $output) {
-                $output = New-PartStream -Directory $directory -BaseName $baseName -Extension $extension -PartNumber $partNumber -BufferSize $readBufferSize
+            if ($null -eq $outputStream) {
+                $outputStream = New-PartStream -Directory $directory -BaseName $baseName -Extension $extension -PartNumber $partNumber -BufferSize $readBufferSize
             }
 
             $remainingInPart = $maxBytesPerPart - $bytesInPart
             if ($remainingInPart -le 0) {
-                $output.Dispose()
-                $output = $null
+                $outputStream.Dispose()
+                $outputStream = $null
                 $partNumber++
                 $bytesInPart = 0L
                 continue
@@ -265,7 +265,7 @@ try {
             $available = $workCount - $offset
 
             if ($available -le $remainingInPart) {
-                $output.Write($workBuffer, $offset, $available)
+                $outputStream.Write($workBuffer, $offset, $available)
                 $bytesInPart += $available
                 $offset = $workCount
                 break
@@ -276,20 +276,20 @@ try {
 
             if ($splitEnd -gt $offset) {
                 $countToWrite = $splitEnd - $offset
-                $output.Write($workBuffer, $offset, $countToWrite)
+                $outputStream.Write($workBuffer, $offset, $countToWrite)
                 $bytesInPart += $countToWrite
                 $offset = $splitEnd
 
-                $output.Dispose()
-                $output = $null
+                $outputStream.Dispose()
+                $outputStream = $null
                 $partNumber++
                 $bytesInPart = 0L
                 continue
             }
 
             if ($bytesInPart -gt 0) {
-                $output.Dispose()
-                $output = $null
+                $outputStream.Dispose()
+                $outputStream = $null
                 $partNumber++
                 $bytesInPart = 0L
                 continue
@@ -301,12 +301,12 @@ try {
                     throw 'A single line exceeds the requested part size. Refusing to split mid-line.'
                 }
 
-                $output.Write($workBuffer, $offset, $newlineEnd - $offset)
+                $outputStream.Write($workBuffer, $offset, $newlineEnd - $offset)
                 $bytesInPart += ($newlineEnd - $offset)
                 $offset = $newlineEnd
 
-                $output.Dispose()
-                $output = $null
+                $outputStream.Dispose()
+                $outputStream = $null
                 $partNumber++
                 $bytesInPart = 0L
                 continue
@@ -327,9 +327,9 @@ try {
 
     if ($carryCount -gt 0) {
         if (($bytesInPart + $carryCount) -gt $maxBytesPerPart -and $bytesInPart -gt 0) {
-            if ($null -ne $output) {
-                $output.Dispose()
-                $output = $null
+            if ($null -ne $outputStream) {
+                $outputStream.Dispose()
+                $outputStream = $null
             }
             $partNumber++
             $bytesInPart = 0L
@@ -339,15 +339,15 @@ try {
             throw 'A single line exceeds the requested part size. Refusing to split mid-line.'
         }
 
-        if ($null -eq $output) {
-            $output = New-PartStream -Directory $directory -BaseName $baseName -Extension $extension -PartNumber $partNumber -BufferSize $readBufferSize
+        if ($null -eq $outputStream) {
+            $outputStream = New-PartStream -Directory $directory -BaseName $baseName -Extension $extension -PartNumber $partNumber -BufferSize $readBufferSize
         }
 
-        $output.Write($workBuffer, 0, $carryCount)
+        $outputStream.Write($workBuffer, 0, $carryCount)
         $bytesInPart += $carryCount
     }
 }
 finally {
-    if ($null -ne $output) { $output.Dispose() }
-    if ($null -ne $input)  { $input.Dispose() }
+    if ($null -ne $outputStream) { $outputStream.Dispose() }
+    if ($null -ne $inputStream)  { $inputStream.Dispose() }
 }

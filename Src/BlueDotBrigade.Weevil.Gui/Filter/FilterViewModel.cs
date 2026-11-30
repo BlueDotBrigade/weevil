@@ -578,12 +578,6 @@
 		#endregion
 
 		#region Commands: General
-		public async void OpenAsync()
-		{
-			// The Open button, Ctrl+O and the menu's Open… start in the open log's folder, or else in the last folder used (#1217).
-			await ShowOpenAsAsync(GetOpenLogFolder());
-		}
-
 		/// <summary>
 		/// Shows the Open As dialog, where the analyst finds a log and chooses how to open it, then opens it (#1215). Every way to open a log comes here (#1217).
 		/// </summary>
