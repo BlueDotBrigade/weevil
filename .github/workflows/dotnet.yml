@@ -82,21 +82,24 @@ jobs:
           import subprocess, sys
           patterns = ["*.cs", "*.xaml", "*.ps1", "*.psm1", "*.psd1", "*.feature", "*.csproj", "*.props", "*.targets",
                       "*.xml", "*.resx", "*.config", "*.runsettings", "*.ruleset", "*.wxs", "*.sql", "*.py",
-                      "*.json", "*.yml", "*.md", "*.html", "*.js", "*.css"]
+                      "*.cmd", "*.bat", "*.sh", "*.json", "*.yml", "*.md", "*.html", "*.js", "*.css"]
           files = subprocess.run(["git", "ls-files", "-z", "--", *patterns, ":!:**/.Daten/**"],
                                  capture_output=True, check=True).stdout.decode().split("\0")
+          def line_of(prefix):
+              # Counts CRLF, LF and a lone CR each as one line ending.
+              return len(prefix.replace("\r\n", "\n").replace("\r", "\n").split("\n"))
           failed = False
           for name in filter(None, files):
               data = open(name, "rb").read()
               try:
                   text = data.decode("utf-8")
               except UnicodeDecodeError as e:
-                  line = data[:e.start].count(b"\n") + 1
+                  line = line_of(data[:e.start].decode("utf-8"))
                   print(f"::error file={name},line={line}::Not valid UTF-8.")
                   failed = True
                   continue
               if "\ufffd" in text:
-                  line = text[:text.index("\ufffd")].count("\n") + 1
+                  line = line_of(text[:text.index("\ufffd")])
                   print(f"::error file={name},line={line}::Holds a replacement character (U+FFFD). In C#, write it as \\uFFFD.")
                   failed = True
           sys.exit(1 if failed else 0)
