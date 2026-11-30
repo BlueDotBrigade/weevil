@@ -18,8 +18,10 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 	internal partial class FilterViewModel
 	{
 		#region Commands: General
+		// The Open button, Ctrl+O and the menu's Open… start in the open log's folder, or else in the last folder used (#1217).
+		// An async lambda, as for an event handler, so that a failure reaches the crash handler (#1395).
 		[NotObservable]
-		public ICommand OpenLogCommand => new UiBoundCommand(OpenAsync, () => this.CanOpenLogFile);
+		public ICommand OpenLogCommand => new UiBoundCommand(async () => await ShowOpenAsAsync(GetOpenLogFolder()), () => this.CanOpenLogFile);
 		[NotObservable]
 		public ICommand SaveLogCommand => new UiBoundCommand(SaveMetadata, () => this.IsMenuEnabled);
 		[NotObservable]
