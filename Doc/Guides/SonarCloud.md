@@ -1,6 +1,6 @@
 # SonarCloud
 
-> Decided by the owner on 2026-11-29 (#1370).
+> Decided by the owner on 2026-11-29 (#1370). The goal was raised to Medium on 2026-11-30 (#1397).
 
 SonarCloud (SonarQube Cloud) analyses every push to `main` and `Releases/3.x`, and runs on demand. It doesn't analyse pull requests, so check its result after each merge. See the [overview](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil), and the workflow in `.github/workflows/sonarcube.yml`.
 
@@ -13,7 +13,7 @@ SonarCloud (SonarQube Cloud) analyses every push to `main` and `Releases/3.x`, a
 ## The Goal
 
 - Make the quality gate green, and keep it green.
-- Allow no Blocker or Critical bug or weakness anywhere in the project. Code smells, such as methods SonarCloud finds too complex, aren't part of this goal.
+- Allow no reliability or security issue of Medium severity or higher (Blocker, High or Medium) anywhere in the project. Code smells, such as methods SonarCloud finds too complex, aren't part of this goal. [This list](https://sonarcloud.io/project/issues?id=BlueDotBrigade_weevil&impactSeverities=BLOCKER%2CHIGH%2CMEDIUM&impactSoftwareQualities=SECURITY%2CRELIABILITY&issueStatuses=OPEN%2CCONFIRMED) should be empty.
 - Don't chase A grades for the whole project.
 
 ## The Rule Set
