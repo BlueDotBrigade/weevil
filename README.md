@@ -1,11 +1,11 @@
 # Weevil
 
-[![Latest Release](https://img.shields.io/github/release/BlueDotBrigade/Weevil.svg?label=Latest%20Release)](https://github.com/BlueDotBrigade/weevil/releases/)
-[![Master branch](https://github.com/BlueDotBrigade/weevil/actions/workflows/dotnet.yml/badge.svg)](https://github.com/BlueDotBrigade/weevil/actions/workflows/dotnet.yml)
-[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=BlueDotBrigade_weevil&metric=alert_status)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil)
-[![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=BlueDotBrigade_weevil&metric=sqale_rating)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=BlueDotBrigade_weevil&metric=coverage)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil)
-[![Duplicated Lines](https://sonarcloud.io/api/project_badges/measure?project=BlueDotBrigade_weevil&metric=duplicated_lines_density)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil)
+[![Latest Release](https://img.shields.io/github/v/release/BlueDotBrigade/Weevil?label=Latest%20Release&style=flat)](https://github.com/BlueDotBrigade/weevil/releases/)
+[![Master branch](https://img.shields.io/github/actions/workflow/status/BlueDotBrigade/weevil/dotnet.yml?branch=main&label=Main%20branch&style=flat)](https://github.com/BlueDotBrigade/weevil/actions/workflows/dotnet.yml)
+[![Quality Gate](https://img.shields.io/sonar/quality_gate/BlueDotBrigade_weevil?server=https%3A%2F%2Fsonarcloud.io&label=quality%20gate&style=flat)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil)
+[![Technical debt](https://img.shields.io/sonar/tech_debt/BlueDotBrigade_weevil?server=https%3A%2F%2Fsonarcloud.io&label=Technical%20debt&style=flat)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil)
+[![Coverage](https://img.shields.io/sonar/coverage/BlueDotBrigade_weevil?server=https%3A%2F%2Fsonarcloud.io&label=coverage&style=flat)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil)
+[![Duplicated Lines](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fsonarcloud.io%2Fapi%2Fmeasures%2Fcomponent%3Fcomponent%3DBlueDotBrigade_weevil%26metricKeys%3Dduplicated_lines_density&query=%24.component.measures%5B0%5D.value&suffix=%25&label=duplicated%20lines&style=flat)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil)
 
 - [What is Weevil?](#what-is-weevil)
 - [Key Features](#key-features)
@@ -136,10 +136,10 @@ Maximize value by developing domain-specific extensions tailored to your busines
 
 | Latest Release                                                                                                                                  | NuGet Package                       |
 | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| [![latest version](https://img.shields.io/nuget/v/BlueDotBrigade.Weevil.Common)](https://www.nuget.org/packages/BlueDotBrigade.Weevil.Common)   | BlueDotBrigade.Weevil.Common.nupkg  |
-| [![latest version](https://img.shields.io/nuget/v/BlueDotBrigade.Weevil.Core)](https://www.nuget.org/packages/BlueDotBrigade.Weevil.Core)       | BlueDotBrigade.Weevil.Core.nupkg    |
-| [![latest version](https://img.shields.io/nuget/v/BlueDotBrigade.Weevil.Windows)](https://www.nuget.org/packages/BlueDotBrigade.Weevil.Windows) | BlueDotBrigade.Weevil.Windows.nupkg |
-| [![latest version](https://img.shields.io/nuget/v/BlueDotBrigade.Weevil.Windows.Dialogs)](https://www.nuget.org/packages/BlueDotBrigade.Weevil.Windows.Dialogs) | BlueDotBrigade.Weevil.Windows.Dialogs.nupkg |
+| [![latest version](https://img.shields.io/nuget/v/BlueDotBrigade.Weevil.Common?style=flat)](https://www.nuget.org/packages/BlueDotBrigade.Weevil.Common)   | BlueDotBrigade.Weevil.Common.nupkg  |
+| [![latest version](https://img.shields.io/nuget/v/BlueDotBrigade.Weevil.Core?style=flat)](https://www.nuget.org/packages/BlueDotBrigade.Weevil.Core)       | BlueDotBrigade.Weevil.Core.nupkg    |
+| [![latest version](https://img.shields.io/nuget/v/BlueDotBrigade.Weevil.Windows?style=flat)](https://www.nuget.org/packages/BlueDotBrigade.Weevil.Windows) | BlueDotBrigade.Weevil.Windows.nupkg |
+| [![latest version](https://img.shields.io/nuget/v/BlueDotBrigade.Weevil.Windows.Dialogs?style=flat)](https://www.nuget.org/packages/BlueDotBrigade.Weevil.Windows.Dialogs) | BlueDotBrigade.Weevil.Windows.Dialogs.nupkg |
 
 A .NET application can use *Weevil*'s feature set by directly referencing the `BlueDotBrigade.Weevil.Core` *NuGet* package.
 
@@ -172,16 +172,16 @@ foreach (var record in engine.Filter.Results.Where(r => engine.RecordState.IsFla
 
 | Attribute                                                                                                                                                                                        | Description                                                                                                |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| [![GitHub Latest Release](https://img.shields.io/github/release/BlueDotBrigade/Weevil.svg?label=Latest%20Release)](https://github.com/BlueDotBrigade/weevil/releases)                                                   | The list of features & bug fixes for the latest *Weevil* release.                                          |
-| [![Latest Stable](https://img.shields.io/badge/branch-Releases/2.x-blue?label=Release%20Branch)](https://github.com/BlueDotBrigade/weevil/tree/Releases/2.x)                                                            | Source code for the most stable version of *Weevil*.                                                       |
-| [![Latest Code](https://img.shields.io/badge/branch-main-blue?label=Development%20Branch)](https://github.com/BlueDotBrigade/weevil/tree/main)                                                                              | The most up-to-date source code. This branch includes features that are still under development.           |
-| [![Main branch](https://github.com/BlueDotBrigade/weevil/actions/workflows/dotnet.yml/badge.svg)](https://github.com/BlueDotBrigade/weevil/actions/workflows/dotnet.yml)                          | A value of `passing` indicates that the `main` branch is compiling and that the automated tests have passed. |
-| [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=BlueDotBrigade_weevil&metric=alert_status)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil) | `Passed` means the latest analysis of `main` met the project's quality requirements. |
-| [![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=BlueDotBrigade_weevil&metric=sqale_rating)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil) | SonarCloud's grade for how easy the code is to change. `A` is the best. |
-| [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=BlueDotBrigade_weevil&metric=coverage)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil) | How much of the code the automated tests run. |
-| [![Duplicated Lines](https://sonarcloud.io/api/project_badges/measure?project=BlueDotBrigade_weevil&metric=duplicated_lines_density)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil) | How much of the code is copied from elsewhere in the code. Lower is better. |
-| [![GitHub Repository Size](https://img.shields.io/github/repo-size/BlueDotBrigade/Weevil)](https://github.com/BlueDotBrigade/Weevil)                                                             | Total size of *Weevil*'s Git repository.                                                                   |
-| [![Last Commit](https://img.shields.io/github/last-commit/BlueDotBrigade/Weevil/main.svg)](https://github.com/BlueDotBrigade/weevil/commits/main)                                                | Indicates when the Git repository was last updated.                                                        |
+| [![GitHub Latest Release](https://img.shields.io/github/v/release/BlueDotBrigade/Weevil?label=Latest%20Release&style=flat)](https://github.com/BlueDotBrigade/weevil/releases)                                                   | The list of features & bug fixes for the latest *Weevil* release.                                          |
+| [![Latest Stable](https://img.shields.io/badge/branch-Releases/2.x-blue?label=Release%20Branch&style=flat)](https://github.com/BlueDotBrigade/weevil/tree/Releases/2.x)                                                            | Source code for the most stable version of *Weevil*.                                                       |
+| [![Latest Code](https://img.shields.io/badge/branch-main-blue?label=Development%20Branch&style=flat)](https://github.com/BlueDotBrigade/weevil/tree/main)                                                                              | The most up-to-date source code. This branch includes features that are still under development.           |
+| [![Main branch](https://img.shields.io/github/actions/workflow/status/BlueDotBrigade/weevil/dotnet.yml?branch=main&label=Main%20branch&style=flat)](https://github.com/BlueDotBrigade/weevil/actions/workflows/dotnet.yml)                          | A value of `passing` indicates that the `main` branch is compiling and that the automated tests have passed. |
+| [![Quality Gate](https://img.shields.io/sonar/quality_gate/BlueDotBrigade_weevil?server=https%3A%2F%2Fsonarcloud.io&label=quality%20gate&style=flat)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil) | `Passed` means the latest analysis of `main` met the project's quality requirements. |
+| [![Technical debt](https://img.shields.io/sonar/tech_debt/BlueDotBrigade_weevil?server=https%3A%2F%2Fsonarcloud.io&label=Technical%20debt&style=flat)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil) | SonarCloud's estimate of how much of the code needs rework. Lower is better. |
+| [![Coverage](https://img.shields.io/sonar/coverage/BlueDotBrigade_weevil?server=https%3A%2F%2Fsonarcloud.io&label=coverage&style=flat)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil) | How much of the code the automated tests run. |
+| [![Duplicated Lines](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fsonarcloud.io%2Fapi%2Fmeasures%2Fcomponent%3Fcomponent%3DBlueDotBrigade_weevil%26metricKeys%3Dduplicated_lines_density&query=%24.component.measures%5B0%5D.value&suffix=%25&label=duplicated%20lines&style=flat)](https://sonarcloud.io/project/overview?id=BlueDotBrigade_weevil) | How much of the code is copied from elsewhere in the code. Lower is better. |
+| [![GitHub Repository Size](https://img.shields.io/github/repo-size/BlueDotBrigade/Weevil?style=flat)](https://github.com/BlueDotBrigade/Weevil)                                                             | Total size of *Weevil*'s Git repository.                                                                   |
+| [![Last Commit](https://img.shields.io/github/last-commit/BlueDotBrigade/Weevil/main?style=flat)](https://github.com/BlueDotBrigade/weevil/commits/main)                                                | Indicates when the Git repository was last updated.                                                        |
 
 ### Guidelines
 
