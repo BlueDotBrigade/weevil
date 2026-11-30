@@ -20,9 +20,7 @@ namespace BlueDotBrigade.Weevil.Data
 		/// <summary>
 		/// A list without records.
 		/// </summary>
-#pragma warning disable S3887, S2386 // A false positive: a RecordList is read-only, though it implements IList (#1405).
-		public static readonly RecordList Empty = new ArrayRecordList(ImmutableArray<IRecord>.Empty);
-#pragma warning restore S3887, S2386
+		public static RecordList Empty { get; } = new ArrayRecordList(ImmutableArray<IRecord>.Empty);
 
 		public abstract int Count { get; }
 
