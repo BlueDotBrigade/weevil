@@ -42,7 +42,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include=".Daten\SimpleCallStackFormatterTests\EndOfInnerException.txt" />
-    <Content Include=".daten\simplecallstackformattertests\EndOfStackTrace.txt" />
+    <Content Include=".Daten\SimpleCallStackFormatterTests\EndOfStackTrace.txt" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Data\Comparers\" />
@@ -50,6 +50,6 @@
   <ItemGroup>
     <None Include=".Daten\Runtime\Serialization\TypeFactoryTest\SerializedList.xml" />
     <None Include=".Daten\SimpleCallStackFormatterTests\CallStackWithPaths.txt" />
-    <None Include=".Daten\SimpleCallStackFormatterTests\SimpleCallstack.txt" />
+    <None Include=".Daten\SimpleCallStackFormatterTests\SimpleCallStack.txt" />
   </ItemGroup>
 </Project>

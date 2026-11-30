@@ -21,4 +21,15 @@
   <PropertyGroup Condition="'$(RoslynCompilerType)' == 'Metalama'">
 	 <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
   </PropertyGroup>
+
+  <!--
+    A project item whose file is missing breaks nothing in MSBuild, so it goes unnoticed, but SonarCloud warns about it (#1396).
+    Compile, Page and EmbeddedResource items already fail the build when their file is missing; None and Content items don't.
+  -->
+  <Target Name="CheckProjectItemsExist" BeforeTargets="Build" Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+	 <ItemGroup>
+		<_MissingProjectItem Include="@(None);@(Content)" Condition="!Exists('%(FullPath)')" />
+	 </ItemGroup>
+	 <Error Condition="'@(_MissingProjectItem)' != ''" File="$(MSBuildProjectFullPath)" Text="The project lists files that don't exist: @(_MissingProjectItem, ', '). Remove the items, or restore the files." />
+  </Target>
 </Project>

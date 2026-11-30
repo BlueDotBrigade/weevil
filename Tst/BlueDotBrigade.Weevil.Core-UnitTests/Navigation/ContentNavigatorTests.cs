@@ -125,7 +125,7 @@
 		[DataRow("start\r\nBeta", true, false, 2, DisplayName = "Multi-line bytes, joined with CRLF")]
 		[DataRow(@"^Beta start\r\nBeta end$", true, true, 2, DisplayName = "Multi-line bytes, whole content")]
 		[DataRow("GAMMA", false, false, 4, DisplayName = "String")]
-		[DataRow("Delta � bad", true, false, 5, DisplayName = "Invalid byte")]
+		[DataRow("Delta \uFFFD bad", true, false, 5, DisplayName = "Invalid byte")]
 		public void GivenARecordTable_WhenTextIsFound_ThenItIsTheRecordFoundInAnArrayOfTheTableRecords(
 			string value, bool isCaseSensitive, bool useRegex, int expectedLineNumber)
 		{
