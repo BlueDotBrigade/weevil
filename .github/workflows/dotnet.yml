@@ -81,6 +81,7 @@ jobs:
         run: |
           import subprocess, sys
           patterns = ["*.cs", "*.xaml", "*.ps1", "*.psm1", "*.psd1", "*.feature", "*.csproj", "*.props", "*.targets",
+                      "*.xml", "*.resx", "*.config", "*.runsettings", "*.ruleset", "*.wxs", "*.sql", "*.py",
                       "*.json", "*.yml", "*.md", "*.html", "*.js", "*.css"]
           files = subprocess.run(["git", "ls-files", "-z", "--", *patterns, ":!:**/.Daten/**"],
                                  capture_output=True, check=True).stdout.decode().split("\0")
