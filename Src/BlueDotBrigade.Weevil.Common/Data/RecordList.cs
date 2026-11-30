@@ -20,7 +20,7 @@ namespace BlueDotBrigade.Weevil.Data
 		/// <summary>
 		/// A list without records.
 		/// </summary>
-		public static readonly RecordList Empty = new ArrayRecordList(ImmutableArray<IRecord>.Empty);
+		public static RecordList Empty { get; } = new ArrayRecordList(ImmutableArray<IRecord>.Empty);
 
 		public abstract int Count { get; }
 
