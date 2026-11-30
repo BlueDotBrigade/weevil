@@ -23,7 +23,7 @@
 
 			foreach (TValue value in source)
 			{
-				if (value == null)
+				if (value is null)
 				{
 					throw new NullReferenceException();
 				}
