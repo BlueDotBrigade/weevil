@@ -41,10 +41,8 @@
 	</ItemGroup>
 	<ItemGroup>
 		<Content Include="..\..\reqnroll.json" Link="reqnroll.json" />
-		<Content Include=".Daten\.Global\AstroMech.log.xml" />
 	</ItemGroup>
 	<ItemGroup>
-	  <None Include=".Daten\.Global\AstroMech.log" />
 	  <None Include=".Daten\Converters\ContentConverterTests\LongMultiLineRecord.log" />
 	</ItemGroup>
 	<ItemGroup>

@@ -51,17 +51,17 @@
 		<None Include=".Daten\Configuration\Sidecar\v2\SidecarLoaderTests\SchemaWithoutRegions.xml" />
 	</ItemGroup>
 	<ItemGroup>
-		<None Include=".Daten\Data\MultilineRecordParserTest\FileStartsWithPartialRecord.log" />
-		<None Include=".Daten\Data\MultilineRecordParserTest\IsMultilineRecord.log" />
-		<None Include=".Daten\Data\MultilineRecordParserTest\IsSingleLineRecord.log" />
-		<None Include=".Daten\Data\MultilineRecordParserTest\NoRecords.txt" />
-		<None Include=".Daten\Data\MultilineRecordParserTest\ReadUntilEof.log" />
-		<None Include=".Daten\Data\MultilineRecordParserTest\ReadUntilNextRecord.log" />
-		<None Include=".Daten\Data\MultilineRecordParserTest\RecordStartsAfterMaxLineCount.log" />
-		<None Include=".Daten\Data\MultilineRecordParserTest\RecordStartsBeforeMaxLineCount.log" />
-		<None Include=".Daten\Data\MultilineRecordParserTest\RecordStartsDefaultMaxLinesWhileSearching.txt" />
-		<None Include=".Daten\Data\MultilineRecordParserTest\ThreeOneLineRecords.log" />
-		<None Include=".Daten\Data\MultilineRecordParserTest\UnknownFileFormat.png" />
+		<None Include=".Daten\Data\MultiLineRecordParserTest\FileStartsWithPartialRecord.log" />
+		<None Include=".Daten\Data\MultiLineRecordParserTest\IsMultilineRecord.log" />
+		<None Include=".Daten\Data\MultiLineRecordParserTest\IsSingleLineRecord.log" />
+		<None Include=".Daten\Data\MultiLineRecordParserTest\NoRecords.txt" />
+		<None Include=".Daten\Data\MultiLineRecordParserTest\ReadUntilEof.log" />
+		<None Include=".Daten\Data\MultiLineRecordParserTest\ReadUntilNextRecord.log" />
+		<None Include=".Daten\Data\MultiLineRecordParserTest\RecordStartsAfterMaxLineCount.log" />
+		<None Include=".Daten\Data\MultiLineRecordParserTest\RecordStartsBeforeMaxLineCount.log" />
+		<None Include=".Daten\Data\MultiLineRecordParserTest\RecordStartsDefaultMaxLinesWhileSearching.txt" />
+		<None Include=".Daten\Data\MultiLineRecordParserTest\ThreeOneLineRecords.log" />
+		<None Include=".Daten\Data\MultiLineRecordParserTest\UnknownFileFormat.png" />
 		<None Include=".Daten\Data\SerializedRecordRepositoryTest\NoLogEntries.log" />
 		<None Include=".Daten\Data\TsvRecordParserTest\CompleteRecord.log" />
 		<None Include=".Daten\Data\TsvRecordParserTest\CompleteRecordHasTrailingWhiteSpace.log" />

@@ -74,6 +74,36 @@ jobs:
         with:
           fetch-depth: 0
 
+      # SonarCloud reads source as UTF-8, and takes a replacement character (U+FFFD) for a file decoded wrongly (#1389, #1396).
+      # Test data in .Daten may hold any bytes, so it isn't checked.
+      - name: Check source encoding
+        shell: python
+        run: |
+          import subprocess, sys
+          patterns = ["*.cs", "*.xaml", "*.ps1", "*.psm1", "*.psd1", "*.feature", "*.csproj", "*.props", "*.targets",
+                      "*.xml", "*.resx", "*.config", "*.runsettings", "*.ruleset", "*.wxs", "*.sql", "*.py",
+                      "*.cmd", "*.bat", "*.sh", "*.json", "*.yml", "*.md", "*.html", "*.js", "*.css"]
+          files = subprocess.run(["git", "ls-files", "-z", "--", *patterns, ":!:**/.Daten/**"],
+                                 capture_output=True, check=True).stdout.decode().split("\0")
+          def line_of(prefix):
+              # Counts CRLF, LF and a lone CR each as one line ending.
+              return len(prefix.replace("\r\n", "\n").replace("\r", "\n").split("\n"))
+          failed = False
+          for name in filter(None, files):
+              data = open(name, "rb").read()
+              try:
+                  text = data.decode("utf-8")
+              except UnicodeDecodeError as e:
+                  line = line_of(data[:e.start].decode("utf-8"))
+                  print(f"::error file={name},line={line}::Not valid UTF-8.")
+                  failed = True
+                  continue
+              if "\ufffd" in text:
+                  line = line_of(text[:text.index("\ufffd")])
+                  print(f"::error file={name},line={line}::Holds a replacement character (U+FFFD). In C#, write it as \\uFFFD.")
+                  failed = True
+          sys.exit(1 if failed else 0)
+
       # Test data such as 10MillionRecords_UTF8.zip is stored in Git LFS, and DatenLokator unzips it when the tests start (#1127).
       # The cache downloads each LFS file once, not on every build, because downloads count against the LFS bandwidth.
       - name: List Git LFS files
