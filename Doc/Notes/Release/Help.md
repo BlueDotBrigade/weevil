@@ -496,6 +496,7 @@ Steps:
 
 1. Filter the log with a regular expression that includes a named group.
    - Example: `HandleCount=(?<Handles>\d+)`
+   - A filter alias whose expression has a named group works too, in the filter and in the graph window.
 2. Select the records you want to plot.
    - To select all visible records, press `Ctrl+A`.
    - A graph takes at most 100,000 records. If more are selected, filter the log further first.

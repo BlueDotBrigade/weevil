@@ -354,8 +354,13 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 				return true;
 			});
 			RecordList graphed = RecordList.Empty;
+			IFilterAliasExpander? graphedAliases = null;
 			dialog.When(d => d.ShowGraph(Arg.Any<RecordList>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<IFilterAliasExpander>()))
-				.Do(x => graphed = x.Arg<RecordList>());
+				.Do(x =>
+				{
+					graphed = x.Arg<RecordList>();
+					graphedAliases = x.Arg<IFilterAliasExpander>();
+				});
 
 			FilterViewModel viewModel = Track(new FilterViewModel(this.UiDispatcher, Substitute.For<IBulletinMediator>(), dialog));
 			var logPath = CopyLog("Graphed.log");
@@ -369,6 +374,10 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 
 			graphed.Count.Should().Be(viewModel.Rows!.Count, "every record was selected");
 			graphed[0].Content.Should().NotBeNullOrEmpty("the graph reads its own copy, not the log");
+
+			// The graph expands the log's aliases, as the filter does (#1421).
+			graphedAliases.Should().NotBeNull();
+			graphedAliases!.Expand("#Critical").Should().Be("@Severity=Critical");
 		}
 
 		[TestMethod]
