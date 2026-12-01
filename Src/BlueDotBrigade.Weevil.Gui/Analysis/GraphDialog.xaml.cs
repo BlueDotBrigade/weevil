@@ -6,6 +6,7 @@
 	using System.Runtime.CompilerServices;
 	using System.Windows;
 	using BlueDotBrigade.Weevil.Data;
+	using BlueDotBrigade.Weevil.Filter;
 	using LiveChartsCore;
 	using LiveChartsCore.SkiaSharpView;
 
@@ -13,7 +14,7 @@
 	{
 		private readonly GraphViewModel _viewModel;
 
-		public GraphDialog(RecordList records, string regExPattern, string windowTitle, string sourceFilePath)
+		public GraphDialog(RecordList records, string regExPattern, string windowTitle, string sourceFilePath, IFilterAliasExpander aliasExpander)
 		{
 			LiveCharts.Configure(
 				settings => settings
@@ -21,7 +22,7 @@
 					.AddSkiaSharp()
 					.AddDarkTheme());
 
-			_viewModel = new GraphViewModel(records, regExPattern, windowTitle, sourceFilePath);
+			_viewModel = new GraphViewModel(records, regExPattern, windowTitle, sourceFilePath, aliasExpander);
 			_viewModel.PropertyChanged += OnViewModelPropertyChanged;
 			this.DataContext = _viewModel;
 

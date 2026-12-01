@@ -5,6 +5,7 @@
 	using System.Diagnostics.CodeAnalysis;
 	using BlueDotBrigade.Weevil.Analysis;
 	using BlueDotBrigade.Weevil.Data;
+	using BlueDotBrigade.Weevil.Filter;
 	using BlueDotBrigade.Weevil.IO;
 
 	internal interface IDialogBoxService : IUserDialog
@@ -45,7 +46,8 @@
 		/// </summary>
 		void CloseDashboard();
 
-		void ShowGraph(RecordList records, string selectedPattern, string sourceFilePath);
+		/// <param name="aliasExpander">Expands the log's aliases in the expressions graphed, as the filter does (#1421).</param>
+		void ShowGraph(RecordList records, string selectedPattern, string sourceFilePath, IFilterAliasExpander aliasExpander);
 		
 		bool TryShowGoTo(string defaultValue, out string userValue);
 

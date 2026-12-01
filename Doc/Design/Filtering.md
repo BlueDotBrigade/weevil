@@ -15,7 +15,7 @@ How Core decides which records a filter shows, tests them in parallel, and publi
 
 A filter first builds a `FilterStrategy` from its `FilterCriteria`: include text, exclude text and a configuration dictionary.
 
-1. **Aliases:** `FilterAliasExpander` replaces each `||`-separated part that equals an alias, ignoring case and surrounding spaces, with its value: `#Warning` becomes `@Severity=Warning`. The core extension gives the aliases (`ICoreExtension.GetFilterAliases`).
+1. **Aliases:** `FilterAliasExpander` replaces each `||`-separated part that equals an alias, ignoring case and surrounding spaces, with its value: `#Warning` becomes `@Severity=Warning`. The core extension gives the aliases (`ICoreExtension.GetFilterAliases`). The filter's `AliasExpander`, public on `IFilter`, gives the same expansion to other features that take an expression: the analyzers and the graph (#1421).
 2. **Expressions:** each part becomes an `IExpression`. `ExpressionBuilder` tries the built-in monikers (`@Pinned`, `@Elapsed`, `@Severity` …), then the extension's monikers, then plain text or a regular expression, as `FilterType` says.
 3. **Include and exclude:** each side is a `LogicalOrOperation`, which matches when any of its expressions matches. `HideDebugRecords` and `HideTraceRecords` add severity tests to the exclude side.
 

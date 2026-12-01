@@ -1654,10 +1654,13 @@
 			RecordList selected = engine.Selector.GetSelected().ToImmutableArray();
 			var sourceFilePath = engine.SourceFilePath;
 
+			// The graph window can outlive the log, so it keeps the log's aliases, which never change while it is open.
+			IFilterAliasExpander aliasExpander = engine.Filter.AliasExpander;
+
 			// In RAM a record keeps its text, so only a log on disk needs the copy.
 			if (engine.StorageMode != StorageMode.Disk)
 			{
-				ShowGraph(selected, confirmedFilter, sourceFilePath);
+				ShowGraph(selected, confirmedFilter, sourceFilePath, aliasExpander);
 				return;
 			}
 
@@ -1667,15 +1670,15 @@
 			_ = RunInBackground(
 				"The graph",
 				operation => records = selected.CopyWithText(operation.CancellationToken),
-				onSucceeded: () => ShowGraph(records, confirmedFilter, sourceFilePath),
+				onSucceeded: () => ShowGraph(records, confirmedFilter, sourceFilePath, aliasExpander),
 				progressDelay: QuickWorkProgressDelay);
 		}
 
-		private void ShowGraph(RecordList records, string confirmedFilter, string sourceFilePath)
+		private void ShowGraph(RecordList records, string confirmedFilter, string sourceFilePath, IFilterAliasExpander aliasExpander)
 		{
 			TelemetrySessionLifecycle.Shared.RecordGraphOpen();
 
-			_dialogBox.ShowGraph(records, confirmedFilter, sourceFilePath);
+			_dialogBox.ShowGraph(records, confirmedFilter, sourceFilePath, aliasExpander);
 		}
 
 		private void ForceGarbageCollection()
