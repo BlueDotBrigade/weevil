@@ -1,6 +1,7 @@
 namespace BlueDotBrigade.Weevil.Gui.Analysis
 {
 	using System;
+	using System.Collections.Generic;
 	using System.Collections.Immutable;
 	using System.Linq;
 	using BlueDotBrigade.Weevil.Data;
@@ -41,6 +42,23 @@ namespace BlueDotBrigade.Weevil.Gui.Analysis
 			viewModel.RegularExpression = "#Cpu";
 
 			viewModel.DataDetected.Should().Be("5.000");
+		}
+
+		[TestMethod]
+		[WorkItem(1421)]
+		public void GivenAnAliasInAnotherCaseBesideAnExpression_WhenGraphed_ThenBothAreGraphed()
+		{
+			// With Weevil's own expander: an alias matches a whole part between ||s, ignoring case and spaces, as in the filter.
+			var records = ImmutableArray.Create<IRecord>(
+				new Record(1, DateTime.UtcNow, SeverityType.Information, "CPU=5 MEM=10"),
+				new Record(2, DateTime.UtcNow.AddSeconds(1), SeverityType.Information, "CPU=7 MEM=12"));
+			var aliasExpander = new FilterAliasExpander(new Dictionary<string, string> { ["#Cpu"] = "CPU=(?<cpu>\\d+)" });
+
+			var viewModel = new GraphViewModel(records, $" #cpu {Constants.FilterOrOperator}MEM=(?<mem>\\d+)", "title", "source", aliasExpander);
+			var series = viewModel.Series.ToList();
+
+			series.Select(s => s.Name).Should().Equal("cpu", "mem");
+			series.Should().AllSatisfy(s => s.Should().BeOfType<LineSeries<LiveChartsCore.Defaults.DateTimePoint>>().Which.Values.Should().HaveCount(2));
 		}
 
 		/// <summary>
