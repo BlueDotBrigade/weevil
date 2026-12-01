@@ -13,6 +13,7 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 	using BlueDotBrigade.Weevil.Analysis;
 	using BlueDotBrigade.Weevil.Data;
 	using BlueDotBrigade.Weevil.Diagnostics;
+	using BlueDotBrigade.Weevil.Filter;
 	using BlueDotBrigade.Weevil.Gui.Analysis;
 	using BlueDotBrigade.Weevil.Gui.Navigation;
 	using BlueDotBrigade.Weevil.Gui.Properties;
@@ -226,11 +227,11 @@ namespace BlueDotBrigade.Weevil.Gui.IO
 			return MessageBox.Show(message, caption, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
 		}
 
-		public void ShowGraph(RecordList records, string selectedPattern, string sourceFilePath)
+		public void ShowGraph(RecordList records, string selectedPattern, string sourceFilePath, IFilterAliasExpander aliasExpander)
 		{
 			var windowNumber = GraphWindowCounter.GetNext();
 			var windowTitle = $"Graph{windowNumber}";
-			var dialog = new GraphDialog(records, selectedPattern, windowTitle, sourceFilePath);
+			var dialog = new GraphDialog(records, selectedPattern, windowTitle, sourceFilePath, aliasExpander);
 			dialog.Show();
 		}
 

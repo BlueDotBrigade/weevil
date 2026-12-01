@@ -12,6 +12,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 	using System.Windows.Threading;
 	using BlueDotBrigade.Weevil.Analysis;
 	using BlueDotBrigade.Weevil.Data;
+	using BlueDotBrigade.Weevil.Filter;
 	using BlueDotBrigade.Weevil.Gui.Analysis;
 	using BlueDotBrigade.Weevil.Gui.IO;
 	using BlueDotBrigade.Weevil.Gui.Threading;
@@ -353,8 +354,13 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 				return true;
 			});
 			RecordList graphed = RecordList.Empty;
-			dialog.When(d => d.ShowGraph(Arg.Any<RecordList>(), Arg.Any<string>(), Arg.Any<string>()))
-				.Do(x => graphed = x.Arg<RecordList>());
+			IFilterAliasExpander? graphedAliases = null;
+			dialog.When(d => d.ShowGraph(Arg.Any<RecordList>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<IFilterAliasExpander>()))
+				.Do(x =>
+				{
+					graphed = x.Arg<RecordList>();
+					graphedAliases = x.Arg<IFilterAliasExpander>();
+				});
 
 			FilterViewModel viewModel = Track(new FilterViewModel(this.UiDispatcher, Substitute.For<IBulletinMediator>(), dialog));
 			var logPath = CopyLog("Graphed.log");
@@ -368,6 +374,10 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 
 			graphed.Count.Should().Be(viewModel.Rows!.Count, "every record was selected");
 			graphed[0].Content.Should().NotBeNullOrEmpty("the graph reads its own copy, not the log");
+
+			// The graph expands the log's aliases, as the filter does (#1421).
+			graphedAliases.Should().NotBeNull();
+			graphedAliases!.Expand("#Critical").Should().Be("@Severity=Critical");
 		}
 
 		[TestMethod]
@@ -1464,7 +1474,7 @@ namespace BlueDotBrigade.Weevil.Gui.Filter
 			viewModel.GraphDataCommand.Execute(null);
 
 			dialogBox.Received(1).ShowMessage(Arg.Is<string>(message => message.Contains("100,000")), "Graph");
-			dialogBox.DidNotReceive().ShowGraph(Arg.Any<RecordList>(), Arg.Any<string>(), Arg.Any<string>());
+			dialogBox.DidNotReceive().ShowGraph(Arg.Any<RecordList>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<IFilterAliasExpander>());
 		}
 
 		private async Task<FilterViewModel> OpenWithMoreRecordsSelectedThanTheClipboardAllows(IDialogBoxService dialogBox)

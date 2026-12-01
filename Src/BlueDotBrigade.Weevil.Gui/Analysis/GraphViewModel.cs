@@ -77,6 +77,7 @@
 		private string _sourceFilePath = string.Empty;
 
 		private string _regularExpression = string.Empty;
+		private readonly IFilterAliasExpander? _aliasExpander;
 		private string _dataDetected = string.Empty;
 		private string _sampleData = string.Empty;
 		private int _tooltipWidth;
@@ -90,8 +91,14 @@
 		private string _series3Axis = YAxisLeft;
 		private string _series4Axis = YAxisLeft;
 
-		public GraphViewModel(RecordList records, string regularExpression, string windowTitle, string sourceFilePath)
+		/// <param name="aliasExpander">
+		/// Replaces the log's aliases, such as <c>#CpuVoltage</c>, with their expressions, as the filter does (#1421).
+		/// Without one, an expression is graphed as it is written.
+		/// </param>
+		public GraphViewModel(RecordList records, string regularExpression, string windowTitle, string sourceFilePath, IFilterAliasExpander? aliasExpander = null)
 		{
+			// Before the expression is set, because setting it reads the sample data with it.
+			_aliasExpander = aliasExpander;
 			_records = records;
 			_xAxisTimeFormat = GetXAxisTimeFormat(records);
 
@@ -373,7 +380,7 @@
 		private string GetDetectedData(string regularExpression, string inputString)
 		{
 			var result = string.Empty;
-			ImmutableArray<RegularExpression> expressions = ParseRegularExpressions(regularExpression);
+			ImmutableArray<RegularExpression> expressions = ParseRegularExpressions(ExpandAliases(regularExpression));
 
 			try
 			{
@@ -412,7 +419,7 @@
 				// allowing users to customize series names without them being overwritten
 				if (isInitializing && _records.Count > 0)
 				{
-					List<string> seriesNames = GetSeriesNames(_records, this.RegularExpression);
+					List<string> seriesNames = GetSeriesNames(_records, ExpandAliases(this.RegularExpression));
 					if (seriesNames.Count > 0)
 					{
 						this.Series1Name = seriesNames[0];
@@ -431,7 +438,7 @@
 					}
 				}
 
-				this.Series = GetSeries(_records, this.RegularExpression, 
+				this.Series = GetSeries(_records, ExpandAliases(this.RegularExpression), 
 				new[] { this.Series1Name, this.Series2Name, this.Series3Name, this.Series4Name }, 
 				new[] { this.Series1Axis, this.Series2Axis, this.Series3Axis, this.Series4Axis });
 
@@ -611,6 +618,14 @@
 					Position = LiveChartsCore.Measure.AxisPosition.End,
 				}
 			};
+		}
+
+		/// <summary>
+		/// Replaces each alias between <c>||</c>s with its expression, so an analyst can graph <c>#CpuVoltage</c> as they filter with it (#1421).
+		/// </summary>
+		private string ExpandAliases(string regularExpression)
+		{
+			return _aliasExpander?.Expand(regularExpression) ?? regularExpression;
 		}
 
 		private static ImmutableArray<RegularExpression> ParseRegularExpressions(string regularExpression)

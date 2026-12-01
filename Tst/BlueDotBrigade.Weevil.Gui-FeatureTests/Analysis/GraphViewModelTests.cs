@@ -1,6 +1,7 @@
 namespace BlueDotBrigade.Weevil.Gui.Analysis
 {
 	using System;
+	using System.Collections.Generic;
 	using System.Collections.Immutable;
 	using System.Linq;
 	using BlueDotBrigade.Weevil.Data;
@@ -8,10 +9,68 @@ namespace BlueDotBrigade.Weevil.Gui.Analysis
 	using FluentAssertions;
 	using LiveChartsCore.SkiaSharpView;
 	using Microsoft.VisualStudio.TestTools.UnitTesting;
+	using NSubstitute;
 
 	[TestClass]
 	public class GraphViewModelTests
 	{
+		[TestMethod]
+		[WorkItem(1421)]
+		public void GivenAnAlias_WhenGraphed_ThenItsExpressionIsGraphed()
+		{
+			// The graph compiled an alias, such as #CpuVoltage, as a regular expression, so it graphed nothing.
+			var records = ImmutableArray.Create<IRecord>(
+				new Record(1, DateTime.UtcNow, SeverityType.Information, "CPU=5"),
+				new Record(2, DateTime.UtcNow.AddSeconds(1), SeverityType.Information, "CPU=7"));
+
+			var viewModel = new GraphViewModel(records, "#Cpu", "title", "source", CpuAliasExpander());
+			var series = viewModel.Series.ToList();
+
+			series.Should().ContainSingle().Which.Name.Should().Be("cpu");
+			series[0].Should().BeOfType<LineSeries<LiveChartsCore.Defaults.DateTimePoint>>().Which.Values.Should().HaveCount(2);
+		}
+
+		[TestMethod]
+		[WorkItem(1421)]
+		public void GivenTheGraphWindow_WhenAnAliasIsTyped_ThenItsExpressionReadsTheSample()
+		{
+			// An analyst can type an alias in the graph window too.
+			var records = ImmutableArray.Create<IRecord>(
+				new Record(1, DateTime.UtcNow, SeverityType.Information, "CPU=5"));
+			var viewModel = new GraphViewModel(records, "MEM=(?<mem>\\d+)", "title", "source", CpuAliasExpander());
+
+			viewModel.RegularExpression = "#Cpu";
+
+			viewModel.DataDetected.Should().Be("5.000");
+		}
+
+		[TestMethod]
+		[WorkItem(1421)]
+		public void GivenAnAliasInAnotherCaseBesideAnExpression_WhenGraphed_ThenBothAreGraphed()
+		{
+			// With Weevil's own expander: an alias matches a whole part between ||s, ignoring case and spaces, as in the filter.
+			var records = ImmutableArray.Create<IRecord>(
+				new Record(1, DateTime.UtcNow, SeverityType.Information, "CPU=5 MEM=10"),
+				new Record(2, DateTime.UtcNow.AddSeconds(1), SeverityType.Information, "CPU=7 MEM=12"));
+			var aliasExpander = new FilterAliasExpander(new Dictionary<string, string> { ["#Cpu"] = "CPU=(?<cpu>\\d+)" });
+
+			var viewModel = new GraphViewModel(records, $" #cpu {Constants.FilterOrOperator}MEM=(?<mem>\\d+)", "title", "source", aliasExpander);
+			var series = viewModel.Series.ToList();
+
+			series.Select(s => s.Name).Should().Equal("cpu", "mem");
+			series.Should().AllSatisfy(s => s.Should().BeOfType<LineSeries<LiveChartsCore.Defaults.DateTimePoint>>().Which.Values.Should().HaveCount(2));
+		}
+
+		/// <summary>
+		/// Replaces <c>#Cpu</c>, as a log's plugin may define an alias.
+		/// </summary>
+		private static IFilterAliasExpander CpuAliasExpander()
+		{
+			IFilterAliasExpander aliasExpander = Substitute.For<IFilterAliasExpander>();
+			aliasExpander.Expand(Arg.Any<string>()).Returns(call => call.Arg<string>().Replace("#Cpu", "CPU=(?<cpu>\\d+)", StringComparison.Ordinal));
+			return aliasExpander;
+		}
+
 		[TestMethod]
 		public void GraphViewModel_WithMultipleExpressions_ShouldCreateTwoSeries()
 		{
